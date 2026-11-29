@@ -89,7 +89,7 @@
 
     <div>
         <label class="block mb-1">Luas Lahan (hektar) *</label>
-        <input type="number" step="0.01" name="luas_ha" value="{{ $v('luas_ha') }}" class="w-full border rounded p-2">
+        <input type="number" step="0.01" name="luas_ha" id="input-luas-ha" value="{{ $v('luas_ha') }}" class="w-full border rounded p-2">
     </div>
     <div>
         <label class="block mb-1">Status Lahan *</label>
@@ -142,6 +142,10 @@
         .map-mode-inactive:hover {
             background-color: #f3f4f6;
         }
+        .polygon-vertex-marker {
+            background: transparent !important;
+            border: none !important;
+        }
     </style>
 @endpush
 
@@ -163,6 +167,7 @@
             // ── DOM REFS ──────────────────────────────────────────────
             const latInput     = document.getElementById('input-latitude');
             const lngInput     = document.getElementById('input-longitude');
+            const luasInput    = document.getElementById('input-luas-ha') || document.querySelector('input[name="luas_ha"]');
             const polyInput    = document.getElementById('polygon-coordinates');
             const polyStatus   = document.getElementById('polygon-status');
             const locStatus    = document.getElementById('location-status');
@@ -250,8 +255,9 @@
 
             // ── POLYGON ───────────────────────────────────────────────
             const points  = []; // array of [lat, lng]
-            const markers = []; // array of L.circleMarker
+            const markers = []; // array of L.marker (titik batas poligon)
             let polygon   = null;
+            let isRestoring = false;
 
             function drawPolygon() {
                 if (polygon) { map.removeLayer(polygon); polygon = null; }
@@ -273,8 +279,39 @@
             }
 
             /**
+             * Menghitung luas poligon secara geodesik dalam satuan meter persegi (m²)
+             * menggunakan rumus standar spherical polygon area (jari-jari bumi R = 6378137 m),
+             * setara L.GeometryUtil.geodesicArea tanpa memerlukan library eksternal.
+             */
+            function calcGeodesicArea(coords) {
+                const count = coords.length;
+                if (count < 3) return 0;
+
+                let area = 0.0;
+                const d2r = Math.PI / 180;
+                const RADIUS = 6378137; // Jari-jari bumi (meter)
+
+                for (let i = 0; i < count; i++) {
+                    const p1 = coords[i];
+                    const p2 = coords[(i + 1) % count];
+
+                    const lat1 = (p1.lat !== undefined ? p1.lat : p1[0]) * d2r;
+                    const lng1 = (p1.lng !== undefined ? p1.lng : p1[1]) * d2r;
+                    const lat2 = (p2.lat !== undefined ? p2.lat : p2[0]) * d2r;
+                    const lng2 = (p2.lng !== undefined ? p2.lng : p2[1]) * d2r;
+
+                    area += (lng2 - lng1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+                }
+
+                area = (area * RADIUS * RADIUS) / 2.0;
+                return Math.abs(area);
+            }
+
+            /**
              * Sinkronkan hidden input polygon_coordinates, perbarui status,
-             * dan (jika ada titik) set lat/lng ke centroid poligon.
+             * dan ketika titik poligon minimal 3 (>= 3):
+             * - Perbarui lat/lng dan letakkan marker titik tengah (centroid)
+             * - Hitung luas poligon secara geodesik dan isi otomatis kolom input Luas Lahan (hektar)
              */
             function syncPolygon() {
                 polyInput.value = points.length ? JSON.stringify(points) : '';
@@ -287,11 +324,20 @@
                     polyStatus.textContent = `${points.length} titik; poligon terbentuk.`;
                 }
 
-                // Perbarui lat/lng ke centroid & pindahkan marker pusat
-                const centroid = calcCentroid();
-                if (centroid) {
-                    setLatLngInputs(centroid[0], centroid[1]);
-                    movePinMarkerSilent(centroid[0], centroid[1]);
+                // Titik tengah & luas lahan otomatis hanya terbentuk saat minimal 3 titik (>= 3)
+                if (points.length >= 3) {
+                    const centroid = calcCentroid();
+                    if (centroid) {
+                        setLatLngInputs(centroid[0], centroid[1]);
+                        movePinMarkerSilent(centroid[0], centroid[1]);
+                    }
+
+                    // Perhitungan Luas Geodesik (m² -> Ha) dibulatkan 2 angka desimal
+                    const areaSqMeters = calcGeodesicArea(points);
+                    const areaHa = areaSqMeters / 10000;
+                    if (luasInput && (!isRestoring || !luasInput.value)) {
+                        luasInput.value = areaHa.toFixed(2);
+                    }
                 }
             }
 
@@ -302,14 +348,58 @@
                 ];
                 points.push(point);
 
-                const marker = L.circleMarker(point, {
-                    radius: 6,
-                    color: '#15803d',
-                    fillColor: '#22c55e',
-                    fillOpacity: 0.9,
-                    weight: 2
+                const vertexIcon = L.divIcon({
+                    className: 'polygon-vertex-marker',
+                    html: '<div style="width: 14px; height: 14px; background-color: #22c55e; border: 2px solid #15803d; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: grab;"></div>',
+                    iconSize: [14, 14],
+                    iconAnchor: [7, 7]
+                });
+
+                const marker = L.marker(point, {
+                    draggable: true,
+                    icon: vertexIcon
                 }).addTo(map);
+
                 marker.bindTooltip(`Titik ${points.length}: ${point[0]}, ${point[1]}`);
+
+                // Mencegah klik pada marker memicu map click event
+                marker.on('click', e => {
+                    if (e.originalEvent) {
+                        e.originalEvent.stopPropagation();
+                    }
+                    L.DomEvent.stopPropagation(e);
+                });
+
+                // Sinkronisasi real-time saat marker titik batas digeser
+                marker.on('drag', () => {
+                    const pos = marker.getLatLng();
+                    const idx = markers.indexOf(marker);
+                    if (idx !== -1) {
+                        points[idx] = [
+                            parseFloat(pos.lat.toFixed(6)),
+                            parseFloat(pos.lng.toFixed(6))
+                        ];
+                        marker.setTooltipContent(`Titik ${idx + 1}: ${points[idx][0]}, ${points[idx][1]}`);
+                        drawPolygon();
+                        syncPolygon();
+                    }
+                });
+
+                marker.on('dragend', () => {
+                    const pos = marker.getLatLng();
+                    const idx = markers.indexOf(marker);
+                    if (idx !== -1) {
+                        points[idx] = [
+                            parseFloat(pos.lat.toFixed(6)),
+                            parseFloat(pos.lng.toFixed(6))
+                        ];
+                        marker.setLatLng(points[idx]);
+                        marker.setTooltipContent(`Titik ${idx + 1}: ${points[idx][0]}, ${points[idx][1]}`);
+                        drawPolygon();
+                        syncPolygon();
+                    }
+                });
+
                 markers.push(marker);
 
                 drawPolygon();
@@ -356,9 +446,13 @@
                     points.pop();
                     drawPolygon();
                     syncPolygon();
-                    if (points.length === 0) {
+                    // Jika setelah dihapus titik kurang dari 3 (< 3), kosongkan nilai luas, centroid, dan lat/lng
+                    if (points.length < 3) {
                         clearPinMarker();
                         clearLatLngInputs();
+                        if (luasInput) {
+                            luasInput.value = '';
+                        }
                     }
                 }
             });
@@ -371,6 +465,9 @@
                 syncPolygon();
                 clearPinMarker();
                 clearLatLngInputs();
+                if (luasInput) {
+                    luasInput.value = '';
+                }
             });
 
             // ── GEOLOCATION ───────────────────────────────────────────
@@ -442,6 +539,7 @@
             }
 
             // 2. Pulihkan poligon jika polygon_coordinates sudah ada di DB
+            isRestoring = true;
             try {
                 const previousPoints = JSON.parse(polyInput.value || '[]');
                 if (Array.isArray(previousPoints) && previousPoints.length) {
@@ -459,6 +557,8 @@
             } catch (err) {
                 console.error('Gagal memuat koordinat batas lahan.', err);
                 polyStatus.textContent = 'Koordinat batas lahan tidak dapat dimuat.';
+            } finally {
+                isRestoring = false;
             }
 
             // ── FORM SUBMIT GUARD ─────────────────────────────────────
