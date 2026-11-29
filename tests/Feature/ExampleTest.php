@@ -6,8 +6,8 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_root_redirects_to_assessments(): void
+    public function test_root_returns_landing_page_for_guest(): void
     {
-        $this->get('/')->assertRedirect('/assessments');
+        $this->get('/')->assertStatus(200);
     }
 }

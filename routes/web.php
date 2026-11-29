@@ -7,7 +7,12 @@ use App\Http\Controllers\SelfAssessmentController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/assessments');
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+    return view('landing');
+})->name('home');
 
 Route::resource('assessments', SelfAssessmentController::class)
     ->only(['index', 'create', 'store', 'show', 'destroy']);
