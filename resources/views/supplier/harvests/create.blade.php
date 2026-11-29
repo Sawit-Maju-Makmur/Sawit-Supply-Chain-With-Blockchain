@@ -24,6 +24,13 @@
     </div>
 @endif
 
+@unless ($supplierOperable)
+    <div class="alert alert-error" role="status">
+        Panen dan QR tetap dapat dicatat. Namun, pengiriman belum dapat dimulai sebelum pemasok aktif dan seluruh dokumen legalitas disetujui serta masih berlaku.
+        <a href="{{ route('pemasok.documents.index') }}" style="font-weight:700;">Periksa dokumen legalitas</a>
+    </div>
+@endunless
+
 {{-- Informasi PBI --}}
 <div style="
     background: linear-gradient(135deg, #e0f7ea 0%, #f1fdf5 100%);

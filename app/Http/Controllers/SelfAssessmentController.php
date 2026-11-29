@@ -23,20 +23,22 @@ class SelfAssessmentController extends Controller
         $supplier = $request->user()->ensureSupplier();
 
         return view('assessments.create', [
-            'supplier'   => $supplier,
+            'supplier' => $supplier,
+            'supplierOperable' => $supplier->isActive(),
             'categories' => config('assessment.categories'),
-            'options'    => config('assessment.options'),
+            'options' => config('assessment.options'),
         ]);
     }
 
     public function store(StoreSelfAssessmentRequest $request): RedirectResponse
     {
         $supplier = $request->user()->ensureSupplier();
+
         $data = $request->validated();
         $result = SelfAssessment::calculate($data['answers']);
 
         $data['supplier_id'] = $supplier->id;
-        $data['user_id']     = $request->user()->id;
+        $data['user_id'] = $request->user()->id;
 
         $assessment = SelfAssessment::create($data + $result);
 
@@ -53,7 +55,7 @@ class SelfAssessmentController extends Controller
         return view('assessments.show', [
             'assessment' => $assessment,
             'categories' => config('assessment.categories'),
-            'options'    => config('assessment.options'),
+            'options' => config('assessment.options'),
         ]);
     }
 

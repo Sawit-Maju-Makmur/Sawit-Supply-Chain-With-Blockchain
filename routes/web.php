@@ -68,6 +68,9 @@ Route::middleware(['auth', 'role:pemasok'])->group(function () {
 
 // ── Verifikasi QR Code (publik, tanpa login) ─────────────────────────────────
 Route::get('/verifikasi-panen/{token}', [HarvestController::class, 'verify'])->name('harvest.verify');
+Route::patch('/verifikasi-panen/{token}/mulai-pengiriman', [HarvestController::class, 'startShipment'])
+    ->middleware(['auth', EnsureUserHasRole::class.':pemasok,sustainability_officer'])
+    ->name('harvest.dispatch');
 
 Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
 
