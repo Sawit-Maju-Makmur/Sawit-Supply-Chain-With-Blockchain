@@ -4,21 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Harvest extends Model
 {
     public const BLOCKCHAIN_STATUSES = [
-        'pending'   => 'Menunggu',
+        'pending' => 'Menunggu',
         'confirmed' => 'Dikonfirmasi',
-        'failed'    => 'Gagal',
+        'failed' => 'Gagal',
     ];
 
     public const JENIS_KOMODITAS = [
-        'Tandan Buah Segar (TBS)'       => 'Tandan Buah Segar (TBS)',
-        'Minyak Sawit Mentah (CPO)'     => 'Minyak Sawit Mentah (CPO)',
-        'Palm Kernel'                   => 'Palm Kernel',
-        'Lainnya'                       => 'Lainnya',
+        'Tandan Buah Segar (TBS)' => 'Tandan Buah Segar (TBS)',
+        'Minyak Sawit Mentah (CPO)' => 'Minyak Sawit Mentah (CPO)',
+        'Palm Kernel' => 'Palm Kernel',
+        'Lainnya' => 'Lainnya',
     ];
 
     protected $fillable = [
@@ -39,9 +40,9 @@ class Harvest extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_panen'            => 'date',
-            'blockchain_confirmed_at'  => 'datetime',
-            'jumlah_kg'                => 'float',
+            'tanggal_panen' => 'date',
+            'blockchain_confirmed_at' => 'datetime',
+            'jumlah_kg' => 'float',
         ];
     }
 
@@ -55,6 +56,11 @@ class Harvest extends Model
     public function lahan(): BelongsTo
     {
         return $this->belongsTo(Lahan::class);
+    }
+
+    public function pengirimanTbs(): HasOne
+    {
+        return $this->hasOne(PengirimanTbs::class);
     }
 
     // ─── Boot: auto-generate kode_panen & qr_token ───────────────────────────
@@ -73,7 +79,7 @@ class Harvest extends Model
 
     private static function generateKodePanen(): string
     {
-        $year  = now()->format('Y');
+        $year = now()->format('Y');
         $count = static::whereYear('created_at', $year)->count() + 1;
 
         return sprintf('HRV-%s-%04d', $year, $count);
@@ -97,10 +103,10 @@ class Harvest extends Model
         ]);
 
         $this->update([
-            'tx_hash'                  => '0x' . hash('sha256', $payload . config('app.key')),
-            'block_number'             => random_int(18_000_000, 20_000_000),
-            'blockchain_status'        => 'confirmed',
-            'blockchain_confirmed_at'  => now(),
+            'tx_hash' => '0x'.hash('sha256', $payload.config('app.key')),
+            'block_number' => random_int(18_000_000, 20_000_000),
+            'blockchain_status' => 'confirmed',
+            'blockchain_confirmed_at' => now(),
         ]);
     }
 
