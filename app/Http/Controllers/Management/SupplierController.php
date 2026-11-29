@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Requests\Management\UpdateSupplierStatusRequest;
 use App\Models\Document;
 use App\Models\Supplier;
+use App\Notifications\SupplierStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -98,6 +99,16 @@ class SupplierController extends Controller
                 'to_status' => $new,
                 'reason' => $reason,
             ]);
+
+            // ── Kirim notifikasi perubahan status ke pemasok ─────────────────────
+            $supplier->load('user');
+            if ($supplier->user) {
+                $supplier->user->notify(new SupplierStatusChanged(
+                    fromStatus: $from,
+                    toStatus: $new,
+                    reason: $reason,
+                ));
+            }
         });
 
         return back()->with('success', $new === Supplier::STATUS_ACTIVE
