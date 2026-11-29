@@ -5,7 +5,6 @@ namespace Tests\Feature\Officer;
 use App\Models\AssessmentCriterion;
 use App\Models\Document;
 use App\Models\Lahan;
-use App\Models\Plot;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -260,5 +259,32 @@ class SustainabilityGovernanceTest extends TestCase
 
         Document::create(['lahan_id' => $lahan->id, 'status' => 'pending']);
         $this->assertFalse($supplier->fresh()->isActive());
+    }
+
+    public function test_approved_replacement_supersedes_older_rejected_document_of_same_type_and_lahan(): void
+    {
+        $supplier = Supplier::factory()->create(['status' => Supplier::STATUS_ACTIVE]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Dokumen Pengganti',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 3,
+            'status_lahan' => 'SHM',
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'rejected',
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'approved',
+            'file_path' => 'certificate-replacement.pdf',
+        ]);
+
+        $this->assertTrue($supplier->fresh()->hasValidCertification());
+        $this->assertTrue(Supplier::operable()->whereKey($supplier->id)->exists());
     }
 }
