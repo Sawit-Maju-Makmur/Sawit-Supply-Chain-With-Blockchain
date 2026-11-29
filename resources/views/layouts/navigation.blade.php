@@ -15,6 +15,12 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    @if (Auth::user() && (Auth::user()->hasRole('management') || \App\Http\Middleware\EnsureUserHasRole::roleOf(Auth::user()) === 'management'))
+                        <x-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
+                            {{ __('Kelola Pemasok') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -70,6 +76,12 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @if (Auth::user() && (Auth::user()->hasRole('management') || \App\Http\Middleware\EnsureUserHasRole::roleOf(Auth::user()) === 'management'))
+                <x-responsive-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
+                    {{ __('Kelola Pemasok') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
