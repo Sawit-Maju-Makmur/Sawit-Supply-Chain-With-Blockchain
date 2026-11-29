@@ -2,7 +2,7 @@
 
 @section('title', 'Data pemasok')
 
-@section('content')
+@section('management-content')
     <div class="hd">
         <div>
             <h1>Data pemasok</h1>
@@ -46,7 +46,7 @@
                         <td><strong>{{ $s->name }}</strong></td>
                         <td>{{ $s->type_label }}</td>
                         <td>{{ $s->regency ?? '-' }}</td>
-                        <td>{{ $s->plots_count }}</td>
+                        <td>{{ $s->lahans_count ?? 0 }}</td>
                         <td>
                             <span class="chip {{ $s->status === 'active' ? 'ok' : ($s->status === 'inactive' ? 'er' : 'wa') }}">{{ $s->status_label }}</span>
                         </td>

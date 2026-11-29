@@ -26,6 +26,7 @@ return new class extends Migration
                 $t->string('name');
                 $t->string('nik', 16)->nullable();
                 $t->string('npwp', 25)->nullable();
+                $t->string('nib', 50)->nullable();
                 $t->text('address')->nullable();
                 $t->string('regency')->nullable();                // kabupaten
                 $t->string('phone', 30)->nullable();
@@ -53,27 +54,47 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('plots')) {
-            Schema::create('plots', function (Blueprint $t) {
-                $t->id();
-                $t->foreignId('supplier_id')->constrained()->cascadeOnDelete();
-                $t->string('name');
-                $t->string('regency')->nullable();
-                $t->decimal('area_ha', 8, 2)->default(0);
-                $t->string('ownership_status', 20)->default('owned'); // owned | rented | partnership
-                $t->unsignedSmallInteger('planting_year')->nullable();
-                $t->timestamps();
+        if (Schema::hasTable('lahans') && ! Schema::hasColumn('lahans', 'supplier_id')) {
+            Schema::table('lahans', function (Blueprint $t) {
+                $t->foreignId('supplier_id')->nullable()->after('id')->constrained('suppliers')->cascadeOnDelete();
             });
         }
 
+        // Catatan: Model utama untuk lahan dan dokumen memakai tabel 'lahans' dan 'documents'.
         if (! Schema::hasTable('documents')) {
             Schema::create('documents', function (Blueprint $t) {
                 $t->id();
-                $t->foreignId('plot_id')->constrained()->cascadeOnDelete();
+                $t->foreignId('lahan_id')->nullable()->constrained('lahans')->cascadeOnDelete();
+                $t->unsignedBigInteger('plot_id')->nullable();
                 $t->string('type', 40)->default('SHM');
+                $t->string('file_path')->nullable();
                 $t->string('status', 20)->default('pending');   // pending | approved | rejected
                 $t->date('expires_at')->nullable();
+                $t->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+                $t->timestamp('reviewed_at')->nullable();
+                $t->text('review_notes')->nullable();
                 $t->timestamps();
+            });
+        } else {
+            Schema::table('documents', function (Blueprint $t) {
+                if (! Schema::hasColumn('documents', 'file_path')) {
+                    $t->string('file_path')->nullable();
+                }
+                if (! Schema::hasColumn('documents', 'reviewed_by')) {
+                    $t->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+                }
+                if (! Schema::hasColumn('documents', 'reviewed_at')) {
+                    $t->timestamp('reviewed_at')->nullable();
+                }
+                if (! Schema::hasColumn('documents', 'review_notes')) {
+                    $t->text('review_notes')->nullable();
+                }
+            });
+        }
+
+        if (Schema::hasTable('self_assessments') && ! Schema::hasColumn('self_assessments', 'supplier_id')) {
+            Schema::table('self_assessments', function (Blueprint $t) {
+                $t->foreignId('supplier_id')->nullable()->after('id')->constrained('suppliers')->cascadeOnDelete();
             });
         }
     }

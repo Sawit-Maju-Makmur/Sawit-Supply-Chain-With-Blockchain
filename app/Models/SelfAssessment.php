@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class SelfAssessment extends Model
 {
     protected $fillable = [
+        'supplier_id',
         'nama_petani',
         'nama_kebun',
         'lokasi',
@@ -19,6 +20,11 @@ class SelfAssessment extends Model
         'level',
         'catatan',
     ];
+
+    public function supplier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 
     protected $casts = [
         'answers'    => 'array',
