@@ -44,4 +44,10 @@ class Lahan extends Model
     {
         return $this->hasMany(Harvest::class);
     }
+
+    public function pengirimanTbs(): HasMany
+    {
+        return $this->hasMany(PengirimanTbs::class);
+    }
 }
+    
