@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AssessmentQuestion;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,20 +16,21 @@ class StoreSelfAssessmentRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'nama_petani' => ['required', 'string', 'max:100'],
-            'nama_kebun'  => ['required', 'string', 'max:100'],
-            'lokasi'      => ['required', 'string', 'max:255'],
-            'luas_lahan'  => ['required', 'numeric', 'min:0.01', 'max:100000'],
+            // Kebun dipilih dari dropdown dan wajib milik pemasok yang sedang login.
+            'lahan_id'    => [
+                'required',
+                'integer',
+                Rule::exists('lahans', 'id')->where('supplier_id', $this->user()->ensureSupplier()->id),
+            ],
             'tahun_tanam' => ['nullable', 'integer', 'between:1980,' . date('Y')],
             'catatan'     => ['nullable', 'string', 'max:1000'],
         ];
 
         $allowed = array_keys(config('assessment.options'));
 
-        foreach (config('assessment.categories') as $category) {
-            foreach (array_keys($category['questions']) as $key) {
-                $rules["answers.$key"] = ['required', Rule::in($allowed)];
-            }
+        // Setiap pertanyaan aktif di tabel assessment_questions wajib dijawab.
+        foreach (AssessmentQuestion::active()->pluck('question_key') as $key) {
+            $rules["answers.$key"] = ['required', Rule::in($allowed)];
         }
 
         return $rules;
@@ -37,16 +39,12 @@ class StoreSelfAssessmentRequest extends FormRequest
     public function attributes(): array
     {
         $attributes = [
-            'nama_petani' => 'nama petani',
-            'nama_kebun'  => 'nama kebun',
-            'luas_lahan'  => 'luas lahan',
+            'lahan_id'    => 'kebun',
             'tahun_tanam' => 'tahun tanam',
         ];
 
-        foreach (config('assessment.categories') as $category) {
-            foreach ($category['questions'] as $key => $text) {
-                $attributes["answers.$key"] = 'jawaban "' . mb_strimwidth($text, 0, 40, '…') . '"';
-            }
+        foreach (AssessmentQuestion::active()->pluck('question', 'question_key') as $key => $text) {
+            $attributes["answers.$key"] = 'jawaban "' . mb_strimwidth($text, 0, 40, '…') . '"';
         }
 
         return $attributes;
@@ -58,6 +56,7 @@ class StoreSelfAssessmentRequest extends FormRequest
             'required' => ':attribute wajib diisi.',
             'numeric'  => ':attribute harus berupa angka.',
             'in'       => ':attribute tidak valid.',
+            'exists'   => ':attribute tidak valid atau bukan milik Anda.',
             'max'      => ':attribute terlalu panjang/besar.',
         ];
     }
