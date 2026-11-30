@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Supplier;
 
+use App\Models\AssessmentQuestion;
+use App\Models\Lahan;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use App\Models\User;
@@ -11,6 +13,18 @@ use Tests\TestCase;
 class SelfAssessmentTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function makeLahan(Supplier $supplier, string $nama = 'Kebun Berkah'): Lahan
+    {
+        return Lahan::create([
+            'supplier_id'  => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun'   => $nama,
+            'lokasi'       => 'Kab. Kampar, Riau',
+            'luas_ha'      => 4.5,
+            'status_lahan' => 'SHM',
+        ]);
+    }
 
     private function validAssessmentData(array $overrides = []): array
     {
@@ -33,10 +47,6 @@ class SelfAssessmentTest extends TestCase
         ];
 
         return array_merge([
-            'nama_petani' => 'Pak Tani Sawit',
-            'nama_kebun'  => 'Kebun Berkah',
-            'lokasi'      => 'Kab. Kampar, Riau',
-            'luas_lahan'  => 4.5,
             'tahun_tanam' => 2018,
             'catatan'     => 'Kebun percontohan',
             'answers'     => $answers,
@@ -64,7 +74,8 @@ class SelfAssessmentTest extends TestCase
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
 
-        $data = $this->validAssessmentData();
+        $lahan = $this->makeLahan($supplier);
+        $data = $this->validAssessmentData(['lahan_id' => $lahan->id]);
 
         $response = $this->actingAs($user)
             ->post(route('assessments.store'), $data);
@@ -73,6 +84,7 @@ class SelfAssessmentTest extends TestCase
         $this->assertNotNull($assessment);
         $this->assertEquals($supplier->id, $assessment->supplier_id);
         $this->assertEquals($user->id, $assessment->user_id);
+        $this->assertEquals($lahan->id, $assessment->lahan_id);
         $this->assertEquals(100.0, (float) $assessment->percentage);
         $this->assertEquals('Tinggi', $assessment->level);
 
@@ -95,12 +107,12 @@ class SelfAssessmentTest extends TestCase
         $userB = User::factory()->create(['role' => 'pemasok']);
         $supplierB = $userB->ensureSupplier();
 
-        $calc = SelfAssessment::calculate($this->validAssessmentData()['answers']);
-        $assessmentB = SelfAssessment::create(array_merge(
-            $this->validAssessmentData(),
-            $calc,
-            ['supplier_id' => $supplierB->id, 'user_id' => $userB->id]
-        ));
+        $lahanB = $this->makeLahan($supplierB);
+        $assessmentB = SelfAssessment::submit([
+            'supplier_id' => $supplierB->id,
+            'lahan_id'    => $lahanB->id,
+            'user_id'     => $userB->id,
+        ], $this->validAssessmentData()['answers']);
 
         // User A accessing User B's assessment gets 404
         $this->actingAs($userA)
@@ -130,12 +142,12 @@ class SelfAssessmentTest extends TestCase
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
 
-        $calc = SelfAssessment::calculate($this->validAssessmentData()['answers']);
-        $assessment = SelfAssessment::create(array_merge(
-            $this->validAssessmentData(),
-            $calc,
-            ['supplier_id' => $supplier->id, 'user_id' => $user->id]
-        ));
+        $lahan = $this->makeLahan($supplier);
+        $assessment = SelfAssessment::submit([
+            'supplier_id' => $supplier->id,
+            'lahan_id'    => $lahan->id,
+            'user_id'     => $user->id,
+        ], $this->validAssessmentData()['answers']);
 
         $this->actingAs($user)
             ->delete(route('assessments.destroy', $assessment))
@@ -143,5 +155,128 @@ class SelfAssessmentTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertDatabaseMissing('self_assessments', ['id' => $assessment->id]);
+    }
+
+    public function test_create_form_hanya_menampilkan_kebun_milik_pemasok_sendiri(): void
+    {
+        $userA = User::factory()->create(['role' => 'pemasok']);
+        $supplierA = $userA->ensureSupplier();
+        $userB = User::factory()->create(['role' => 'pemasok']);
+        $supplierB = $userB->ensureSupplier();
+
+        $this->makeLahan($supplierA, 'Kebun Milik A');
+        $this->makeLahan($supplierB, 'Kebun Milik B');
+
+        $this->actingAs($userA)
+            ->get(route('assessments.create'))
+            ->assertOk()
+            ->assertSee('Kebun Milik A')
+            ->assertDontSee('Kebun Milik B');
+    }
+
+    public function test_pemasok_tidak_bisa_memakai_kebun_milik_pemasok_lain(): void
+    {
+        $userA = User::factory()->create(['role' => 'pemasok']);
+        $userA->ensureSupplier();
+        $supplierB = User::factory()->create(['role' => 'pemasok'])->ensureSupplier();
+        $lahanB = $this->makeLahan($supplierB);
+
+        $this->actingAs($userA)
+            ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => $lahanB->id]))
+            ->assertSessionHasErrors('lahan_id');
+
+        $this->assertDatabaseCount('self_assessments', 0);
+    }
+
+    public function test_lahan_id_wajib_diisi(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $user->ensureSupplier();
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData())
+            ->assertSessionHasErrors('lahan_id');
+    }
+
+    public function test_pertanyaan_awal_tersimpan_di_tabel_assessment_questions(): void
+    {
+        $this->assertDatabaseCount('assessment_questions', 15);
+        $this->assertDatabaseHas('assessment_questions', [
+            'question_key' => 'tanpa_bakar',
+            'category'     => 'lingkungan',
+            'is_active'    => true,
+        ]);
+    }
+
+    public function test_jawaban_tersimpan_per_pertanyaan_di_tabel_self_assessment_answers(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $lahan = $this->makeLahan($supplier);
+
+        $answers = $this->validAssessmentData()['answers'];
+        $answers['tanpa_bakar'] = 'sebagian';
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => $lahan->id, 'answers' => $answers]))
+            ->assertSessionHasNoErrors();
+
+        $assessment = SelfAssessment::firstOrFail();
+        $this->assertDatabaseCount('self_assessment_answers', 15);
+
+        $question = AssessmentQuestion::where('question_key', 'tanpa_bakar')->firstOrFail();
+        $this->assertDatabaseHas('self_assessment_answers', [
+            'self_assessment_id'     => $assessment->id,
+            'assessment_question_id' => $question->id,
+            'answer'                 => 'sebagian',
+            'score'                  => 1,
+        ]);
+
+        // 14 x 2 poin + 1 poin = 29 dari 30
+        $this->assertEquals(29, $assessment->total_score);
+        $this->assertEquals(30, $assessment->max_score);
+    }
+
+    public function test_pertanyaan_nonaktif_tidak_tampil_dan_tidak_wajib_dijawab(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $lahan = $this->makeLahan($supplier);
+
+        AssessmentQuestion::where('question_key', 'sertifikasi')->update(['is_active' => false]);
+
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertOk()
+            ->assertDontSee('Memiliki atau sedang mengikuti sertifikasi');
+
+        $answers = $this->validAssessmentData()['answers'];
+        unset($answers['sertifikasi']);
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => $lahan->id, 'answers' => $answers]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('self_assessment_answers', 14);
+        $this->assertEquals(28, SelfAssessment::firstOrFail()->max_score);
+    }
+
+    public function test_hapus_self_assessment_ikut_menghapus_jawabannya(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $lahan = $this->makeLahan($supplier);
+
+        $assessment = SelfAssessment::submit([
+            'supplier_id' => $supplier->id,
+            'lahan_id'    => $lahan->id,
+            'user_id'     => $user->id,
+        ], $this->validAssessmentData()['answers']);
+
+        $this->assertDatabaseCount('self_assessment_answers', 15);
+
+        $this->actingAs($user)->delete(route('assessments.destroy', $assessment));
+
+        $this->assertDatabaseCount('self_assessment_answers', 0);
     }
 }

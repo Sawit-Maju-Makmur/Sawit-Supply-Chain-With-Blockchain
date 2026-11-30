@@ -124,10 +124,7 @@ class EndToEndSprintTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('assessments.store'), [
-                'nama_petani' => 'Pak Joko Widodo',
-                'nama_kebun' => 'Kebun Sentosa 1',
-                'lokasi' => 'Desa Makmur, Kampar',
-                'luas_lahan' => 7.5,
+                'lahan_id' => $lahan->id,
                 'tahun_tanam' => 2019,
                 'catatan' => 'Lahan sudah tersertifikasi',
                 'answers' => $answers,
