@@ -43,6 +43,13 @@
                 </div>
                 <div class="action-item">
                     <div>
+                        <span class="action-name">Self-assessment pemasok</span>
+                        <span class="action-sub">Lihat seluruh jawaban formulir sustainability &amp; traceability</span>
+                    </div>
+                    <a href="{{ route('officer.self-assessments.index') }}" class="pill-link">Lihat</a>
+                </div>
+                <div class="action-item">
+                    <div>
                         <span class="action-name">Review dokumen legalitas</span>
                         <span class="action-sub">Setujui atau tolak dokumen pemasok</span>
                     </div>

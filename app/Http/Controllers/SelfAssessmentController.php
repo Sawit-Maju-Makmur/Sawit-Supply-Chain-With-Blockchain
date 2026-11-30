@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSelfAssessmentRequest;
+use App\Models\AssessmentQuestion;
 use App\Models\SelfAssessment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class SelfAssessmentController extends Controller
     public function index(Request $request): View
     {
         $supplier = $request->user()->ensureSupplier();
-        $assessments = $supplier->selfAssessments()->latest()->paginate(10);
+        $assessments = $supplier->selfAssessments()->with('lahan')->latest()->paginate(10);
 
         return view('assessments.index', compact('assessments', 'supplier'));
     }
@@ -24,7 +25,9 @@ class SelfAssessmentController extends Controller
 
         return view('assessments.create', [
             'supplier'   => $supplier,
+            'lahans'     => $supplier->lahans()->orderBy('nama_kebun')->get(),
             'categories' => config('assessment.categories'),
+            'questions'  => AssessmentQuestion::active()->ordered()->get()->groupBy('category'),
             'options'    => config('assessment.options'),
         ]);
     }
@@ -33,12 +36,13 @@ class SelfAssessmentController extends Controller
     {
         $supplier = $request->user()->ensureSupplier();
         $data = $request->validated();
-        $result = SelfAssessment::calculate($data['answers']);
+        $answers = $data['answers'];
+        unset($data['answers']);
 
-        $data['supplier_id'] = $supplier->id;
-        $data['user_id']     = $request->user()->id;
-
-        $assessment = SelfAssessment::create($data + $result);
+        $assessment = SelfAssessment::submit($data + [
+            'supplier_id' => $supplier->id,
+            'user_id'     => $request->user()->id,
+        ], $answers);
 
         return redirect()
             ->route('assessments.show', $assessment)
@@ -50,9 +54,12 @@ class SelfAssessmentController extends Controller
         $supplier = $request->user()->ensureSupplier();
         abort_unless($assessment->supplier_id === $supplier->id, 404);
 
+        $assessment->load(['supplier', 'lahan']);
+
         return view('assessments.show', [
-            'assessment' => $assessment,
-            'categories' => config('assessment.categories'),
+            'assessment'       => $assessment,
+            'answersByCategory' => $assessment->answersByCategory(),
+            'categories'       => config('assessment.categories'),
             'options'    => config('assessment.options'),
         ]);
     }

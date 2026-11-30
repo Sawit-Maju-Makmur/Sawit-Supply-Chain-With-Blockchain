@@ -57,6 +57,7 @@
         <a href="{{ route('dashboard') }}">Dashboard</a>
         <a href="{{ route('management.suppliers.index') }}" class="active">Data pemasok</a>
         @if ($r === 'sustainability_officer')
+            <a href="{{ route('officer.self-assessments.index') }}">Self-assessment</a>
             <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
             <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
         @endif
