@@ -50,6 +50,13 @@
                 </div>
                 <div class="action-item">
                     <div>
+                        <span class="action-name">Traceability TBS</span>
+                        <span class="action-sub">Lacak asal, pengiriman, dan verifikasi batch TBS</span>
+                    </div>
+                    <a href="{{ route('officer.traceability.index') }}" class="pill-link">Lacak</a>
+                </div>
+                <div class="action-item">
+                    <div>
                         <span class="action-name">Kriteria dan bobot asesmen</span>
                         <span class="action-sub">Atur parameter Sustainability dan Traceability</span>
                     </div>
