@@ -52,13 +52,14 @@
     $r = $roleVal instanceof \BackedEnum ? $roleVal->value : (string) $roleVal;
 @endphp
 <header class="top">
-    <a href="{{ route('dashboard') }}" class="brand"><strong>SIPS Sawit</strong></a>
+    <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}" class="brand"><strong>SIPS Sawit</strong></a>
     <nav>
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('management.suppliers.index') }}" class="active">Data pemasok</a>
+        <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}">Dashboard</a>
+        <a href="{{ route('management.suppliers.index') }}" class="{{ request()->routeIs('management.suppliers.*') ? 'active' : '' }}">Data pemasok</a>
         @if ($r === 'sustainability_officer')
-            <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
-            <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
+            <a href="{{ route('officer.documents.index') }}" class="{{ request()->routeIs('officer.documents.*') ? 'active' : '' }}">Review dokumen</a>
+            <a href="{{ route('officer.criteria.index') }}" class="{{ request()->routeIs('officer.criteria.index') ? 'active' : '' }}">Kriteria asesmen</a>
+            <a href="{{ route('officer.criteria.versions.index') }}" class="{{ request()->routeIs('officer.criteria.versions.*') ? 'active' : '' }}">Riwayat versi</a>
         @endif
     </nav>
     <span>{{ $u->name }} <small>({{ str_replace('_', ' ', $r) }})</small></span>

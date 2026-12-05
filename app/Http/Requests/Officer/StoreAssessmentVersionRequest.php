@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Officer;
 
+use App\Models\AssessmentCriterion;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreAssessmentVersionRequest extends FormRequest
@@ -17,8 +19,8 @@ class StoreAssessmentVersionRequest extends FormRequest
         return [
             'notes' => ['nullable', 'string', 'max:255'],
             'criteria' => ['required', 'array', 'min:1'],
-            'criteria.*.category' => ['required', 'in:Sustainability,Traceability'],
-            'criteria.*.name' => ['required', 'string', 'max:255'],
+            'criteria.*.category' => ['required', Rule::in(array_keys(AssessmentCriterion::CATEGORIES))],
+            'criteria.*.name' => ['required', 'string', 'max:160'],
             'criteria.*.question_text' => ['required', 'string', 'max:255'],
             'criteria.*.weight_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
         ];
@@ -28,15 +30,18 @@ class StoreAssessmentVersionRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                foreach (['Sustainability', 'Traceability'] as $category) {
-                    $total = collect($this->input('criteria', []))
+                $criteria = collect($this->input('criteria', []))
+                    ->filter(fn ($criterion): bool => is_array($criterion));
+
+                foreach (AssessmentCriterion::CATEGORIES as $category => $label) {
+                    $total = $criteria
                         ->where('category', $category)
                         ->sum(fn (array $criterion): float => (float) ($criterion['weight_percentage'] ?? 0));
 
                     if (abs($total - 100) > 0.001) {
                         $validator->errors()->add(
                             'criteria',
-                            "Total bobot kategori {$category} harus tepat 100%."
+                            "Total bobot kategori {$label} harus tepat 100%."
                         );
                     }
                 }

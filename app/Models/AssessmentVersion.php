@@ -20,7 +20,7 @@ class AssessmentVersion extends Model
 
     public function criteria(): HasMany
     {
-        return $this->hasMany(AssessmentCriterion::class, 'version_id');
+        return $this->hasMany(AssessmentVersionCriterion::class, 'version_id');
     }
 
     public function creator(): BelongsTo
