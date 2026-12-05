@@ -6,10 +6,12 @@ use App\Models\AssessmentCriterion;
 use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\PengirimanTbs;
+use App\Models\PengirimanTbsScanEvent;
 use App\Models\Supplier;
 use App\Models\User;
 use Database\Seeders\PengirimanTbsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class TraceabilityTest extends TestCase
@@ -109,6 +111,74 @@ class TraceabilityTest extends TestCase
         $this->assertSame('terverifikasi', $pengiriman->fresh()->status_pengiriman);
         $this->assertSame($officer->id, $pengiriman->fresh()->verified_by);
         $this->assertNotNull($pengiriman->fresh()->waktu_tiba_mill);
+    }
+
+    public function test_traceability_timestamps_are_displayed_in_the_application_timezone(): void
+    {
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+
+        $officer = $this->userWithRole('sustainability_officer');
+        $pengiriman = $this->pengiriman([
+            'status_pengiriman' => 'tiba_di_mill',
+            'waktu_berangkat' => Carbon::parse('2026-12-05 10:15:00', 'Asia/Jakarta'),
+            'waktu_tiba_mill' => Carbon::parse('2026-12-05 11:30:00', 'Asia/Jakarta'),
+        ]);
+        $pengiriman->scanEvents()->create([
+            'scanned_at' => Carbon::parse('2026-12-05 10:16:00', 'Asia/Jakarta'),
+        ]);
+
+        $this->actingAs($officer)
+            ->get(route('officer.traceability.show', $pengiriman))
+            ->assertOk()
+            ->assertSee('05/12/2026 10:15')
+            ->assertSee('05/12/2026 11:30')
+            ->assertSee('05/12/2026 10:16:00');
+    }
+
+    public function test_journey_stepper_tracks_each_shipment_status_and_its_details(): void
+    {
+        $officer = $this->userWithRole('sustainability_officer');
+        $pengiriman = $this->pengiriman();
+        $departureTime = Carbon::parse('2026-12-05 10:15:00', 'Asia/Jakarta');
+        $arrivalTime = Carbon::parse('2026-12-05 11:30:00', 'Asia/Jakarta');
+        $pengiriman->scanEvents()->create([
+            'scanned_at' => Carbon::parse('2026-12-05 10:16:00', 'Asia/Jakarta'),
+        ]);
+
+        foreach ([
+            'dipanen' => [1, 'Belum tiba', 'Belum diverifikasi'],
+            'dalam_perjalanan' => [2, 'Scan QR: 05/12/2026 10:16', 'Belum diverifikasi'],
+            'tiba_di_mill' => [3, '05/12/2026 11:30', 'Belum diverifikasi'],
+            'terverifikasi' => [4, '05/12/2026 11:30', 'Diverifikasi:'],
+        ] as $status => [$completedSteps, $expectedDetail, $verificationDetail]) {
+            $pengiriman->update([
+                'status_pengiriman' => $status,
+                'waktu_berangkat' => in_array($status, ['dalam_perjalanan', 'tiba_di_mill', 'terverifikasi'], true)
+                    ? $departureTime
+                    : null,
+                'waktu_tiba_mill' => in_array($status, ['tiba_di_mill', 'terverifikasi'], true)
+                    ? $arrivalTime
+                    : null,
+                'verified_by' => $status === 'terverifikasi' ? $officer->id : null,
+            ]);
+
+            $response = $this->actingAs($officer)
+                ->get(route('officer.traceability.show', $pengiriman))
+                ->assertOk()
+                ->assertSee('Dipanen')
+                ->assertSee('Dalam Perjalanan')
+                ->assertSee('Tiba di Mill')
+                ->assertSee('Terverifikasi')
+                ->assertSee('Lahan Asal: Kebun Traceability')
+                ->assertSee('Pemasok: Pemasok Traceability')
+                ->assertSee($expectedDetail)
+                ->assertSee($verificationDetail);
+
+            $this->assertSame(
+                $completedSteps,
+                substr_count($response->getContent(), 'class="trace-step done"')
+            );
+        }
     }
 
     public function test_traceability_score_uses_active_criteria_weights_and_current_shipment_stage(): void
