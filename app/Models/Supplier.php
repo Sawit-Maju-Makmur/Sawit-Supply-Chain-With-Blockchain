@@ -26,6 +26,12 @@ class Supplier extends Model
     public const TYPES = ['mandiri' => 'Mandiri', 'plasma' => 'Plasma', 'perusahaan' => 'Perusahaan'];
 
     public const STATUSES = ['draft' => 'Draft', 'active' => 'Aktif', 'inactive' => 'Nonaktif'];
+    public const REQUIRED_PROFILE_FIELDS = [
+        'name' => 'Nama usaha',
+        'type' => 'Tipe pemasok',
+        'address' => 'Alamat',
+        'regency' => 'Kabupaten',
+    ];
 
     protected $fillable = [
         'user_id', 'type', 'name', 'nik', 'npwp', 'nib', 'address', 'regency', 'phone', 'email',
@@ -182,6 +188,27 @@ class Supplier extends Model
             && $documents->every(fn (Document $document): bool => $document->status === 'approved'
                 && filled($document->file_path)
                 && ($document->expires_at === null || ! $document->expires_at->lt(today())));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function missingProfileFields(): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_PROFILE_FIELDS as $attribute => $label) {
+            if (blank($this->{$attribute})) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return $this->missingProfileFields() === [];
     }
 
     public function getTypeLabelAttribute(): string

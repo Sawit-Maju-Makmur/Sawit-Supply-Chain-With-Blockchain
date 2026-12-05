@@ -15,10 +15,7 @@ class StoreSelfAssessmentRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'nama_petani' => ['required', 'string', 'max:100'],
-            'nama_kebun'  => ['required', 'string', 'max:100'],
-            'lokasi'      => ['required', 'string', 'max:255'],
-            'luas_lahan'  => ['required', 'numeric', 'min:0.01', 'max:100000'],
+            'lahan_id'    => ['required', 'integer', 'exists:lahans,id'],
             'tahun_tanam' => ['nullable', 'integer', 'between:1980,' . date('Y')],
             'catatan'     => ['nullable', 'string', 'max:1000'],
         ];
@@ -37,9 +34,7 @@ class StoreSelfAssessmentRequest extends FormRequest
     public function attributes(): array
     {
         $attributes = [
-            'nama_petani' => 'nama petani',
-            'nama_kebun'  => 'nama kebun',
-            'luas_lahan'  => 'luas lahan',
+            'lahan_id'    => 'lahan / kebun',
             'tahun_tanam' => 'tahun tanam',
         ];
 
@@ -57,6 +52,8 @@ class StoreSelfAssessmentRequest extends FormRequest
         return [
             'required' => ':attribute wajib diisi.',
             'numeric'  => ':attribute harus berupa angka.',
+            'integer'  => ':attribute harus berupa angka bulat.',
+            'exists'   => ':attribute yang dipilih tidak ditemukan.',
             'in'       => ':attribute tidak valid.',
             'max'      => ':attribute terlalu panjang/besar.',
         ];
