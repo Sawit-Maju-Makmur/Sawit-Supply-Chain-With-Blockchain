@@ -32,9 +32,16 @@
                     <h2 class="text-lg font-semibold">{{ $lahan->nama_kebun ?? $lahan->name }}</h2>
                     <p class="text-sm text-slate-600">{{ $lahan->lokasi ?? $lahan->regency ?? 'Lokasi belum diisi' }}</p>
 
-                    @if ($lahan->documents->isNotEmpty())
+                    @php
+                        $visibleDocuments = $lahan->documents
+                            ->sortByDesc('id')
+                            ->unique(fn ($document) => strtolower(trim($document->type)))
+                            ->values();
+                    @endphp
+                    @if ($visibleDocuments->isNotEmpty())
+                        <p class="mt-4 text-sm text-slate-500">Yang ditampilkan adalah pengajuan terbaru untuk setiap jenis dokumen.</p>
                         <div class="mt-4 space-y-3">
-                            @foreach ($lahan->documents as $document)
+                            @foreach ($visibleDocuments as $document)
                                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
                                     <div>
                                         <p class="font-medium">{{ $document->type }}</p>
@@ -54,21 +61,55 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('pemasok.documents.store', $lahan) }}" enctype="multipart/form-data" class="mt-5 grid gap-4 md:grid-cols-2">
+                    <form method="POST" action="{{ route('pemasok.documents.store', $lahan) }}" enctype="multipart/form-data" class="mt-5 space-y-4">
                         @csrf
-                        <label class="text-sm font-medium">
-                            Jenis dokumen
-                            <input name="type" value="{{ old('type') }}" required maxlength="100" placeholder="Contoh: ISPO, RSPO, SHM" class="mt-1 w-full rounded-xl border-slate-300">
-                        </label>
-                        <label class="text-sm font-medium">
-                            Tanggal kedaluwarsa (opsional)
-                            <input type="date" name="expires_at" value="{{ old('expires_at') }}" class="mt-1 w-full rounded-xl border-slate-300">
-                        </label>
-                        <label class="text-sm font-medium md:col-span-2">
-                            Berkas legalitas (PDF/JPG/PNG, maks. 10 MB)
-                            <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 block w-full rounded-xl border border-slate-300 p-2">
-                        </label>
-                        <div class="md:col-span-2">
+                        @php
+                            $oldDocuments = old('documents');
+                            if (!is_array($oldDocuments) || $oldDocuments === []) {
+                                $oldDocuments = [[
+                                    'type' => old('type'),
+                                    'expires_at' => old('expires_at'),
+                                ]];
+                            }
+                        @endphp
+                        <div id="document-entries-{{ $lahan->id }}" data-document-list data-next-index="{{ count($oldDocuments) }}" class="space-y-4">
+                            @foreach ($oldDocuments as $index => $oldDocument)
+                                <div data-document-entry class="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2">
+                                    <label class="text-sm font-medium">
+                                        Jenis dokumen
+                                        <input name="documents[{{ $index }}][type]" value="{{ $oldDocument['type'] ?? '' }}" required maxlength="100" placeholder="Contoh: ISPO, RSPO, SHM" class="mt-1 w-full rounded-xl border-slate-300">
+                                    </label>
+                                    <label class="text-sm font-medium">
+                                        Tanggal kedaluwarsa (opsional)
+                                        <input type="date" name="documents[{{ $index }}][expires_at]" value="{{ $oldDocument['expires_at'] ?? '' }}" class="mt-1 w-full rounded-xl border-slate-300">
+                                    </label>
+                                    <label class="text-sm font-medium md:col-span-2">
+                                        Berkas legalitas (PDF/JPG/PNG, maks. 10 MB per berkas)
+                                        <input type="file" name="documents[{{ $index }}][file]" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 block w-full rounded-xl border border-slate-300 p-2">
+                                    </label>
+                                    <button type="button" data-remove-document style="{{ count($oldDocuments) < 2 ? 'display:none;' : '' }}" class="justify-self-start text-sm font-semibold text-rose-700 underline">Hapus sertifikat ini</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <template id="document-template-{{ $lahan->id }}">
+                            <div data-document-entry class="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2">
+                                <label class="text-sm font-medium">
+                                    Jenis dokumen
+                                    <input name="documents[__INDEX__][type]" required maxlength="100" placeholder="Contoh: ISPO, RSPO, SHM" class="mt-1 w-full rounded-xl border-slate-300">
+                                </label>
+                                <label class="text-sm font-medium">
+                                    Tanggal kedaluwarsa (opsional)
+                                    <input type="date" name="documents[__INDEX__][expires_at]" class="mt-1 w-full rounded-xl border-slate-300">
+                                </label>
+                                <label class="text-sm font-medium md:col-span-2">
+                                    Berkas legalitas (PDF/JPG/PNG, maks. 10 MB per berkas)
+                                    <input type="file" name="documents[__INDEX__][file]" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 block w-full rounded-xl border border-slate-300 p-2">
+                                </label>
+                                <button type="button" data-remove-document class="justify-self-start text-sm font-semibold text-rose-700 underline">Hapus sertifikat ini</button>
+                            </div>
+                        </template>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" data-add-document data-list="document-entries-{{ $lahan->id }}" data-template="document-template-{{ $lahan->id }}" class="rounded-full border border-emerald-700 px-5 py-2.5 font-semibold text-emerald-800">+ Tambah sertifikat</button>
                             <button type="submit" class="rounded-full bg-emerald-700 px-5 py-2.5 font-semibold text-white">Kirim untuk diperiksa</button>
                         </div>
                     </form>
@@ -78,4 +119,34 @@
             @endforelse
         </div>
     </div>
+@push('scripts')
+<script>
+    document.addEventListener('click', (event) => {
+        const addButton = event.target.closest('[data-add-document]');
+        if (addButton) {
+            const list = document.getElementById(addButton.dataset.list);
+            const template = document.getElementById(addButton.dataset.template);
+            const index = Number(list.dataset.nextIndex);
+            list.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(index)));
+            list.querySelectorAll('[data-remove-document]').forEach((button) => {
+                button.style.display = '';
+            });
+            list.dataset.nextIndex = String(index + 1);
+            return;
+        }
+
+        const removeButton = event.target.closest('[data-remove-document]');
+        if (removeButton) {
+            const list = removeButton.closest('[data-document-list]');
+            const entries = list.querySelectorAll('[data-document-entry]');
+            if (entries.length > 1) {
+                removeButton.closest('[data-document-entry]').remove();
+                if (list.querySelectorAll('[data-document-entry]').length === 1) {
+                    list.querySelector('[data-remove-document]').style.display = 'none';
+                }
+            }
+        }
+    });
+</script>
+@endpush
 </x-app-layout>

@@ -18,9 +18,6 @@ class NotificationController extends Controller
             ->latest()
             ->paginate(20);
 
-        // Tandai semua notif yang belum dibaca sebagai sudah dibaca
-        $request->user()->unreadNotifications()->update(['read_at' => now()]);
-
         return view('notifications.index', compact('notifications'));
     }
 

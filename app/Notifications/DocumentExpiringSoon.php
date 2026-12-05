@@ -4,10 +4,9 @@ namespace App\Notifications;
 
 use App\Models\Document;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class DocumentExpiringSoon extends Notification implements ShouldQueue
+class DocumentExpiringSoon extends Notification
 {
     use Queueable;
 
@@ -23,13 +22,13 @@ class DocumentExpiringSoon extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-        $lahanName = $this->document->lahan?->name ?? 'Lahan';
+        $lahanName = $this->document->lahan?->nama_kebun ?? 'Lahan';
         $expiresAt = $this->document->expires_at?->format('d/m/Y') ?? '-';
 
         return [
             'type'        => 'document_expiring_soon',
             'title'       => 'Dokumen Akan Kedaluwarsa',
-            'message'     => "Dokumen "{$this->document->type}" pada lahan {$lahanName} akan kedaluwarsa dalam {$this->daysLeft} hari ({$expiresAt}).",
+            'message'     => 'Dokumen "'.$this->document->type.'" pada lahan '.$lahanName.' akan kedaluwarsa dalam '.$this->daysLeft.' hari ('.$expiresAt.')',
             'document_id' => $this->document->id,
             'lahan_id'    => $this->document->lahan_id,
             'days_left'   => $this->daysLeft,

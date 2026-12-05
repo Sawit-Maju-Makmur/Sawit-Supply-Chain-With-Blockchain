@@ -42,6 +42,7 @@
 
                 $iconMap = [
                     'document_rejected'      => ['🚫', '#fee2e2', '#991b1b'],
+                    'document_approved'      => ['✅', '#dcfce7', '#166534'],
                     'document_expired'       => ['⏰', '#fff7d6', '#92400e'],
                     'document_expiring_soon' => ['⚠️',  '#fff7d6', '#92400e'],
                     'supplier_status_changed'=> ['🔄', '#e0f2fe', '#0369a1'],
