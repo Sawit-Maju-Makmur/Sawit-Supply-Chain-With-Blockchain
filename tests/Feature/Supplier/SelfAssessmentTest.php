@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Supplier;
 
+use App\Models\Lahan;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use App\Models\User;
@@ -46,7 +47,21 @@ class SelfAssessmentTest extends TestCase
     public function test_pemasok_can_view_index_and_create_form(): void
     {
         $user = User::factory()->create(['role' => 'pemasok']);
-        $user->ensureSupplier();
+        $supplier = $user->ensureSupplier();
+        $supplier->update([
+            'name' => 'Pak Tani Sawit',
+            'type' => 'mandiri',
+            'address' => 'Jl. Sawit Jaya No. 1',
+            'regency' => 'Kampar',
+        ]);
+        Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Berkah',
+            'lokasi' => 'Kab. Kampar, Riau',
+            'luas_ha' => 4.5,
+            'status_lahan' => 'SHM',
+        ]);
 
         $this->actingAs($user)
             ->get(route('assessments.index'))
@@ -63,8 +78,22 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
+        $supplier->update([
+            'name' => 'Pak Tani Sawit',
+            'type' => 'mandiri',
+            'address' => 'Jl. Sawit Jaya No. 1',
+            'regency' => 'Kampar',
+        ]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Berkah',
+            'lokasi' => 'Kab. Kampar, Riau',
+            'luas_ha' => 4.5,
+            'status_lahan' => 'SHM',
+        ]);
 
-        $data = $this->validAssessmentData();
+        $data = $this->validAssessmentData(['lahan_id' => $lahan->id]);
 
         $response = $this->actingAs($user)
             ->post(route('assessments.store'), $data);

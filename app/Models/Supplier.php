@@ -23,6 +23,12 @@ class Supplier extends Model
 
     public const TYPES = ['mandiri' => 'Mandiri', 'plasma' => 'Plasma', 'perusahaan' => 'Perusahaan'];
     public const STATUSES = ['draft' => 'Draft', 'active' => 'Aktif', 'inactive' => 'Nonaktif'];
+    public const REQUIRED_PROFILE_FIELDS = [
+        'name' => 'Nama usaha',
+        'type' => 'Tipe pemasok',
+        'address' => 'Alamat',
+        'regency' => 'Kabupaten',
+    ];
 
     protected $fillable = [
         'user_id', 'type', 'name', 'nik', 'npwp', 'nib', 'address', 'regency', 'phone', 'email',
@@ -155,6 +161,37 @@ class Supplier extends Model
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    /**
+     * Daftar label field Profil Usaha wajib yang masih kosong.
+     *
+     * @return list<string>
+     */
+    public function missingProfileFields(): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_PROFILE_FIELDS as $attribute => $label) {
+            if (blank($this->{$attribute})) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return $this->missingProfileFields() === [];
+    }
+
+    public function formattedLocation(): string
+    {
+        return implode(', ', array_filter(
+            [(string) $this->address, (string) $this->regency],
+            static fn (string $part): bool => trim($part) !== ''
+        ));
     }
 }
 

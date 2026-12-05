@@ -30,7 +30,7 @@ Route::get('/dashboard', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/pemasok/dashboard', [DashboardController::class, 'supplier'])
-        ->middleware('role:pemasok')->name('pemasok.dashboard');
+        ->middleware(['verified', 'role:pemasok'])->name('pemasok.dashboard');
 
     Route::get('/officer/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('officer.dashboard');
@@ -49,7 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'role:pemasok'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/profil-usaha', [SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
     Route::put('/pemasok/profil-usaha', [SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
     Route::resource('lahan', LahanController::class);
