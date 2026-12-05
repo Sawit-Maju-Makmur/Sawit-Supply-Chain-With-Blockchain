@@ -44,6 +44,9 @@ class EndToEndSprintTest extends TestCase
         $this->assertNotNull($supplier);
         $this->assertSame('Pak Joko Widodo', $supplier->name);
 
+        // User perlu terverifikasi sebelum mengakses fitur pemasok (middleware verified)
+        $user->markEmailAsVerified();
+
         // 2. Pemasok Update Profil Usaha (PBI 4)
         $this->actingAs($user)
             ->put(route('pemasok.profile.update'), [
@@ -124,6 +127,7 @@ class EndToEndSprintTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('assessments.store'), [
+                'lahan_id' => $lahan->id,
                 'nama_petani' => 'Pak Joko Widodo',
                 'nama_kebun' => 'Kebun Sentosa 1',
                 'lokasi' => 'Desa Makmur, Kampar',

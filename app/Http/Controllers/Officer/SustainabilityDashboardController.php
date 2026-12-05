@@ -55,6 +55,49 @@ class SustainabilityDashboardController extends Controller
             'rejectedDocumentCount' => $metrics['documents']['rejected'],
             'recentSuppliers' => $recentSuppliers,
             'recentDocuments' => $recentDocuments,
+            'officerExtras' => $this->officerExtras(),
         ]);
+    }
+
+    /**
+     * Data tambahan untuk membedakan pemasok aktif vs beroperasi serta
+     * rekap status dokumen versi terbaru per (lahan_id, type).
+     *
+     * @return array<string, mixed>
+     */
+    public function officerExtras(): array
+    {
+        $totalSuppliers = Supplier::query()->count();
+        $activeStatusSuppliers = Supplier::active()->count();
+        $operableSuppliers = Supplier::operable()->count();
+
+        $currentStatusCounts = Document::current()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $currentApproved = (int) ($currentStatusCounts['approved'] ?? 0);
+        $currentPending = (int) ($currentStatusCounts['pending'] ?? 0);
+        $currentRejected = (int) ($currentStatusCounts['rejected'] ?? 0);
+        $currentTotal = (int) $currentStatusCounts->sum();
+        $currentExpired = Document::current()
+            ->whereNotNull('expires_at')
+            ->whereDate('expires_at', '<', today())
+            ->count();
+
+        return [
+            'suppliers' => [
+                'total' => $totalSuppliers,
+                'active_status' => $activeStatusSuppliers,
+                'operable' => $operableSuppliers,
+            ],
+            'documents' => [
+                'total' => $currentTotal,
+                'approved' => $currentApproved,
+                'pending' => $currentPending,
+                'rejected' => $currentRejected,
+                'expired' => $currentExpired,
+            ],
+        ];
     }
 }

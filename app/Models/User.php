@@ -61,14 +61,6 @@ class User extends Authenticatable implements MustVerifyEmail
             return $supplier;
         }
 
-        if ($this->email) {
-            $supplier = Supplier::where('email', $this->email)->first();
-            if ($supplier) {
-                $supplier->update(['user_id' => $this->id]);
-                return $supplier;
-            }
-        }
-
         return Supplier::create([
             'user_id' => $this->id,
             'type'    => 'mandiri',
