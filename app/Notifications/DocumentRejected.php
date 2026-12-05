@@ -4,11 +4,10 @@ namespace App\Notifications;
 
 use App\Models\Document;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class DocumentRejected extends Notification implements ShouldQueue
+class DocumentRejected extends Notification
 {
     use Queueable;
 
@@ -23,12 +22,12 @@ class DocumentRejected extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-        $lahanName = $document->lahan?->name ?? 'Lahan';
+        $lahanName = $this->document->lahan?->nama_kebun ?? 'Lahan';
 
         return [
             'type'        => 'document_rejected',
             'title'       => 'Dokumen Ditolak',
-            'message'     => "Dokumen "{$this->document->type}" pada lahan {$lahanName} telah ditolak.",
+            'message'     => 'Dokumen "'.$this->document->type.'" pada lahan '.$lahanName.' telah ditolak.',
             'notes'       => $this->document->review_notes,
             'document_id' => $this->document->id,
             'lahan_id'    => $this->document->lahan_id,

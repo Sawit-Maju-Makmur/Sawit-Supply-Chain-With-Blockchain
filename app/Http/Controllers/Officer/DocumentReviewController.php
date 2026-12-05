@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\Supplier;
 use App\Notifications\DocumentRejected;
+use App\Notifications\DocumentApproved;
 use App\Notifications\SupplierStatusChanged;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,11 +62,16 @@ class DocumentReviewController extends Controller
                 'review_notes' => isset($validated['review_notes']) ? trim($validated['review_notes']) : null,
             ]);
 
+            $document->loadMissing(['lahan.supplier.user', 'plot.supplier.user']);
             $supplier = $document->lahan?->supplier ?? $document->plot?->supplier;
 
-            // ── Kirim notifikasi penolakan ke pemasok ────────────────────────────
+            // Kirim notifikasi hasil peninjauan langsung, tanpa queue worker.
             if ($validated['status'] === 'rejected' && $supplier?->user) {
                 $supplier->user->notify(new DocumentRejected($document));
+            }
+
+            if ($validated['status'] === 'approved' && $supplier?->user) {
+                $supplier->user->notify(new DocumentApproved($document));
             }
 
             if ($validated['status'] !== 'rejected') {

@@ -9,10 +9,12 @@ use App\Models\User;
 use App\Notifications\DocumentExpired;
 use App\Notifications\DocumentExpiringSoon;
 use App\Notifications\DocumentRejected;
+use App\Notifications\DocumentApproved;
 use App\Notifications\SupplierStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class NotificationTest extends TestCase
@@ -46,7 +48,7 @@ class NotificationTest extends TestCase
         ]);
 
         $this->actingAs($officer)
-            ->post(route('officer.documents.review', $document), [
+            ->patch(route('officer.documents.review', $document), [
                 'status'       => 'rejected',
                 'review_notes' => 'Dokumen tidak lengkap.',
             ])
@@ -75,6 +77,35 @@ class NotificationTest extends TestCase
         $this->assertEquals('document_rejected', $data['type']);
         $this->assertStringContainsString('ISPO', $data['message']);
         $this->assertArrayHasKey('url', $data);
+    }
+
+    public function test_document_approved_notification_is_sent_when_officer_approves_document(): void
+    {
+        Notification::fake();
+
+        $officer = $this->officerUser();
+        $pemasok = $this->pemasokUser();
+        $supplier = Supplier::factory()->create(['user_id' => $pemasok->id, 'status' => 'active']);
+        $lahan = Lahan::factory()->create(['supplier_id' => $supplier->id]);
+        $document = Document::factory()->create([
+            'lahan_id' => $lahan->id,
+            'status' => 'pending',
+            'type' => 'ISPO',
+            'file_path' => 'legal-documents/test.pdf',
+            'expires_at' => now()->addYear(),
+        ]);
+
+        Storage::fake('local');
+        Storage::disk('local')->put($document->file_path, 'test');
+
+        $this->actingAs($officer)
+            ->patch(route('officer.documents.review', $document), [
+                'status' => 'approved',
+                'review_notes' => 'Dokumen lengkap.',
+            ])
+            ->assertRedirect();
+
+        Notification::assertSentTo($pemasok, DocumentApproved::class);
     }
 
     // ── AC2: Notifikasi dokumen kedaluwarsa ──────────────────────────────────
