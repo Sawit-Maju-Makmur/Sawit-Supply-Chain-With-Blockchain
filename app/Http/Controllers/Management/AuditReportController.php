@@ -3,24 +3,29 @@
 namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
+use App\Models\Document;
+use App\Models\PengirimanTbs;
+use App\Models\SelfAssessment;
+use App\Models\Supplier;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AuditReportController extends Controller
 {
-    private array $validReports = ['suppliers', 'sustainability', 'traceability', 'expiry'];
+    private const VALID_REPORTS = ['suppliers', 'sustainability', 'traceability', 'expiry'];
 
     public function index(Request $request): View
     {
         $filters = $this->filters($request);
         $data = $this->buildData($filters);
-        $preview = $request->string('preview')->toString();
-        if (!in_array($preview, $this->validReports, true)) {
-            $preview = null;
-        }
+        $preview = $request->query('preview');
+
+        abort_if($preview !== null && ! in_array($preview, self::VALID_REPORTS, true), 404);
 
         return view('management.reports.index', [
             'filters' => $filters,
@@ -33,7 +38,7 @@ class AuditReportController extends Controller
 
     public function preview(Request $request, string $report): View
     {
-        abort_unless(in_array($report, $this->validReports, true), 404);
+        $this->validateReport($report);
         $filters = $this->filters($request);
         $data = $this->buildData($filters);
 
@@ -48,29 +53,30 @@ class AuditReportController extends Controller
 
     public function pdf(Request $request, string $report)
     {
-        abort_unless(in_array($report, $this->validReports, true), 404);
+        $this->validateReport($report);
+        $filters = $this->filters($request);
 
-        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-            $filters = $this->filters($request);
-            $data = $this->buildData($filters);
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('management.reports.print', [
-                'report' => $report,
-                'filters' => $filters,
-                'metrics' => $data['metrics'],
-                'rows' => $data[$report],
-            ]);
-            return $pdf->download($this->filename($report, 'pdf'));
+        if (! class_exists(Pdf::class)) {
+            return redirect()->route('management.reports.print', array_merge(
+                ['report' => $report],
+                $filters,
+            ));
         }
 
-        return redirect()->route('management.reports.print', array_merge(
-            ['report' => $report],
-            $request->only(['date_from', 'date_to', 'category', 'supplier_type'])
-        ));
+        $data = $this->buildData($filters);
+        $pdf = Pdf::loadView('management.reports.print', [
+            'report' => $report,
+            'filters' => $filters,
+            'metrics' => $data['metrics'],
+            'rows' => $data[$report],
+        ]);
+
+        return $pdf->download($this->filename($report, 'pdf'));
     }
 
     public function print(Request $request, string $report): View
     {
-        abort_unless(in_array($report, $this->validReports, true), 404);
+        $this->validateReport($report);
         $filters = $this->filters($request);
         $data = $this->buildData($filters);
 
@@ -84,34 +90,51 @@ class AuditReportController extends Controller
 
     public function excel(Request $request, string $report): StreamedResponse
     {
-        abort_unless(in_array($report, $this->validReports, true), 404);
+        $this->validateReport($report);
         $filters = $this->filters($request);
         $data = $this->buildData($filters);
-        $rows = $data[$report];
         $headers = $this->headers($report);
+        $rows = $data[$report];
         $fileName = $this->filename($report, 'csv');
 
-        return response()->streamDownload(function () use ($headers, $rows): void {
+        return response()->streamDownload(function () use ($headers, $rows, $report): void {
             $output = fopen('php://output', 'w');
-            fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, $headers);
-            foreach ($rows as $row) {
-                fputcsv($output, array_map(fn ($value) => is_array($value) ? implode(', ', $value) : $value, array_values($row)));
+
+            if (! is_resource($output)) {
+                throw new \RuntimeException('Tidak dapat membuka output laporan.');
             }
+
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, $headers, ';');
+
+            foreach ($rows as $row) {
+                fputcsv($output, array_map(
+                    fn (mixed $value): string => $this->safeCsvValue($value),
+                    $this->exportValues($report, $row),
+                ), ';');
+            }
+
             fclose($output);
-        }, $fileName, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-        ]);
+        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function filters(Request $request): array
     {
+        $validated = $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'category' => ['nullable', Rule::in(['Semua', 'Hijau', 'Kuning', 'Merah'])],
+            'supplier_type' => [
+                'nullable',
+                Rule::in(array_merge(['Semua'], array_keys(Supplier::TYPES), array_values(Supplier::TYPES))),
+            ],
+        ]);
+
         return [
-            'date_from' => $request->input('date_from'),
-            'date_to' => $request->input('date_to'),
-            'category' => $request->input('category', 'Semua'),
-            'supplier_type' => $request->input('supplier_type', 'Semua'),
+            'date_from' => $validated['date_from'] ?? null,
+            'date_to' => $validated['date_to'] ?? null,
+            'category' => $validated['category'] ?? 'Semua',
+            'supplier_type' => $this->normalizeSupplierType($validated['supplier_type'] ?? 'Semua'),
         ];
     }
 
@@ -121,10 +144,7 @@ class AuditReportController extends Controller
         $sustainability = $this->loadSustainability($filters);
         $traceability = $this->loadTraceability($filters);
         $expiry = $this->loadExpiry($filters);
-
-        $green = count(array_filter($sustainability, fn ($row) => ($row['category'] ?? '') === 'Hijau'));
-        $greenPercent = count($sustainability) ? round(($green / count($sustainability)) * 100) : 0;
-        $fullTrace = count(array_filter($traceability, fn ($row) => ($row['integrity'] ?? '') === 'Valid'));
+        $greenCount = count(array_filter($sustainability, fn (array $row): bool => $row['category'] === 'Hijau'));
 
         return [
             'suppliers' => $suppliers,
@@ -133,8 +153,10 @@ class AuditReportController extends Controller
             'expiry' => $expiry,
             'metrics' => [
                 'total_suppliers' => count($suppliers),
-                'green_percent' => $greenPercent,
-                'full_trace' => $fullTrace,
+                'green_percent' => count($sustainability) > 0
+                    ? (int) round($greenCount / count($sustainability) * 100)
+                    : 0,
+                'full_trace' => count(array_filter($traceability, fn (array $row): bool => $row['fully_tracked'])),
                 'expiring_documents' => count($expiry),
             ],
         ];
@@ -142,238 +164,303 @@ class AuditReportController extends Controller
 
     private function loadSuppliers(array $filters): array
     {
-        $rows = $this->readTable(
-            ['suppliers', 'pemasoks', 'pemasok', 'supplier'],
-            ['name', 'nama', 'supplier_name', 'nama_pemasok']
-        );
+        $query = Supplier::query()
+            ->with(['lahans.documents', 'plots.documents', 'statusLogs.actor'])
+            ->withCount(['lahans', 'plots']);
 
-        $result = [];
-        foreach ($rows as $row) {
-            $name = $this->value($row, ['name', 'nama', 'supplier_name', 'nama_pemasok'], '');
-            if ($name === '' || $name === null) continue;
-            $type = $this->normalizeType($this->value($row, ['type', 'tipe', 'supplier_type', 'tipe_pemasok'], ''));
-            if (!$this->matchType($type, $filters['supplier_type'])) continue;
-            $landCount = (int) $this->value($row, ['land_count', 'jumlah_lahan', 'total_land', 'lahan_count'], 0);
-            $area = (float) $this->value($row, ['land_area', 'luas_lahan', 'area_ha', 'luas_ha'], 0);
-            $active = $this->value($row, ['account_status', 'status_akun', 'is_active', 'active'], '');
-            $status = filter_var($active, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === false ? 'Nonaktif' : 'Aktif';
-            if (is_string($active) && in_array(strtolower($active), ['aktif', 'active', 'enabled'], true)) $status = 'Aktif';
-            if (is_string($active) && in_array(strtolower($active), ['nonaktif', 'inactive', 'disabled'], true)) $status = 'Nonaktif';
-            $complete = $this->value($row, ['document_completeness', 'kelengkapan_dokumen', 'document_status'], '');
-
-            $result[] = [
-                'name' => $name,
-                'type' => $type,
-                'regency' => $this->value($row, ['regency', 'kabupaten', 'district', 'kabupaten_kota'], ''),
-                'lands' => $landCount,
-                'area' => number_format($area, 2, '.', ''),
-                'account_status' => $status,
-                'documents' => $complete,
-            ];
+        if ($filters['supplier_type'] !== 'Semua') {
+            $query->where('type', $filters['supplier_type']);
         }
-        return $result;
+
+        $this->applyDateFilters($query, 'created_at', $filters);
+
+        return $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Supplier $supplier): array {
+                $usesLahans = $supplier->lahans_count > 0;
+                $landCount = $usesLahans ? $supplier->lahans_count : $supplier->plots_count;
+                $area = $usesLahans
+                    ? $supplier->lahans->sum(fn ($lahan): float => (float) $lahan->luas_ha)
+                    : $supplier->plots->sum(fn ($plot): float => (float) $plot->area_ha);
+                $statusLog = $supplier->statusLogs->first();
+
+                return [
+                    'name' => $supplier->name,
+                    'type' => $supplier->type_label,
+                    'regency' => $supplier->regency ?? '-',
+                    'lands' => $landCount,
+                    'area' => round($area, 2),
+                    'status' => $supplier->status_label,
+                    'status_key' => $supplier->status,
+                    'documents' => $this->documentCompleteness($supplier),
+                    'status_change' => $statusLog
+                        ? $this->supplierStatusLabel($statusLog->from_status).' menjadi '.$this->supplierStatusLabel($statusLog->to_status)
+                        : '-',
+                    'status_changed_by' => $statusLog?->actor?->name ?? '-',
+                ];
+            })
+            ->all();
     }
 
     private function loadSustainability(array $filters): array
     {
-        $rows = $this->readTable(
-            ['sustainability_assessments', 'supplier_assessments', 'sustainability_scores', 'assessment_results', 'evaluations'],
-            ['supplier_name', 'nama_pemasok', 'supplier_id']
-        );
-        $result = [];
-        foreach ($rows as $row) {
-            $name = $this->value($row, ['supplier_name', 'nama_pemasok', 'name', 'nama'], '');
-            if ($name === '' || $name === null) continue;
-            $type = $this->normalizeType($this->value($row, ['supplier_type', 'tipe_pemasok', 'type'], ''));
-            if (!$this->matchType($type, $filters['supplier_type'])) continue;
-            $scoreValue = $this->value($row, ['score', 'skor', 'total_score', 'nilai'], null);
-            if (!is_numeric($scoreValue)) continue;
-            $score = (int) $scoreValue;
-            $categoryValue = $this->value($row, ['category', 'kategori'], null);
-            $category = $categoryValue === null || $categoryValue === ''
-                ? ($score >= 70 ? 'Hijau' : ($score >= 40 ? 'Kuning' : 'Merah'))
-                : $this->normalizeCategory($categoryValue);
-            if ($filters['category'] !== 'Semua' && $category !== $filters['category']) continue;
-            $date = $this->value($row, ['verified_at', 'verification_date', 'tanggal_verifikasi', 'evaluated_at', 'created_at'], '');
-            if ($date === '' || $date === null) continue;
-            if (!$this->matchDate($date, $filters)) continue;
+        $query = SelfAssessment::query()->with('supplier');
 
-            $result[] = [
-                'name' => $name,
-                'version' => $this->value($row, ['criteria_version', 'version', 'versi', 'assessment_version'], ''),
-                'score' => max(0, min(100, $score)),
-                'category' => $category,
-                'eligibility' => $this->normalizeEligibility($this->value($row, ['operating_eligibility', 'kelayakan', 'eligibility', 'operating_status'], '')),
-                'verified_at' => $this->formatDate($date),
-            ];
+        if ($filters['supplier_type'] !== 'Semua') {
+            $query->whereHas('supplier', fn (Builder $supplier): Builder => $supplier->where('type', $filters['supplier_type']));
         }
-        return $result;
+
+        $this->applyDateFilters($query, 'created_at', $filters);
+        $eligibilityBySupplier = [];
+
+        return $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (SelfAssessment $assessment) use ($filters, &$eligibilityBySupplier): ?array {
+                $category = $this->assessmentCategory($assessment);
+                if ($filters['category'] !== 'Semua' && $category !== $filters['category']) {
+                    return null;
+                }
+
+                $supplier = $assessment->supplier;
+                if ($supplier && ! array_key_exists($supplier->getKey(), $eligibilityBySupplier)) {
+                    $eligibilityBySupplier[$supplier->getKey()] = $supplier->isActive()
+                        ? 'Memenuhi syarat'
+                        : 'Belum memenuhi syarat';
+                }
+
+                return [
+                    'name' => $supplier?->name ?? $assessment->nama_petani,
+                    'type' => $supplier?->type_label ?? '-',
+                    'level' => $assessment->level,
+                    'score' => (float) $assessment->percentage,
+                    'category' => $category,
+                    'eligibility' => $supplier ? $eligibilityBySupplier[$supplier->getKey()] : 'Belum memenuhi syarat',
+                    'verified_at' => $assessment->created_at?->format('d/m/Y') ?? '-',
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 
     private function loadTraceability(array $filters): array
     {
-        $rows = $this->readTable(
-            ['traceability_batches', 'batches', 'tbs_batches', 'shipment_batches'],
-            ['batch_code', 'kode_batch', 'code']
-        );
-        $result = [];
-        foreach ($rows as $row) {
-            $name = $this->value($row, ['supplier_name', 'nama_pemasok', 'supplier'], '');
-            $type = $this->normalizeType($this->value($row, ['supplier_type', 'tipe_pemasok', 'type'], ''));
-            if (!$this->matchType($type, $filters['supplier_type'])) continue;
-            $date = $this->value($row, ['shipment_date', 'received_at', 'tanggal_pengiriman', 'created_at'], '');
-            if ($date === '' || $date === null) continue;
-            if (!$this->matchDate($date, $filters)) continue;
-            $integrity = $this->normalizeIntegrity($this->value($row, ['integrity_status', 'status_integritas', 'integrity'], ''));
+        $query = PengirimanTbs::query()->with(['supplier', 'lahan.supplier', 'harvest']);
 
-            $result[] = [
-                'batch' => $this->value($row, ['batch_code', 'kode_batch', 'code'], ''),
-                'supplier' => $name,
-                'land' => $this->value($row, ['land_block', 'lahan_blok', 'land', 'block'], ''),
-                'regency' => $this->value($row, ['regency', 'kabupaten'], ''),
-                'commodity' => $this->value($row, ['commodity', 'komoditas'], ''),
-                'weight' => (float) $this->value($row, ['weight_kg', 'berat_kg', 'weight'], 0),
-                'shipment_status' => $this->value($row, ['shipment_status', 'status_pengiriman'], ''),
-                'mill_status' => $this->value($row, ['mill_status', 'received_status', 'status_penerimaan'], ''),
-                'hash' => $this->value($row, ['ledger_hash', 'hash_sha256', 'hash'], ''),
-                'integrity' => $integrity,
-            ];
+        if ($filters['supplier_type'] !== 'Semua') {
+            $query->where(function (Builder $query) use ($filters): void {
+                $query->whereHas('supplier', fn (Builder $supplier): Builder => $supplier->where('type', $filters['supplier_type']))
+                    ->orWhereHas('lahan.supplier', fn (Builder $supplier): Builder => $supplier->where('type', $filters['supplier_type']));
+            });
         }
-        return $result;
+
+        $this->applyDateFilters($query, 'tanggal_panen', $filters);
+
+        return $query
+            ->orderByDesc('tanggal_panen')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (PengirimanTbs $shipment): array {
+                $supplier = $shipment->supplier ?? $shipment->lahan?->supplier;
+                $harvest = $shipment->harvest;
+                $integrity = match ($harvest?->blockchain_status) {
+                    'confirmed' => 'Valid',
+                    'failed' => 'Rusak',
+                    default => 'Menunggu',
+                };
+                $status = PengirimanTbs::STATUSES[$shipment->status_pengiriman] ?? ucfirst($shipment->status_pengiriman);
+
+                return [
+                    'batch' => $shipment->kode_batch,
+                    'supplier' => $supplier?->name ?? '-',
+                    'type' => $supplier?->type_label ?? '-',
+                    'land' => $shipment->lahan?->nama_kebun ?? '-',
+                    'regency' => $shipment->lahan?->lokasi ?? $supplier?->regency ?? '-',
+                    'commodity' => $harvest?->jenis_komoditas ?? 'Tandan Buah Segar (TBS)',
+                    'weight' => (float) $shipment->berat_tbs_kg,
+                    'shipment_status' => $status,
+                    'mill_status' => match ($shipment->status_pengiriman) {
+                        'terverifikasi' => 'Terverifikasi',
+                        'tiba_di_mill' => 'Tiba di mill',
+                        default => 'Belum tiba di mill',
+                    },
+                    'hash' => $harvest?->tx_hash ?? '-',
+                    'integrity' => $integrity,
+                    'fully_tracked' => $shipment->status_pengiriman === 'terverifikasi' && $integrity === 'Valid',
+                ];
+            })
+            ->all();
     }
 
     private function loadExpiry(array $filters): array
     {
-        $rows = $this->readTable(
-            ['supplier_documents', 'documents', 'pemasok_documents', 'document_expiry'],
-            ['document_type', 'jenis_dokumen', 'type']
-        );
-        $result = [];
-        foreach ($rows as $row) {
-            $name = $this->value($row, ['supplier_name', 'nama_pemasok', 'name', 'nama'], '');
-            if ($name === '' || $name === null) continue;
-            $type = $this->normalizeType($this->value($row, ['supplier_type', 'tipe_pemasok', 'type_supplier'], ''));
-            if (!$this->matchType($type, $filters['supplier_type'])) continue;
-            $expiry = $this->value($row, ['expiry_date', 'tanggal_kedaluwarsa', 'expires_at', 'expired_at'], '');
-            if ($expiry === '' || $expiry === null) continue;
-            if (!$this->matchDate($expiry, $filters)) continue;
-            $days = (int) ceil((strtotime($expiry) - strtotime(date('Y-m-d'))) / 86400);
-            if ($days > 90) continue;
+        $query = Document::query()
+            ->with(['lahan.supplier', 'plot.supplier'])
+            ->whereNotNull('expires_at')
+            ->whereDate('expires_at', '<=', today()->addDays(90))
+            ->where(function (Builder $query): void {
+                $query->whereHas('lahan.supplier')->orWhereHas('plot.supplier');
+            });
 
-            $result[] = [
-                'name' => $name,
-                'document_type' => strtoupper($this->value($row, ['document_type', 'jenis_dokumen', 'type'], '')),
-                'document_number' => $this->value($row, ['document_number', 'nomor_dokumen', 'number'], ''),
-                'land' => $this->value($row, ['land', 'lahan', 'land_block', 'lahan_blok'], ''),
-                'expiry_date' => $this->formatDate($expiry),
-                'remaining_days' => $days,
-                'status' => $days < 0 ? 'Kedaluwarsa' : 'Segera Berakhir',
-            ];
+        if ($filters['supplier_type'] !== 'Semua') {
+            $query->where(function (Builder $query) use ($filters): void {
+                $query->whereHas('lahan.supplier', fn (Builder $supplier): Builder => $supplier->where('type', $filters['supplier_type']))
+                    ->orWhereHas('plot.supplier', fn (Builder $supplier): Builder => $supplier->where('type', $filters['supplier_type']));
+            });
         }
-        return $result;
+
+        $this->applyDateFilters($query, 'expires_at', $filters);
+
+        return $query
+            ->orderBy('expires_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Document $document): array {
+                $lahan = $document->lahan;
+                $plot = $document->plot;
+                $supplier = $lahan?->supplier ?? $plot?->supplier;
+                $expiryDate = Carbon::parse($document->expires_at)->startOfDay();
+                $daysRemaining = (int) today()->diffInDays($expiryDate);
+
+                if ($expiryDate->lt(today())) {
+                    $daysRemaining *= -1;
+                }
+
+                return [
+                    'name' => $supplier?->name ?? '-',
+                    'document_type' => strtoupper($document->type),
+                    'document_number' => $lahan?->no_dokumen ?? '-',
+                    'land' => $lahan?->nama_kebun ?? $plot?->name ?? '-',
+                    'document_status' => Document::STATUSES[$document->status] ?? ucfirst($document->status),
+                    'expiry_date' => $expiryDate->format('d/m/Y'),
+                    'remaining_days' => $daysRemaining,
+                    'status' => $daysRemaining < 0 ? 'Kedaluwarsa' : 'Segera berakhir',
+                ];
+            })
+            ->all();
     }
 
-    private function readTable(array $tables, array $preferredColumns): array
+    private function documentCompleteness(Supplier $supplier): string
     {
-        foreach ($tables as $table) {
-            if (!Schema::hasTable($table)) continue;
-            try {
-                $query = DB::table($table);
-                $availableColumns = [];
-                foreach (array_merge($preferredColumns, ['date', 'created_at', 'updated_at']) as $column) {
-                    if (Schema::hasColumn($table, $column)) $availableColumns[] = $column;
-                }
-                $rows = $availableColumns
-                    ? $query->limit(500)->get()->all()
-                    : $query->limit(500)->get()->all();
-                if ($rows) return $rows;
-            } catch (\Throwable) {
-                continue;
+        $documents = $supplier->lahans
+            ->flatMap(fn ($lahan) => $lahan->documents)
+            ->concat($supplier->plots->flatMap(fn ($plot) => $plot->documents))
+            ->sortByDesc('id')
+            ->unique(fn (Document $document): string => ($document->lahan_id ? 'lahan:'.$document->lahan_id : 'plot:'.$document->plot_id).':'.$document->type);
+
+        if ($documents->isEmpty()) {
+            return 'Belum ada dokumen';
+        }
+
+        $validCount = $documents->filter(fn (Document $document): bool => $document->status === 'approved'
+            && filled($document->file_path)
+            && ($document->expires_at === null || ! $document->expires_at->lt(today())))->count();
+
+        if ($validCount === $documents->count()) {
+            return 'Lengkap';
+        }
+
+        return $validCount > 0 ? 'Sebagian' : 'Belum lengkap';
+    }
+
+    private function assessmentCategory(SelfAssessment $assessment): string
+    {
+        return match (SelfAssessment::levelFor((float) $assessment->percentage)['label']) {
+            'Tinggi' => 'Hijau',
+            'Sedang' => 'Kuning',
+            default => 'Merah',
+        };
+    }
+
+    private function normalizeSupplierType(string $type): string
+    {
+        if ($type === '' || strcasecmp($type, 'Semua') === 0) {
+            return 'Semua';
+        }
+
+        foreach (Supplier::TYPES as $key => $label) {
+            if (strcasecmp($type, $key) === 0 || strcasecmp($type, $label) === 0) {
+                return $key;
             }
         }
-        return [];
+
+        return 'Semua';
     }
 
-    private function value(object|array $row, array $keys, mixed $default = null): mixed
+    private function applyDateFilters(Builder $query, string $column, array $filters): void
     {
-        foreach ($keys as $key) {
-            $value = is_array($row) ? ($row[$key] ?? null) : ($row->{$key} ?? null);
-            if ($value !== null && $value !== '') return $value;
+        if ($filters['date_from']) {
+            $query->whereDate($column, '>=', $filters['date_from']);
         }
-        return $default;
-    }
 
-    private function matchType(string $type, string $filter): bool
-    {
-        return $filter === 'Semua' || $type === $filter;
-    }
-
-    private function normalizeType(mixed $type): string
-    {
-        $type = trim((string) $type);
-        foreach (['Mandiri', 'Perusahaan', 'Plasma'] as $allowed) {
-            if (strcasecmp($type, $allowed) === 0) return $allowed;
-        }
-        return 'Perusahaan';
-    }
-
-    private function normalizeCategory(mixed $category): string
-    {
-        $category = ucfirst(strtolower(trim((string) $category)));
-        return in_array($category, ['Hijau', 'Kuning', 'Merah'], true) ? $category : 'Merah';
-    }
-
-    private function normalizeEligibility(mixed $eligibility): string
-    {
-        $value = strtolower(trim((string) $eligibility));
-        if (in_array($value, ['ya', 'yes', 'eligible', 'aktif'], true)) return 'Ya';
-        if (in_array($value, ['bersyarat', 'conditional', 'syarat'], true)) return 'Bersyarat';
-        return 'Tidak';
-    }
-
-    private function normalizeIntegrity(mixed $integrity): string
-    {
-        $value = strtolower(trim((string) $integrity));
-        return in_array($value, ['valid', 'true', 'ok', 'terverifikasi'], true) ? 'Valid' : 'Rusak';
-    }
-
-    private function matchDate(mixed $date, array $filters): bool
-    {
-        if (!is_string($date) && !is_numeric($date)) return true;
-        $formatted = $this->dateOnly($date);
-        if (!$formatted) return true;
-        return (!$filters['date_from'] || $formatted >= $filters['date_from'])
-            && (!$filters['date_to'] || $formatted <= $filters['date_to']);
-    }
-
-    private function dateOnly(mixed $date): ?string
-    {
-        try {
-            return date('Y-m-d', strtotime((string) $date));
-        } catch (\Throwable) {
-            return null;
+        if ($filters['date_to']) {
+            $query->whereDate($column, '<=', $filters['date_to']);
         }
     }
 
-    private function formatDate(mixed $date): string
+    private function supplierStatusLabel(string $status): string
     {
-        $formatted = $this->dateOnly($date);
-        return $formatted ? date('d/m/Y', strtotime($formatted)) : (string) $date;
+        return Supplier::STATUSES[$status] ?? ucfirst($status);
+    }
+
+    private function validateReport(string $report): void
+    {
+        abort_unless(in_array($report, self::VALID_REPORTS, true), 404);
     }
 
     private function filename(string $report, string $extension): string
     {
-        $names = ['suppliers'=>'laporan-pemasok', 'sustainability'=>'laporan-sustainability', 'traceability'=>'laporan-traceability', 'expiry'=>'laporan-kedaluwarsa'];
-        return ($names[$report] ?? 'laporan-audit') . '.' . $extension;
+        $names = [
+            'suppliers' => 'laporan-pemasok',
+            'sustainability' => 'laporan-sustainability',
+            'traceability' => 'laporan-traceability',
+            'expiry' => 'laporan-kedaluwarsa',
+        ];
+
+        return ($names[$report] ?? 'laporan-audit').'.'.$extension;
     }
 
     private function headers(string $report): array
     {
         return match ($report) {
-            'suppliers' => ['Nama Pemasok','Tipe','Kabupaten','Jumlah Lahan','Luas ha','Status Akun','Kelengkapan Dokumen'],
-            'sustainability' => ['Nama Pemasok','Versi Kriteria','Skor','Kategori','Kelayakan Beroperasi','Tanggal Verifikasi'],
-            'traceability' => ['Kode Batch','Pemasok','Lahan/Blok','Kabupaten','Komoditas','Berat kg','Status Pengiriman','Status Penerimaan Mill','Hash SHA-256 Ledger','Status Integritas Rantai'],
-            'expiry' => ['Nama Pemasok','Jenis Dokumen','Nomor Dokumen','Lahan','Tanggal Kedaluwarsa','Sisa Hari','Status'],
+            'suppliers' => ['Nama Pemasok', 'Tipe', 'Kabupaten', 'Jumlah Lahan', 'Luas (ha)', 'Status Akun', 'Kelengkapan Dokumen', 'Perubahan Status Terakhir', 'Diubah Oleh'],
+            'sustainability' => ['Nama Pemasok', 'Tipe', 'Level', 'Skor (%)', 'Kategori', 'Kelayakan', 'Tanggal Assessment'],
+            'traceability' => ['Kode Batch', 'Pemasok', 'Tipe', 'Lahan', 'Kabupaten', 'Komoditas', 'Berat TBS (kg)', 'Status Pengiriman', 'Status Mill', 'Hash Transaksi', 'Integritas'],
+            'expiry' => ['Nama Pemasok', 'Jenis Dokumen', 'Nomor Dokumen', 'Lahan', 'Status Dokumen', 'Tanggal Kedaluwarsa', 'Sisa Hari', 'Status Kedaluwarsa'],
+            default => [],
         };
+    }
+
+    private function exportValues(string $report, array $row): array
+    {
+        return match ($report) {
+            'suppliers' => [
+                $row['name'], $row['type'], $row['regency'], $row['lands'], $row['area'], $row['status'],
+                $row['documents'], $row['status_change'], $row['status_changed_by'],
+            ],
+            'sustainability' => [
+                $row['name'], $row['type'], $row['level'], $row['score'], $row['category'], $row['eligibility'], $row['verified_at'],
+            ],
+            'traceability' => [
+                $row['batch'], $row['supplier'], $row['type'], $row['land'], $row['regency'], $row['commodity'],
+                $row['weight'], $row['shipment_status'], $row['mill_status'], $row['hash'], $row['integrity'],
+            ],
+            'expiry' => [
+                $row['name'], $row['document_type'], $row['document_number'], $row['land'], $row['document_status'],
+                $row['expiry_date'], $row['remaining_days'], $row['status'],
+            ],
+            default => [],
+        };
+    }
+
+    private function safeCsvValue(mixed $value): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 }
