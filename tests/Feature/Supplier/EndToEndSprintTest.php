@@ -139,6 +139,7 @@ class EndToEndSprintTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('assessments.store'), [
+                'lahan_id' => $lahan->id,
                 'nama_petani' => 'Pak Joko Widodo',
                 'nama_kebun' => 'Kebun Sentosa 1',
                 'lokasi' => 'Desa Makmur, Kampar',
