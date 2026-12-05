@@ -180,6 +180,39 @@ class AuditReportTest extends TestCase
                 && $data['expiry'] === []);
     }
 
+    public function test_expiry_report_excludes_superseded_documents(): void
+    {
+        $manager = $this->userWithRole('management');
+        $supplier = Supplier::factory()->create();
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Dokumen Terbaru',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 5,
+            'status_lahan' => 'SHM',
+        ]);
+
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'rejected',
+            'expires_at' => today()->addDays(30),
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'approved',
+            'expires_at' => today()->addDays(180),
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('management.reports.preview', ['report' => 'expiry']))
+            ->assertOk()
+            ->assertViewHas('previewRows', [])
+            ->assertViewHas('metrics', fn (array $metrics): bool => $metrics['expiring_documents'] === 0);
+    }
+
     public function test_excel_download_is_utf8_csv_and_escapes_formula_values(): void
     {
         $manager = $this->userWithRole('management');
