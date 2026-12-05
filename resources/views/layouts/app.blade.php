@@ -391,6 +391,34 @@
                         <a class="nav-link" href="{{ route('officer.traceability.index') }}">Traceability TBS</a>
                     @endif
                     <a class="nav-link" href="{{ route('profile.edit') }}">Profil</a>
+
+                    {{-- ── Ikon Lonceng Notifikasi ─────────────────────────── --}}
+                    @php $unreadCount = auth()->user()->unreadNotifications()->count(); @endphp
+                    <a href="{{ route('notifications.index') }}" class="nav-link" style="position:relative; padding: 0.55rem 0.75rem;" title="Notifikasi">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round"
+                             style="vertical-align: middle;">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        @if ($unreadCount > 0)
+                            <span style="
+                                position: absolute;
+                                top: 2px; right: 2px;
+                                background: #ef4444;
+                                color: #fff;
+                                font-size: 0.65rem;
+                                font-weight: 800;
+                                min-width: 1.1rem;
+                                height: 1.1rem;
+                                border-radius: 999px;
+                                display: flex; align-items: center; justify-content: center;
+                                line-height: 1;
+                            ">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                        @endif
+                    </a>
+
                     <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                         @csrf
                         <button type="submit" class="nav-button">Keluar</button>

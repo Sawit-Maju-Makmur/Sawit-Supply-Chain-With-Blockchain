@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Officer;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\Supplier;
+use App\Notifications\DocumentRejected;
+use App\Notifications\DocumentApproved;
+use App\Notifications\SupplierStatusChanged;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,16 +62,29 @@ class DocumentReviewController extends Controller
                 'review_notes' => isset($validated['review_notes']) ? trim($validated['review_notes']) : null,
             ]);
 
+            $document->loadMissing(['lahan.supplier.user', 'plot.supplier.user']);
+            $supplier = $document->lahan?->supplier ?? $document->plot?->supplier;
+
+            // Kirim notifikasi hasil peninjauan langsung, tanpa queue worker.
+            if ($validated['status'] === 'rejected' && $supplier?->user) {
+                $supplier->user->notify(new DocumentRejected($document));
+            }
+
+            if ($validated['status'] === 'approved' && $supplier?->user) {
+                $supplier->user->notify(new DocumentApproved($document));
+            }
+
             if ($validated['status'] !== 'rejected') {
                 return;
             }
 
-            $supplier = $document->lahan?->supplier ?? $document->plot?->supplier;
             if (! $supplier || $supplier->status !== Supplier::STATUS_ACTIVE) {
                 return;
             }
 
             $reason = 'Dokumen '.$document->type.' ditolak: '.$validated['review_notes'];
+            $fromStatus = $supplier->status;
+
             $supplier->update([
                 'status' => Supplier::STATUS_INACTIVE,
                 'deactivation_reason' => $reason,
@@ -80,6 +96,15 @@ class DocumentReviewController extends Controller
                 'to_status' => Supplier::STATUS_INACTIVE,
                 'reason' => $reason,
             ]);
+
+            // ── Kirim notifikasi perubahan status ke pemasok ─────────────────────
+            if ($supplier->user) {
+                $supplier->user->notify(new SupplierStatusChanged(
+                    fromStatus: $fromStatus,
+                    toStatus: Supplier::STATUS_INACTIVE,
+                    reason: $reason,
+                ));
+            }
         });
 
         return back()->with('success', $validated['status'] === 'approved'
