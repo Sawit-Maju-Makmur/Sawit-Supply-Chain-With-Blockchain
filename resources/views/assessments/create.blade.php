@@ -32,27 +32,39 @@
 
         {{-- ===== Data Kebun ===== --}}
         <div class="card">
-            <h2>Data Petani &amp; Kebun</h2>
+            <h2>Data Usaha &amp; Kebun</h2>
             <div class="grid">
                 <div>
-                    <label class="lbl" for="nama_petani">Nama Petani <span class="req">*</span></label>
-                    <input type="text" id="nama_petani" name="nama_petani" value="{{ old('nama_petani', $supplier->name ?? '') }}">
-                    @error('nama_petani') <div class="error-text">{{ $message }}</div> @enderror
+                    <label class="lbl" for="supplier_name">Nama Petani / Usaha</label>
+                    <input type="text" id="supplier_name" value="{{ $supplier->name }}" readonly aria-readonly="true">
+                    <small>Diambil dari <a href="{{ route('pemasok.profile.edit') }}">Profil Usaha</a>.</small>
                 </div>
                 <div>
-                    <label class="lbl" for="nama_kebun">Nama Kebun <span class="req">*</span></label>
-                    <input type="text" id="nama_kebun" name="nama_kebun" value="{{ old('nama_kebun') }}">
-                    @error('nama_kebun') <div class="error-text">{{ $message }}</div> @enderror
+                    @php
+                        $selectedLahanId = old('lahan_id', $lahans->first()->id);
+                        $selectedLahan = $lahans->firstWhere('id', (int) $selectedLahanId) ?? $lahans->first();
+                    @endphp
+                    <label class="lbl" for="lahan_id">Pilih Lahan / Kebun <span class="req">*</span></label>
+                    <select id="lahan_id" name="lahan_id">
+                        @foreach ($lahans as $lahan)
+                            <option value="{{ $lahan->id }}"
+                                    data-luas="{{ $lahan->luas_ha }}"
+                                    data-lokasi="{{ $lahan->lokasi }}"
+                                    @selected((int) $selectedLahanId === (int) $lahan->id)>
+                                {{ $lahan->nama_kebun }} ({{ $lahan->luas_ha }} Ha)
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('lahan_id') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
                 <div class="full">
-                    <label class="lbl" for="lokasi">Lokasi (Desa / Kecamatan / Kabupaten) <span class="req">*</span></label>
-                    <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi', $supplier->address ?? $supplier->regency ?? '') }}">
-                    @error('lokasi') <div class="error-text">{{ $message }}</div> @enderror
+                    <label class="lbl" for="selected-lahan-lokasi">Lokasi Lahan</label>
+                    <input type="text" id="selected-lahan-lokasi" value="{{ $selectedLahan->lokasi }}" readonly aria-readonly="true">
+                    <small>Diambil otomatis dari data lahan terpilih. <a href="{{ route('lahan.index') }}">Kelola Data Lahan</a>.</small>
                 </div>
                 <div>
-                    <label class="lbl" for="luas_lahan">Luas Lahan (Ha) <span class="req">*</span></label>
-                    <input type="number" step="0.01" min="0" id="luas_lahan" name="luas_lahan" value="{{ old('luas_lahan') }}">
-                    @error('luas_lahan') <div class="error-text">{{ $message }}</div> @enderror
+                    <label class="lbl" for="selected-lahan-luas">Luas Lahan (Ha)</label>
+                    <input type="text" id="selected-lahan-luas" value="{{ $selectedLahan->luas_ha }}" readonly aria-readonly="true">
                 </div>
                 <div>
                     <label class="lbl" for="tahun_tanam">Tahun Tanam</label>
@@ -98,3 +110,23 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const lahanSelect = document.getElementById('lahan_id');
+            const luasInput = document.getElementById('selected-lahan-luas');
+            const lokasiInput = document.getElementById('selected-lahan-lokasi');
+
+            if (!lahanSelect || !luasInput || !lokasiInput) {
+                return;
+            }
+
+            lahanSelect.addEventListener('change', function () {
+                const selected = lahanSelect.options[lahanSelect.selectedIndex];
+                luasInput.value = selected.dataset.luas || '';
+                lokasiInput.value = selected.dataset.lokasi || '';
+            });
+        });
+    </script>
+@endpush

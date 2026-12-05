@@ -10,6 +10,7 @@ class SelfAssessment extends Model
     protected $fillable = [
         'supplier_id',
         'user_id',
+        'lahan_id',
         'nama_petani',
         'nama_kebun',
         'lokasi',
@@ -37,6 +38,11 @@ class SelfAssessment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function lahan(): BelongsTo
+    {
+        return $this->belongsTo(Lahan::class);
     }
 
     /**
