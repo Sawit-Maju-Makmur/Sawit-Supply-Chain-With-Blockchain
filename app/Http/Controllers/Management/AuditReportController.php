@@ -298,7 +298,7 @@ class AuditReportController extends Controller
 
     private function loadExpiry(array $filters): array
     {
-        $query = Document::query()
+        $query = Document::current()
             ->with(['lahan.supplier', 'plot.supplier'])
             ->whereNotNull('expires_at')
             ->whereDate('expires_at', '<=', today()->addDays(90))
