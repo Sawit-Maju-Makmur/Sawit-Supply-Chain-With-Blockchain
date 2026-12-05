@@ -56,7 +56,8 @@
     <a href="{{ route('dashboard') }}" class="brand"><strong>SIPS Sawit</strong></a>
     <nav>
         <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('management.suppliers.index') }}" class="active">Data pemasok</a>
+        <a href="{{ route('management.suppliers.index') }}" class="{{ request()->routeIs('management.suppliers.*') ? 'active' : '' }}">Data pemasok</a>
+        <a href="{{ route('management.reports.index') }}" class="{{ request()->routeIs('management.reports.*') ? 'active' : '' }}">Laporan audit</a>
         @if ($r === 'sustainability_officer')
             <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
             <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
