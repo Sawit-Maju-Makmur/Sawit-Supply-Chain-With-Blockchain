@@ -13,6 +13,14 @@
         praktik sustainability dan traceability kebun sawit Anda.
     </p>
 
+    @unless ($supplierOperable)
+        <div class="alert" role="status" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;">
+            Anda tetap dapat mengisi ulang self-assessment untuk memperbaiki skor. Namun, pemasok belum dapat
+            beroperasi sampai status pemasok aktif dan dokumen legalitas terbaru disetujui serta masih berlaku.
+            <a href="{{ route('pemasok.documents.index') }}" style="font-weight:600;text-decoration:underline;">Periksa dokumen legalitas</a>.
+        </div>
+    @endunless
+
     @if ($errors->any())
         <div class="alert alert-error">
             Terdapat {{ $errors->count() }} isian yang belum benar. Mohon periksa kembali formulir.
