@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('assessment_criteria', function (Blueprint $table) {
+        Schema::create('assessment_version_criteria', function (Blueprint $table) {
             $table->id();
             $table->foreignId('version_id')->constrained('assessment_versions')->cascadeOnDelete();
             $table->string('category');
@@ -23,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('assessment_criteria');
+        Schema::dropIfExists('assessment_version_criteria');
     }
 };

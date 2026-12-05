@@ -12,13 +12,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
-// === START PBI 10 ===
-Route::get('/assessment-criteria', [\App\Http\Controllers\AssessmentCriteriaController::class, 'index'])
-    ->name('assessment-criteria.index');
-Route::post('/assessment-criteria', [\App\Http\Controllers\AssessmentCriteriaController::class, 'store'])
-    ->name('assessment-criteria.store');
-// === END PBI 10 ===
-
 // === START PBI 17: Laporan Audit ===
 Route::prefix('management')->name('management.reports.')->group(function () {
     Route::get('/reports', [\App\Http\Controllers\Management\AuditReportController::class, 'index'])
@@ -33,3 +26,5 @@ Route::prefix('management')->name('management.reports.')->group(function () {
         ->name('excel');
 });
 // === END PBI 17 ===
+
+require __DIR__.'/management.php';

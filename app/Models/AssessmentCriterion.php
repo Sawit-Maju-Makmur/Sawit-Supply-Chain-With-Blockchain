@@ -2,29 +2,40 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AssessmentCriterion extends Model
 {
-    use HasFactory;
+    public const CATEGORY_SUSTAINABILITY = 'sustainability';
+
+    public const CATEGORY_TRACEABILITY = 'traceability';
+
+    public const CATEGORIES = [
+        self::CATEGORY_SUSTAINABILITY => 'Sustainability',
+        self::CATEGORY_TRACEABILITY => 'Traceability',
+    ];
 
     protected $fillable = [
-        'version_id',
         'category',
         'name',
-        'question_text',
-        'weight_percentage',
+        'description',
+        'regulatory_reference',
+        'weight',
+        'is_active',
+        'updated_by',
     ];
 
     protected function casts(): array
     {
-        return ['weight_percentage' => 'decimal:2'];
+        return [
+            'weight' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
     }
 
-    public function version(): BelongsTo
+    public function updatedBy(): BelongsTo
     {
-        return $this->belongsTo(AssessmentVersion::class, 'version_id');
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

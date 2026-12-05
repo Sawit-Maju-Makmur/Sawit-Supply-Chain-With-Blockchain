@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AssessmentCriterion;
 use App\Models\AssessmentVersion;
 use Illuminate\Database\Seeder;
 
@@ -10,7 +11,7 @@ class AssessmentCriteriaSeeder extends Seeder
     public function run(): void
     {
         $criteria = [
-            'Sustainability' => [
+            AssessmentCriterion::CATEGORY_SUSTAINABILITY => [
                 [
                     'name' => 'Bebas deforestasi',
                     'question_text' => 'Apakah pemasok bebas dari deforestasi?',
@@ -27,7 +28,7 @@ class AssessmentCriteriaSeeder extends Seeder
                     'weight_percentage' => 30,
                 ],
             ],
-            'Traceability' => [
+            AssessmentCriterion::CATEGORY_TRACEABILITY => [
                 [
                     'name' => 'Pencatatan panen per blok',
                     'question_text' => 'Apakah panen dicatat berdasarkan blok?',
@@ -40,6 +41,8 @@ class AssessmentCriteriaSeeder extends Seeder
                 ],
             ],
         ];
+
+        AssessmentVersion::query()->where('is_active', true)->update(['is_active' => false]);
 
         foreach ([1 => false, 2 => true] as $versionNumber => $isActive) {
             $version = AssessmentVersion::updateOrCreate(
@@ -58,6 +61,24 @@ class AssessmentCriteriaSeeder extends Seeder
                         ->map(fn (array $item): array => [...$item, 'category' => $category])
                         ->all(),
                 );
+            }
+
+            if ($isActive) {
+                foreach (AssessmentCriterion::CATEGORIES as $category => $label) {
+                    AssessmentCriterion::query()
+                        ->where('category', $category)
+                        ->update(['is_active' => false]);
+
+                    foreach ($version->criteria()->where('category', $category)->get() as $criterion) {
+                        AssessmentCriterion::create([
+                            'category' => $category,
+                            'name' => $criterion->name,
+                            'description' => $criterion->question_text,
+                            'weight' => $criterion->weight_percentage,
+                            'is_active' => true,
+                        ]);
+                    }
+                }
             }
         }
     }

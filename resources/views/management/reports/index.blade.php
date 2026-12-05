@@ -6,7 +6,7 @@
         <div class="brand"><span class="brand-mark">S</span><span>SIPS Sawit</span></div>
         <div class="side-label">Management</div>
         <nav>
-            <a class="nav-link" href="{{ route('assessment-criteria.index') }}"><span>⚙</span> Kriteria penilaian</a>
+            <a class="nav-link" href="{{ route('officer.criteria.index') }}"><span>⚙</span> Kriteria penilaian</a>
             <a class="nav-link active" href="{{ route('management.reports.index') }}"><span>▤</span> Laporan audit</a>
         </nav>
     </aside>
