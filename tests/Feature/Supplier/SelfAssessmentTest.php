@@ -17,6 +17,8 @@ class SelfAssessmentTest extends TestCase
 
     private function makeLahan(Supplier $supplier, string $nama = 'Kebun Berkah'): Lahan
     {
+        $this->completeProfile($supplier);
+
         return Lahan::create([
             'supplier_id'  => $supplier->id,
             'nama_pemasok' => $supplier->name,
@@ -24,6 +26,16 @@ class SelfAssessmentTest extends TestCase
             'lokasi'       => 'Kab. Kampar, Riau',
             'luas_ha'      => 4.5,
             'status_lahan' => 'SHM',
+        ]);
+    }
+
+    private function completeProfile(Supplier $supplier): void
+    {
+        $supplier->update([
+            'name' => $supplier->name ?: 'Pemasok Sawit',
+            'type' => $supplier->type ?: 'mandiri',
+            'address' => $supplier->address ?: 'Jl. Sawit Raya',
+            'regency' => $supplier->regency ?: 'Kampar',
         ]);
     }
 
@@ -60,6 +72,7 @@ class SelfAssessmentTest extends TestCase
 
     private function makeSupplierOperable(Supplier $supplier): void
     {
+        $this->completeProfile($supplier);
         $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
         $lahan = Lahan::create([
             'supplier_id' => $supplier->id,
@@ -128,6 +141,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
+        $this->completeProfile($supplier);
         $answers = array_fill_keys(array_keys($this->validAssessmentData()['answers']), 'tidak');
         $previousData = $this->validAssessmentData(['answers' => $answers]);
         $previousResult = SelfAssessment::calculate($answers);
@@ -152,7 +166,7 @@ class SelfAssessmentTest extends TestCase
             ->assertSee('mengisi ulang self-assessment untuk memperbaiki skor');
 
         $response = $this->actingAs($user)
-            ->post(route('assessments.store'), $this->validAssessmentData())
+            ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => $lahan->id]))
             ->assertSessionHas('success');
 
         $latestAssessment = $supplier->fresh()->latestSelfAssessment;
@@ -168,6 +182,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
+        $this->completeProfile($supplier);
         $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
         $lahan = Lahan::create([
             'supplier_id' => $supplier->id,
@@ -273,13 +288,14 @@ class SelfAssessmentTest extends TestCase
     public function test_pemasok_tidak_bisa_memakai_kebun_milik_pemasok_lain(): void
     {
         $userA = User::factory()->create(['role' => 'pemasok']);
-        $userA->ensureSupplier();
+        $supplierA = $userA->ensureSupplier();
+        $this->makeLahan($supplierA);
         $supplierB = User::factory()->create(['role' => 'pemasok'])->ensureSupplier();
         $lahanB = $this->makeLahan($supplierB);
 
         $this->actingAs($userA)
             ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => $lahanB->id]))
-            ->assertSessionHasErrors('lahan_id');
+            ->assertForbidden();
 
         $this->assertDatabaseCount('self_assessments', 0);
     }
@@ -287,7 +303,8 @@ class SelfAssessmentTest extends TestCase
     public function test_lahan_id_wajib_diisi(): void
     {
         $user = User::factory()->create(['role' => 'pemasok']);
-        $user->ensureSupplier();
+        $supplier = $user->ensureSupplier();
+        $this->makeLahan($supplier);
 
         $this->actingAs($user)
             ->post(route('assessments.store'), $this->validAssessmentData())
