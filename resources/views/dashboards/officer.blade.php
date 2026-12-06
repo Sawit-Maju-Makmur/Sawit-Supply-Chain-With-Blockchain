@@ -309,6 +309,86 @@
         </div>
     </div>
 
+    {{-- Ringkasan Tambahan: Status Operasional Pemasok & Dokumen Versi Terbaru --}}
+    @php
+        $extraSuppliers = $officerExtras['suppliers'] ?? ['total' => 0, 'active_status' => 0, 'operable' => 0];
+        $extraDocs = $officerExtras['documents'] ?? ['total' => 0, 'approved' => 0, 'pending' => 0, 'rejected' => 0, 'expired' => 0];
+    @endphp
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8" dusk="section-officer-extras">
+        {{-- Pemasok Aktif vs Pemasok Beroperasi --}}
+        <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm" dusk="card-supplier-operational-status">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+                    <span>🏭</span> Status Operasional Pemasok
+                </h2>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Total: {{ $extraSuppliers['total'] }}
+                </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-lg bg-emerald-50/50 border border-emerald-100" dusk="metric-pemasok-aktif">
+                    <div class="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Pemasok Aktif</div>
+                    <div class="text-2xl font-extrabold text-emerald-950 mt-1">{{ $extraSuppliers['active_status'] }}</div>
+                    <p class="text-[11px] text-emerald-800/75 mt-1">
+                        Memiliki status akun aktif (<code>status = active</code>).
+                    </p>
+                </div>
+                <div class="p-3.5 rounded-lg bg-teal-50/60 border border-teal-200/80" dusk="metric-pemasok-beroperasi">
+                    <div class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Pemasok Beroperasi</div>
+                    <div class="text-2xl font-extrabold text-teal-950 mt-1">{{ $extraSuppliers['operable'] }}</div>
+                    <p class="text-[11px] text-teal-800/75 mt-1">
+                        Aktif serta seluruh dokumen legalitas disetujui &amp; berlaku.
+                    </p>
+                </div>
+            </div>
+            @if ($extraSuppliers['total'] === 0)
+                <p class="mt-3 text-xs text-gray-500 italic" dusk="empty-supplier-operational-status">
+                    Belum ada data pemasok terdaftar.
+                </p>
+            @endif
+        </div>
+
+        {{-- Hitungan Status Dokumen Versi Terbaru per (lahan_id, type) --}}
+        <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm" dusk="card-current-documents-summary">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+                    <span>🗂️</span> Status Dokumen Terkini (Versi Terbaru)
+                </h2>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200" dusk="current-docs-total">
+                    Total Terkini: {{ $extraDocs['total'] }}
+                </span>
+            </div>
+            <p class="text-[11px] text-gray-500 mb-3">
+                Hanya menghitung dokumen terbaru per lahan dan jenis dokumen; versi lama yang sudah tergantikan diabaikan.
+            </p>
+            @if ($extraDocs['total'] > 0)
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="p-3 rounded-lg bg-emerald-50/60 border border-emerald-200/70 text-center" dusk="current-docs-approved">
+                        <div class="text-xl font-extrabold text-emerald-900">{{ $extraDocs['approved'] }}</div>
+                        <div class="text-[11px] font-semibold text-emerald-800 mt-0.5">Disetujui</div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-200/70 text-center" dusk="current-docs-pending">
+                        <div class="text-xl font-extrabold text-amber-900">{{ $extraDocs['pending'] }}</div>
+                        <div class="text-[11px] font-semibold text-amber-800 mt-0.5">Menunggu</div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-red-50/70 border border-red-200/70 text-center" dusk="current-docs-rejected">
+                        <div class="text-xl font-extrabold text-red-900">{{ $extraDocs['rejected'] }}</div>
+                        <div class="text-[11px] font-semibold text-red-800 mt-0.5">Ditolak</div>
+                    </div>
+                </div>
+                @if ($extraDocs['expired'] > 0)
+                    <div class="mt-3 text-xs text-gray-600" dusk="current-docs-expired">
+                        Dokumen versi terbaru kedaluwarsa: <strong>{{ $extraDocs['expired'] }}</strong>
+                    </div>
+                @endif
+            @else
+                <div class="p-4 rounded-lg bg-gray-50 border border-gray-100 text-center text-xs text-gray-500 italic" dusk="empty-current-documents">
+                    Belum ada dokumen legalitas yang diunggah.
+                </div>
+            @endif
+        </div>
+    </div>
+
     {{-- Tabel Monitoring Pemasok --}}
     <div class="bg-white rounded-xl border border-emerald-100 shadow-sm overflow-hidden mb-8" dusk="section-monitoring-pemasok">
         <div class="p-5 border-b border-gray-100 bg-linear-to-r from-emerald-50/50 to-white">

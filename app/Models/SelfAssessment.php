@@ -14,6 +14,11 @@ class SelfAssessment extends Model
         'supplier_id',
         'lahan_id',
         'user_id',
+        'lahan_id',
+        'nama_petani',
+        'nama_kebun',
+        'lokasi',
+        'luas_lahan',
         'tahun_tanam',
         'total_score',
         'max_score',
@@ -44,6 +49,11 @@ class SelfAssessment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function lahan(): BelongsTo
+    {
+        return $this->belongsTo(Lahan::class);
     }
 
     /**
