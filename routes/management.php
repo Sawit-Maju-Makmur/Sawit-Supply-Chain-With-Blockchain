@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Officer\AssessmentCriterionController;
+use App\Http\Controllers\Officer\AssessmentReviewController;
 use App\Http\Controllers\Officer\DocumentReviewController;
+use App\Http\Controllers\Officer\TraceabilityController;
 use App\Http\Controllers\Management\SupplierController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -30,11 +32,21 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::class.':sustainability
         Route::put('assessment-criteria/{category}', [AssessmentCriterionController::class, 'updateCategory'])
             ->whereIn('category', array_keys(\App\Models\AssessmentCriterion::CATEGORIES))
             ->name('criteria.update');
+        Route::get('self-assessments', [AssessmentReviewController::class, 'index'])
+            ->name('self-assessments.index');
+        Route::get('self-assessments/{assessment}', [AssessmentReviewController::class, 'show'])
+            ->name('self-assessments.show');
         Route::get('documents', [DocumentReviewController::class, 'index'])
             ->name('documents.index');
         Route::get('documents/{document}/file', [DocumentReviewController::class, 'download'])
             ->name('documents.download');
         Route::patch('documents/{document}/review', [DocumentReviewController::class, 'review'])
             ->name('documents.review');
+        Route::get('traceability', [TraceabilityController::class, 'index'])
+            ->name('traceability.index');
+        Route::get('traceability/{pengirimanTbs}', [TraceabilityController::class, 'show'])
+            ->name('traceability.show');
+        Route::patch('traceability/{pengirimanTbs}/status', [TraceabilityController::class, 'updateStatus'])
+            ->name('traceability.status');
     });
 

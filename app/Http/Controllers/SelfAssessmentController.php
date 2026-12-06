@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSelfAssessmentRequest;
 use App\Models\Lahan;
+use App\Models\AssessmentQuestion;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +16,7 @@ class SelfAssessmentController extends Controller
     public function index(Request $request): View
     {
         $supplier = $request->user()->ensureSupplier();
-        $assessments = $supplier->selfAssessments()->latest()->paginate(10);
+        $assessments = $supplier->selfAssessments()->with('lahan')->latest()->paginate(10);
 
         return view('assessments.index', compact('assessments', 'supplier'));
     }
@@ -42,8 +43,10 @@ class SelfAssessmentController extends Controller
         return view('assessments.create', [
             'supplier'   => $supplier,
             'lahans'     => $lahans,
+            'supplier' => $supplier,
+            'supplierOperable' => $supplier->isActive(),
             'categories' => config('assessment.categories'),
-            'options'    => config('assessment.options'),
+            'options' => config('assessment.options'),
         ]);
     }
 
@@ -75,6 +78,12 @@ class SelfAssessmentController extends Controller
         $data['nama_kebun']  = mb_substr((string) $lahan->nama_kebun, 0, 100);
         $data['luas_lahan']  = $lahan->luas_ha;
         $data['lokasi']      = mb_substr((string) $lahan->lokasi, 0, 255);
+        $data = $request->validated();
+        $answers = $data['answers'];
+        unset($data['answers']);
+
+        $data['supplier_id'] = $supplier->id;
+        $data['user_id'] = $request->user()->id;
 
         $assessment = SelfAssessment::create($data + $result);
 
@@ -101,10 +110,12 @@ class SelfAssessmentController extends Controller
         $supplier = $request->user()->ensureSupplier();
         abort_unless($assessment->supplier_id === $supplier->id, 404);
 
+        $assessment->load(['supplier', 'lahan']);
+
         return view('assessments.show', [
             'assessment' => $assessment,
             'categories' => config('assessment.categories'),
-            'options'    => config('assessment.options'),
+            'options' => config('assessment.options'),
         ]);
     }
 
