@@ -124,7 +124,7 @@ class SelfAssessmentProfileTest extends TestCase
             ->assertDontSee('name="lokasi"', false);
     }
 
-    public function test_store_ignores_tampered_nama_petani_and_lokasi_and_saves_snapshot_from_supplier_profile(): void
+    public function test_store_uses_supplier_and_lahan_relations_instead_of_snapshots(): void
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = Supplier::factory()->create([
@@ -159,7 +159,9 @@ class SelfAssessmentProfileTest extends TestCase
 
         $response->assertRedirect(route('assessments.show', $assessment));
         $this->assertSame($supplier->id, $assessment->supplier_id);
-        $this->assertSame('PT Sawit Resmi', $assessment->nama_petani);
-        $this->assertSame('Jl. Raya Kebun No. 99, Kabupaten Siak', $assessment->lokasi);
+        $this->assertSame('PT Sawit Resmi', $assessment->supplier->name);
+        $this->assertSame('Kebun Inti 1', $assessment->lahan->nama_kebun);
+        $this->assertSame('Jl. Raya Kebun No. 99, Kabupaten Siak', $assessment->lahan->lokasi);
+        $this->assertDatabaseCount('self_assessment_answers', 15);
     }
 }
