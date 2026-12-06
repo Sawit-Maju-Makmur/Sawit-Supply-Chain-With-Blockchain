@@ -37,9 +37,9 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function officer(): View
+    public function officer(Request $request, \App\Services\SustainabilityDashboardService $service): View
     {
-        return view('dashboards.officer', $this->systemSummary());
+        return (new \App\Http\Controllers\Officer\SustainabilityDashboardController($service))->index($request);
     }
 
     public function management(): View
