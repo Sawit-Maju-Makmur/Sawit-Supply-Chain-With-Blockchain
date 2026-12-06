@@ -55,6 +55,8 @@ class StoreSelfAssessmentRequest extends FormRequest
         return [
             'required' => ':attribute wajib diisi.',
             'numeric'  => ':attribute harus berupa angka.',
+            'integer'  => ':attribute harus berupa angka bulat.',
+            'exists'   => ':attribute yang dipilih tidak ditemukan.',
             'in'       => ':attribute tidak valid.',
             'exists'   => ':attribute tidak valid atau bukan milik Anda.',
             'max'      => ':attribute terlalu panjang/besar.',

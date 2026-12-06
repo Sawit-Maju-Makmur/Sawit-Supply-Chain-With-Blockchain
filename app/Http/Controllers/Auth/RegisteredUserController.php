@@ -8,10 +8,13 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -38,25 +41,32 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'phone'    => $request->phone,
-            'address'  => $request->address,
-            'role'     => 'pemasok',
-            'password' => Hash::make($request->password),
-        ]);
-
         try {
-            $user->assignRole('pemasok');
-        } catch (\Throwable $e) {
-            // Spatie role table might not be seeded in testing
-        }
+            $user = DB::transaction(function () use ($request): User {
+                $user = User::create([
+                    'name'     => $request->name,
+                    'email'    => $request->email,
+                    'phone'    => $request->phone,
+                    'address'  => $request->address,
+                    'role'     => 'pemasok',
+                    'password' => Hash::make($request->password),
+                ]);
 
-        try {
-            $user->ensureSupplier();
+                Role::findOrCreate('pemasok', 'web');
+                $user->assignRole('pemasok');
+                $user->ensureSupplier();
+
+                return $user;
+            });
         } catch (\Throwable $e) {
-            // Safe fallback
+            Log::error('Gagal mendaftarkan akun pemasok.', [
+                'email' => $request->email,
+                'exception' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['register' => 'Terjadi kesalahan saat memproses pendaftaran. Silakan coba lagi.']);
         }
 
         event(new Registered($user));
