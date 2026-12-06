@@ -24,25 +24,25 @@ class SelfAssessmentController extends Controller
         $supplier = $request->user()->ensureSupplier();
 
         return view('assessments.create', [
-            'supplier'   => $supplier,
-            'lahans'     => $supplier->lahans()->orderBy('nama_kebun')->get(),
+            'supplier' => $supplier,
+            'supplierOperable' => $supplier->isActive(),
             'categories' => config('assessment.categories'),
-            'questions'  => AssessmentQuestion::active()->ordered()->get()->groupBy('category'),
-            'options'    => config('assessment.options'),
+            'options' => config('assessment.options'),
         ]);
     }
 
     public function store(StoreSelfAssessmentRequest $request): RedirectResponse
     {
         $supplier = $request->user()->ensureSupplier();
+
         $data = $request->validated();
         $answers = $data['answers'];
         unset($data['answers']);
 
-        $assessment = SelfAssessment::submit($data + [
-            'supplier_id' => $supplier->id,
-            'user_id'     => $request->user()->id,
-        ], $answers);
+        $data['supplier_id'] = $supplier->id;
+        $data['user_id'] = $request->user()->id;
+
+        $assessment = SelfAssessment::create($data + $result);
 
         return redirect()
             ->route('assessments.show', $assessment)
@@ -57,10 +57,9 @@ class SelfAssessmentController extends Controller
         $assessment->load(['supplier', 'lahan']);
 
         return view('assessments.show', [
-            'assessment'       => $assessment,
-            'answersByCategory' => $assessment->answersByCategory(),
-            'categories'       => config('assessment.categories'),
-            'options'    => config('assessment.options'),
+            'assessment' => $assessment,
+            'categories' => config('assessment.categories'),
+            'options' => config('assessment.options'),
         ]);
     }
 
