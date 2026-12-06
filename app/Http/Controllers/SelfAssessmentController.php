@@ -41,9 +41,9 @@ class SelfAssessmentController extends Controller
         }
 
         return view('assessments.create', [
-            'supplier'   => $supplier,
-            'lahans'     => $lahans,
             'supplier' => $supplier,
+            'lahans' => $lahans,
+            'questions' => AssessmentQuestion::active()->ordered()->get()->groupBy('category'),
             'supplierOperable' => $supplier->isActive(),
             'categories' => config('assessment.categories'),
             'options' => config('assessment.options'),
@@ -69,23 +69,14 @@ class SelfAssessmentController extends Controller
         $lahan = Lahan::query()->findOrFail($data['lahan_id']);
         abort_unless((int) $lahan->supplier_id === (int) $supplier->id, 403, 'Anda tidak berhak menggunakan lahan ini.');
 
-        $result = SelfAssessment::calculate($data['answers']);
-
-        $data['supplier_id'] = $supplier->id;
-        $data['user_id']     = $request->user()->id;
-        $data['lahan_id']    = $lahan->id;
-        $data['nama_petani'] = mb_substr((string) $supplier->name, 0, 100);
-        $data['nama_kebun']  = mb_substr((string) $lahan->nama_kebun, 0, 100);
-        $data['luas_lahan']  = $lahan->luas_ha;
-        $data['lokasi']      = mb_substr((string) $lahan->lokasi, 0, 255);
-        $data = $request->validated();
         $answers = $data['answers'];
         unset($data['answers']);
 
         $data['supplier_id'] = $supplier->id;
         $data['user_id'] = $request->user()->id;
+        $data['lahan_id'] = $lahan->id;
 
-        $assessment = SelfAssessment::create($data + $result);
+        $assessment = SelfAssessment::submit($data, $answers);
 
         return redirect()
             ->route('assessments.show', $assessment)
@@ -114,6 +105,7 @@ class SelfAssessmentController extends Controller
 
         return view('assessments.show', [
             'assessment' => $assessment,
+            'answersByCategory' => $assessment->answersByCategory(),
             'categories' => config('assessment.categories'),
             'options' => config('assessment.options'),
         ]);

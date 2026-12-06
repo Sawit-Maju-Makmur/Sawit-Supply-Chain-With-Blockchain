@@ -16,12 +16,7 @@ class StoreSelfAssessmentRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            // Kebun dipilih dari dropdown dan wajib milik pemasok yang sedang login.
-            'lahan_id'    => [
-                'required',
-                'integer',
-                Rule::exists('lahans', 'id')->where('supplier_id', $this->user()->ensureSupplier()->id),
-            ],
+            'lahan_id'    => ['required', 'integer', Rule::exists('lahans', 'id')],
             'tahun_tanam' => ['nullable', 'integer', 'between:1980,' . date('Y')],
             'catatan'     => ['nullable', 'string', 'max:1000'],
         ];
@@ -56,7 +51,6 @@ class StoreSelfAssessmentRequest extends FormRequest
             'required' => ':attribute wajib diisi.',
             'numeric'  => ':attribute harus berupa angka.',
             'integer'  => ':attribute harus berupa angka bulat.',
-            'exists'   => ':attribute yang dipilih tidak ditemukan.',
             'in'       => ':attribute tidak valid.',
             'exists'   => ':attribute tidak valid atau bukan milik Anda.',
             'max'      => ':attribute terlalu panjang/besar.',
