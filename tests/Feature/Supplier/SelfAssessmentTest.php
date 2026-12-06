@@ -3,6 +3,7 @@
 namespace Tests\Feature\Supplier;
 
 use App\Models\AssessmentQuestion;
+use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
@@ -29,34 +30,57 @@ class SelfAssessmentTest extends TestCase
     private function validAssessmentData(array $overrides = []): array
     {
         $answers = [
-            'legalitas_lahan'    => 'ya',
-            'koordinat_kebun'    => 'ya',
-            'catatan_panen'      => 'ya',
-            'nota_pengiriman'    => 'ya',
-            'asal_bibit'         => 'ya',
-            'tanpa_bakar'        => 'ya',
-            'tanpa_deforestasi'  => 'ya',
-            'pestisida_aman'     => 'ya',
-            'pupuk_berimbang'    => 'ya',
-            'sempadan_air'       => 'ya',
+            'legalitas_lahan' => 'ya',
+            'koordinat_kebun' => 'ya',
+            'catatan_panen' => 'ya',
+            'nota_pengiriman' => 'ya',
+            'asal_bibit' => 'ya',
+            'tanpa_bakar' => 'ya',
+            'tanpa_deforestasi' => 'ya',
+            'pestisida_aman' => 'ya',
+            'pupuk_berimbang' => 'ya',
+            'sempadan_air' => 'ya',
             'pengelolaan_limbah' => 'ya',
-            'apd_pekerja'        => 'ya',
+            'apd_pekerja' => 'ya',
             'tanpa_pekerja_anak' => 'ya',
-            'anggota_kelompok'   => 'ya',
-            'sertifikasi'        => 'ya',
+            'anggota_kelompok' => 'ya',
+            'sertifikasi' => 'ya',
         ];
 
         return array_merge([
+            'nama_petani' => 'Pak Tani Sawit',
+            'nama_kebun' => 'Kebun Berkah',
+            'lokasi' => 'Kab. Kampar, Riau',
+            'luas_lahan' => 4.5,
             'tahun_tanam' => 2018,
-            'catatan'     => 'Kebun percontohan',
-            'answers'     => $answers,
+            'catatan' => 'Kebun percontohan',
+            'answers' => $answers,
         ], $overrides);
     }
 
-    public function test_pemasok_can_view_index_and_create_form(): void
+    private function makeSupplierOperable(Supplier $supplier): void
+    {
+        $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun legal',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 2,
+            'status_lahan' => 'SHM',
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'status' => 'approved',
+            'file_path' => 'certificate.pdf',
+        ]);
+    }
+
+    public function test_pemasok_can_view_index_and_create_form_when_operable(): void
     {
         $user = User::factory()->create(['role' => 'pemasok']);
-        $user->ensureSupplier();
+        $supplier = $user->ensureSupplier();
+        $this->makeSupplierOperable($supplier);
 
         $this->actingAs($user)
             ->get(route('assessments.index'))
@@ -73,6 +97,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
+        $this->makeSupplierOperable($supplier);
 
         $lahan = $this->makeLahan($supplier);
         $data = $this->validAssessmentData(['lahan_id' => $lahan->id]);
@@ -97,6 +122,77 @@ class SelfAssessmentTest extends TestCase
             ->assertSee('Kebun Berkah')
             ->assertSee('Tinggi')
             ->assertSee('100%');
+    }
+
+    public function test_supplier_with_pending_legal_documents_can_retake_assessment_without_becoming_operable(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $answers = array_fill_keys(array_keys($this->validAssessmentData()['answers']), 'tidak');
+        $previousData = $this->validAssessmentData(['answers' => $answers]);
+        $previousResult = SelfAssessment::calculate($answers);
+        $previousAssessment = SelfAssessment::create(array_merge(
+            $previousData,
+            $previousResult,
+            ['supplier_id' => $supplier->id, 'user_id' => $user->id]
+        ));
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun pending',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 2,
+            'status_lahan' => 'SHM',
+        ]);
+        Document::create(['lahan_id' => $lahan->id, 'status' => 'pending']);
+
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertOk()
+            ->assertSee('mengisi ulang self-assessment untuk memperbaiki skor');
+
+        $response = $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData())
+            ->assertSessionHas('success');
+
+        $latestAssessment = $supplier->fresh()->latestSelfAssessment;
+        $this->assertDatabaseCount('self_assessments', 2);
+        $this->assertNotNull($latestAssessment);
+        $this->assertNotEquals($previousAssessment->id, $latestAssessment->id);
+        $this->assertGreaterThan((float) $previousAssessment->percentage, (float) $latestAssessment->percentage);
+        $this->assertFalse($supplier->fresh()->isActive());
+        $response->assertRedirect(route('assessments.show', $latestAssessment));
+    }
+
+    public function test_supplier_can_assess_after_approved_document_replaces_a_rejected_version(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun dokumen terbaru',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 2,
+            'status_lahan' => 'SHM',
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'rejected',
+        ]);
+        Document::create([
+            'lahan_id' => $lahan->id,
+            'type' => 'SHM',
+            'status' => 'approved',
+            'file_path' => 'certificate-replacement.pdf',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertOk()
+            ->assertSee('Formulir Mandiri');
     }
 
     public function test_pemasok_cannot_view_or_delete_other_supplier_assessment(): void
