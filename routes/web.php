@@ -3,6 +3,7 @@
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SelfAssessmentController;
 use App\Http\Controllers\Supplier\HarvestController;
@@ -32,8 +33,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/pemasok/dashboard', [DashboardController::class, 'supplier'])
         ->middleware('role:pemasok')->name('pemasok.dashboard');
 
-    Route::get('/officer/dashboard', [DashboardController::class, 'officer'])
+    Route::get('/officer/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('officer.dashboard');
+
+    Route::get('/sustainability/dashboard', [SustainabilityDashboardController::class, 'index'])
+        ->middleware('role:sustainability_officer')->name('sustainability.dashboard');
 
     Route::get('/management/dashboard', [DashboardController::class, 'management'])
         ->middleware('role:management')->name('management.dashboard');
