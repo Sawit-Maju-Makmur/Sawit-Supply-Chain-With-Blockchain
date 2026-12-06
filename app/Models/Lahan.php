@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Harvest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,4 +39,15 @@ class Lahan extends Model
     {
         return $this->hasMany(Document::class);
     }
+
+    public function harvests(): HasMany
+    {
+        return $this->hasMany(Harvest::class);
+    }
+
+    public function pengirimanTbs(): HasMany
+    {
+        return $this->hasMany(PengirimanTbs::class);
+    }
 }
+    

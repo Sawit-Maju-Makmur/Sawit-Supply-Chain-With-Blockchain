@@ -18,10 +18,13 @@ class Supplier extends Model
     use HasFactory, SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_INACTIVE = 'inactive';
 
     public const TYPES = ['mandiri' => 'Mandiri', 'plasma' => 'Plasma', 'perusahaan' => 'Perusahaan'];
+
     public const STATUSES = ['draft' => 'Draft', 'active' => 'Aktif', 'inactive' => 'Nonaktif'];
 
     protected $fillable = [
@@ -44,6 +47,11 @@ class Supplier extends Model
         return $this->hasMany(Lahan::class);
     }
 
+    public function pengirimanTbs(): HasMany
+    {
+        return $this->hasMany(PengirimanTbs::class);
+    }
+
     /** @deprecated Gunakan lahans() */
     public function plots(): HasMany
     {
@@ -53,6 +61,11 @@ class Supplier extends Model
     public function selfAssessments(): HasMany
     {
         return $this->hasMany(SelfAssessment::class);
+    }
+
+    public function harvests(): HasMany
+    {
+        return $this->hasMany(Harvest::class);
     }
 
     public function latestSelfAssessment(): HasOne
@@ -87,17 +100,30 @@ class Supplier extends Model
 
     public function scopeOperable(Builder $query): Builder
     {
+        $currentDocument = function (Builder $documents, string $ownerColumn): void {
+            $documents->whereNotExists(function ($newer) use ($ownerColumn) {
+                $newer->selectRaw('1')
+                    ->from('documents as newer_documents')
+                    ->whereColumn('newer_documents.type', 'documents.type')
+                    ->whereColumn('newer_documents.'.$ownerColumn, 'documents.'.$ownerColumn)
+                    ->whereColumn('newer_documents.id', '>', 'documents.id');
+            });
+        };
+
         return $query
             ->where('status', self::STATUS_ACTIVE)
-            ->where(function (Builder $q) {
-                $q->whereHas('lahans.documents', function (Builder $documents) {
+            ->where(function (Builder $q) use ($currentDocument) {
+                $q->whereHas('lahans.documents', function (Builder $documents) use ($currentDocument) {
+                    $currentDocument($documents, 'lahan_id');
                     $documents->where('status', 'approved')
                         ->whereNotNull('file_path')
                         ->where(function (Builder $expiry) {
                             $expiry->whereNull('expires_at')
                                 ->orWhereDate('expires_at', '>=', today());
                         });
-                })->orWhereHas('plots.documents', function (Builder $documents) {
+                })->orWhereHas('plots.documents', function (Builder $documents) use ($currentDocument) {
+                    $documents->whereNull('documents.lahan_id');
+                    $currentDocument($documents, 'plot_id');
                     $documents->where('status', 'approved')
                         ->whereNotNull('file_path')
                         ->where(function (Builder $expiry) {
@@ -106,14 +132,17 @@ class Supplier extends Model
                         });
                 });
             })
-            ->whereDoesntHave('lahans.documents', function (Builder $documents) {
+            ->whereDoesntHave('lahans.documents', function (Builder $documents) use ($currentDocument) {
+                $currentDocument($documents, 'lahan_id');
                 $documents->where(function (Builder $invalid) {
                     $invalid->where('status', '!=', 'approved')
                         ->orWhereNull('file_path')
                         ->orWhereDate('expires_at', '<', today());
                 });
             })
-            ->whereDoesntHave('plots.documents', function (Builder $documents) {
+            ->whereDoesntHave('plots.documents', function (Builder $documents) use ($currentDocument) {
+                $documents->whereNull('documents.lahan_id');
+                $currentDocument($documents, 'plot_id');
                 $documents->where(function (Builder $invalid) {
                     $invalid->where('status', '!=', 'approved')
                         ->orWhereNull('file_path')
@@ -137,14 +166,22 @@ class Supplier extends Model
             ->where(function (Builder $query) {
                 $query->whereHas('lahan', fn (Builder $lahans) => $lahans->where('supplier_id', $this->getKey()))
                     ->orWhereHas('plot', fn (Builder $plots) => $plots->where('supplier_id', $this->getKey()));
-            });
+            })
+            ->orderByDesc('documents.id')
+            ->get()
+            ->unique(function (Document $document): string {
+                $owner = $document->lahan_id !== null
+                    ? 'lahan:'.$document->lahan_id
+                    : 'plot:'.$document->plot_id;
 
-        return $documents->exists()
-            && ! $documents->where(function (Builder $invalid) {
-                $invalid->where('status', '!=', 'approved')
-                    ->orWhereNull('file_path')
-                    ->orWhereDate('expires_at', '<', today());
-            })->exists();
+                return $owner.':'.$document->type;
+            })
+            ->values();
+
+        return $documents->isNotEmpty()
+            && $documents->every(fn (Document $document): bool => $document->status === 'approved'
+                && filled($document->file_path)
+                && ($document->expires_at === null || ! $document->expires_at->lt(today())));
     }
 
     public function getTypeLabelAttribute(): string
@@ -157,4 +194,3 @@ class Supplier extends Model
         return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
     }
 }
-
