@@ -44,6 +44,7 @@
         .pg{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
         @media(max-width:820px){.grid2{grid-template-columns:1fr}dl{grid-template-columns:1fr}.top{flex-wrap:wrap}}
     </style>
+    @stack('styles')
 </head>
 <body>
 @php
@@ -57,8 +58,10 @@
         <a href="{{ route('dashboard') }}">Dashboard</a>
         <a href="{{ route('management.suppliers.index') }}" class="active">Data pemasok</a>
         @if ($r === 'sustainability_officer')
+            <a href="{{ route('officer.self-assessments.index') }}">Self-assessment</a>
             <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
             <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
+            <a href="{{ route('officer.traceability.index') }}" class="{{ request()->routeIs('officer.traceability.*') ? 'active' : '' }}">Traceability TBS</a>
         @endif
     </nav>
     <span>{{ $u->name }} <small>({{ str_replace('_', ' ', $r) }})</small></span>
@@ -71,6 +74,7 @@
     @if (session('error'))<div class="alert er" dusk="flash-error">{{ session('error') }}</div>@endif
     @yield('content')
 </main>
+@stack('scripts')
 </body>
 </html>
 

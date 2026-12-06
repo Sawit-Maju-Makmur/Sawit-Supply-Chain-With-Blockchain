@@ -12,6 +12,9 @@
             @if (session('success'))
                 <div class="alert mt-5" role="status">{{ session('success') }}</div>
             @endif
+            @if (session('error'))
+                <div class="alert mt-5" role="alert">{{ session('error') }}</div>
+            @endif
 
             @if ($errors->any())
                 <div class="alert mt-5" role="alert">

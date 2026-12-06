@@ -150,6 +150,26 @@
                     </div>
                     <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                         <div class="bg-red-600 h-2 rounded-full transition-all" style="width: {{ $metrics['documents']['rejected_percent'] }}%"></div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Self-assessment pemasok</span>
+                        <span class="action-sub">Lihat seluruh jawaban formulir sustainability &amp; traceability</span>
+                    </div>
+                    <a href="{{ route('officer.self-assessments.index') }}" class="pill-link">Lihat</a>
+                </div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Review dokumen legalitas</span>
+                        <span class="action-sub">Setujui atau tolak dokumen pemasok</span>
+                        <span class="action-name">Traceability TBS</span>
+                        <span class="action-sub">Lacak asal, pengiriman, dan verifikasi batch TBS</span>
+                    </div>
+                    <a href="{{ route('officer.traceability.index') }}" class="pill-link">Lacak</a>
+                </div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Kriteria dan bobot asesmen</span>
+                        <span class="action-sub">Atur parameter Sustainability dan Traceability</span>
                     </div>
                 </div>
 
