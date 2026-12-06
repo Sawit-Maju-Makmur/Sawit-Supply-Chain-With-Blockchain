@@ -98,7 +98,7 @@
         </p>
         @if ($harvest->pengirimanTbs->waktu_berangkat)
             <p style="margin:0 0 0.75rem;color:var(--sips-muted);">
-                Berangkat pada {{ $harvest->pengirimanTbs->waktu_berangkat->format('d M Y H:i') }}
+                Berangkat pada {{ $harvest->pengirimanTbs->waktu_berangkat->copy()->timezone(config('app.timezone'))->format('d M Y H:i') }}
             </p>
         @endif
 
@@ -131,7 +131,7 @@
                 <h3 style="margin:0 0 0.5rem;">Lokasi scan tercatat</h3>
                 @foreach ($harvest->pengirimanTbs->scanEvents as $scan)
                     <p style="margin:0.35rem 0;font-size:0.85rem;">
-                        {{ $scan->scanned_at->format('d M Y H:i') }}
+                        {{ $scan->scanned_at->copy()->timezone(config('app.timezone'))->format('d M Y H:i') }}
                         · {{ $scan->scanner?->name ?? 'Akun dihapus' }}
                         @if ($scan->latitude !== null && $scan->longitude !== null)
                             · <a href="https://maps.google.com/?q={{ $scan->latitude }},{{ $scan->longitude }}" target="_blank" rel="noopener noreferrer">Lihat lokasi scan</a>
@@ -225,7 +225,7 @@
             <div>
                 <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Dikonfirmasi Pada</p>
                 <p style="margin:0; font-weight:700; font-size:0.9rem;">
-                    {{ $harvest->blockchain_confirmed_at?->format('d M Y – H:i') ?? '-' }}
+                    {{ $harvest->blockchain_confirmed_at?->copy()->timezone(config('app.timezone'))->format('d M Y – H:i') ?? '-' }}
                 </p>
             </div>
         </div>
@@ -239,7 +239,7 @@
         🌴 <strong>Sawit Maju Makmur Supply Chain</strong> — Data ini diverifikasi secara kriptografis di blockchain.
     </p>
     <p style="margin:0.3rem 0 0;">
-        Diterbitkan pada {{ $harvest->created_at->format('d M Y H:i') }}
+        Diterbitkan pada {{ $harvest->created_at->copy()->timezone(config('app.timezone'))->format('d M Y H:i') }}
     </p>
 </div>
 

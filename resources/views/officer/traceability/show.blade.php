@@ -21,12 +21,13 @@
         $lahan = $pengirimanTbs->lahan;
         $assessment = $supplier?->latestSelfAssessment;
         $scanEvents = $pengirimanTbs->scanEvents;
+        $latestScan = $scanEvents->first();
         $scanCoordinates = $scanEvents
             ->filter(fn ($scan) => $scan->latitude !== null && $scan->longitude !== null)
             ->map(fn ($scan) => [
                 'latitude' => (float) $scan->latitude,
                 'longitude' => (float) $scan->longitude,
-                'label' => 'QR scan · '.$scan->scanned_at?->format('d/m/Y H:i'),
+                'label' => 'QR scan · '.$scan->scanned_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i'),
             ])
             ->values();
         $hasMapData = ($lahan?->latitude !== null && $lahan?->longitude !== null)
@@ -34,16 +35,16 @@
             || $scanCoordinates->isNotEmpty();
         $currentStep = match ($pengirimanTbs->status_pengiriman) {
             'dipanen' => 1,
-            'dalam_perjalanan' => 3,
-            'tiba_di_mill' => 4,
+            'dalam_perjalanan' => 2,
+            'tiba_di_mill' => 3,
             'terverifikasi' => 4,
             default => 1,
         };
         $steps = [
-            1 => 'Lahan Asal',
-            2 => 'Pemasok',
-            3 => 'Logistik Pengiriman',
-            4 => 'Tiba di Mill & Verifikasi',
+            1 => 'Dipanen',
+            2 => 'Dalam Perjalanan',
+            3 => 'Tiba di Mill',
+            4 => 'Terverifikasi',
         ];
     @endphp
 
@@ -86,15 +87,40 @@
                 <div class="trace-step {{ $number <= $currentStep ? 'done' : '' }}">
                     <span class="step-number">{{ $number }}</span>
                     <strong>{{ $label }}</strong>
-                    <span class="mut">
+                    <span class="step-detail mut">
                         @if ($number === 1)
-                            {{ $lahan?->nama_kebun ?? 'Lahan tidak tersedia' }}
+                            Lahan Asal: {{ $lahan?->nama_kebun ?? 'Lahan tidak tersedia' }}
+                            <br>
+                            Pemasok: {{ $supplier?->name ?? 'Pemasok tidak tersedia' }}
+                            <br>
+                            Panen: {{ $pengirimanTbs->tanggal_panen?->format('d/m/Y') ?? 'Tanggal belum dicatat' }}
                         @elseif ($number === 2)
-                            {{ $supplier?->name ?? 'Pemasok tidak tersedia' }}
+                            @if ($pengirimanTbs->waktu_berangkat)
+                                Berangkat: {{ $pengirimanTbs->waktu_berangkat->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}
+                            @else
+                                Belum berangkat
+                            @endif
+                            @if ($latestScan?->scanned_at)
+                                <br>
+                                Scan QR: {{ $latestScan->scanned_at->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}
+                            @endif
                         @elseif ($number === 3)
-                            {{ $pengirimanTbs->waktu_berangkat?->format('d/m/Y H:i') ?? 'Belum berangkat' }}
+                            @if (in_array($pengirimanTbs->status_pengiriman, ['tiba_di_mill', 'terverifikasi'], true))
+                                {{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Waktu tiba belum dicatat' }}
+                            @else
+                                Belum tiba
+                            @endif
                         @else
-                            {{ $pengirimanTbs->waktu_tiba_mill?->format('d/m/Y H:i') ?? 'Belum tiba' }}
+                            @if ($pengirimanTbs->status_pengiriman === 'terverifikasi')
+                                Diverifikasi:
+                                {{ $pengirimanTbs->updated_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Status terverifikasi' }}
+                                @if ($pengirimanTbs->verifier)
+                                    <br>
+                                    Oleh: {{ $pengirimanTbs->verifier->name }}
+                                @endif
+                            @else
+                                Belum diverifikasi
+                            @endif
                         @endif
                     </span>
                 </div>
@@ -213,8 +239,8 @@
             <dl>
                 <dt>Kode batch</dt><dd>{{ $pengirimanTbs->kode_batch }}</dd>
                 <dt>Mill tujuan</dt><dd>{{ $pengirimanTbs->nama_mill }}</dd>
-                <dt>Waktu berangkat</dt><dd>{{ $pengirimanTbs->waktu_berangkat?->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
-                <dt>Waktu tiba</dt><dd>{{ $pengirimanTbs->waktu_tiba_mill?->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
+                <dt>Waktu berangkat</dt><dd>{{ $pengirimanTbs->waktu_berangkat?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
+                <dt>Waktu tiba</dt><dd>{{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
                 <dt>Diverifikasi oleh</dt><dd>{{ $pengirimanTbs->verifier?->name ?? 'Belum diverifikasi' }}</dd>
                 <dt>Catatan officer</dt><dd>{{ $pengirimanTbs->catatan_officer ?: '-' }}</dd>
             </dl>
@@ -239,7 +265,7 @@
                     <tbody>
                         @foreach ($scanEvents as $scan)
                             <tr>
-                                <td>{{ $scan->scanned_at?->format('d/m/Y H:i:s') }}</td>
+                                <td>{{ $scan->scanned_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i:s') }}</td>
                                 <td>{{ $scan->scanner?->name ?? 'Akun dihapus' }}</td>
                                 <td>
                                     @if ($scan->latitude !== null && $scan->longitude !== null)
