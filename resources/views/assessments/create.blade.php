@@ -21,7 +21,7 @@
         </div>
     @endunless
 
-    @if ($errors->any())
+    @if (! $supplier->isProfileComplete())
         <div class="alert alert-error">
             <strong>Profil Usaha belum lengkap.</strong>
             Lengkapi Profil Usaha terlebih dahulu ({{ implode(', ', $supplier->missingProfileFields()) }}) sebelum mengisi self-assessment.
@@ -29,57 +29,11 @@
                 <a href="{{ route('pemasok.profile.edit') }}" class="btn btn-primary">Lengkapi Profil Usaha</a>
             </div>
         </div>
-    @endif
-
-    <form method="POST" action="{{ route('assessments.store') }}" novalidate>
-        @csrf
-
-        {{-- ===== Data Petani & Kebun (drill down dari relasi DB) ===== --}}
-        <div class="card">
-            <h2>Data Petani &amp; Kebun</h2>
-
-            @if ($lahans->isEmpty())
-                <div class="alert alert-error">
-                    Anda belum memiliki data kebun.
-                    <a href="{{ route('lahan.create') }}" style="font-weight:600;">Tambah data lahan</a>
-                    terlebih dahulu sebelum mengisi self-assessment.
-                </div>
-            @endif
-
-            <div class="grid">
-                <div>
-                    <label class="lbl" for="nama_petani">Nama Petani</label>
-                    <input type="text" id="nama_petani" value="{{ $supplier->name }}" readonly>
-                </div>
-                <div>
-                    <label class="lbl" for="lahan_id">Pilih Kebun <span class="req">*</span></label>
-                    <select id="lahan_id" name="lahan_id" {{ $lahans->isEmpty() ? 'disabled' : '' }}>
-                        <option value="">-- Pilih kebun --</option>
-                        @foreach ($lahans as $lahan)
-                            <option value="{{ $lahan->id }}"
-                                    data-lokasi="{{ $lahan->lokasi }}"
-                                    data-luas="{{ $lahan->luas_ha }}"
-                                    {{ (string) old('lahan_id') === (string) $lahan->id ? 'selected' : '' }}>
-                                {{ $lahan->nama_kebun }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('lahan_id') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
-                <div class="full">
-                    <label class="lbl" for="lokasi">Lokasi</label>
-                    <input type="text" id="lokasi" value="" placeholder="Terisi otomatis setelah memilih kebun" readonly>
-                </div>
-                <div>
-                    <label class="lbl" for="luas_lahan">Luas Lahan (Ha)</label>
-                    <input type="text" id="luas_lahan" value="" placeholder="Terisi otomatis" readonly>
-                </div>
-                <div>
-                    <label class="lbl" for="tahun_tanam">Tahun Tanam</label>
-                    <input type="number" id="tahun_tanam" name="tahun_tanam" min="1980" max="{{ date('Y') }}" value="{{ old('tahun_tanam') }}">
-                    @error('tahun_tanam') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
-            </div>
+    @elseif ($lahans->isEmpty())
+        <div class="alert alert-error">
+            <strong>Belum ada data lahan.</strong>
+            Anda belum memiliki data kebun.
+            <a href="{{ route('lahan.create') }}" class="btn btn-primary">Tambah Data Lahan</a>
         </div>
     @else
         @php
@@ -96,7 +50,7 @@
         <form method="POST" action="{{ route('assessments.store') }}" novalidate>
             @csrf
 
-            {{-- ===== Data Kebun ===== --}}
+            {{-- ===== Data Petani & Kebun ===== --}}
             <div class="card">
                 <h2>Data Petani &amp; Kebun</h2>
                 <div class="grid">
@@ -113,6 +67,7 @@
                     <div>
                         <label class="lbl" for="lahan_id">Pilih Lahan / Kebun <span class="req">*</span></label>
                         <select id="lahan_id" name="lahan_id">
+                            <option value="">-- Pilih kebun --</option>
                             @foreach ($lahans as $lahan)
                                 <option value="{{ $lahan->id }}"
                                         data-luas="{{ $lahan->luas_ha }}"
@@ -120,24 +75,6 @@
                                         @selected((int) $selectedLahanId === (int) $lahan->id)>
                                     {{ $lahan->nama_kebun }} ({{ $lahan->luas_ha }} Ha)
                                 </option>
-        {{-- ===== Kuesioner ===== --}}
-        @foreach ($categories as $categoryKey => $categoryTitle)
-            @php $group = $questions[$categoryKey] ?? collect(); @endphp
-            @continue($group->isEmpty())
-
-            <div class="card">
-                <h2>{{ $categoryTitle }}</h2>
-
-                @foreach ($group as $q)
-                    <div class="question">
-                        <p>{{ $loop->iteration }}. {{ $q->question }}</p>
-                        <div class="choices">
-                            @foreach ($options as $value => $opt)
-                                <label class="choice">
-                                    <input type="radio" name="answers[{{ $q->question_key }}]" value="{{ $value }}"
-                                           {{ old('answers.' . $q->question_key) === $value ? 'checked' : '' }}>
-                                    <span>{{ $opt['label'] }}</span>
-                                </label>
                             @endforeach
                         </select>
                         @error('lahan_id') <div class="error-text">{{ $message }}</div> @enderror
@@ -151,7 +88,6 @@
                             Diambil otomatis dari data lahan terpilih.
                             <a href="{{ route('lahan.index') }}" class="underline text-green-700 font-semibold">Kelola Data Lahan</a>
                         </div>
-                        @error('answers.' . $q->question_key) <div class="error-text">{{ $message }}</div> @enderror
                     </div>
                     <div>
                         <span class="lbl">Luas Lahan (Ha)</span>
@@ -169,28 +105,30 @@
             </div>
 
             {{-- ===== Kuesioner ===== --}}
-            @foreach ($categories as $category)
-                <div class="card">
-                    <h2>{{ $category['title'] }}</h2>
+            @foreach ($categories as $categoryKey => $categoryTitle)
+                @php $group = $questions[$categoryKey] ?? collect(); @endphp
+                @continue($group->isEmpty())
 
-                    @foreach ($category['questions'] as $key => $text)
+                <div class="card">
+                    <h2>{{ $categoryTitle }}</h2>
+
+                    @foreach ($group as $q)
                         <div class="question">
-                            <p>{{ $loop->iteration }}. {{ $text }}</p>
+                            <p>{{ $loop->iteration }}. {{ $q->question }}</p>
                             <div class="choices">
                                 @foreach ($options as $value => $opt)
                                     <label class="choice">
-                                        <input type="radio" name="answers[{{ $key }}]" value="{{ $value }}"
-                                               {{ old("answers.$key") === $value ? 'checked' : '' }}>
+                                        <input type="radio" name="answers[{{ $q->question_key }}]" value="{{ $value }}"
+                                               {{ old('answers.' . $q->question_key) === $value ? 'checked' : '' }}>
                                         <span>{{ $opt['label'] }}</span>
                                     </label>
                                 @endforeach
                             </div>
-                            @error("answers.$key") <div class="error-text">{{ $message }}</div> @enderror
+                            @error('answers.' . $q->question_key) <div class="error-text">{{ $message }}</div> @enderror
                         </div>
                     @endforeach
                 </div>
             @endforeach
-
             {{-- ===== Catatan ===== --}}
             <div class="card">
                 <h2>Catatan Tambahan</h2>
@@ -200,7 +138,7 @@
 
             <div class="actions">
                 <a href="{{ route('assessments.index') }}" class="btn btn-outline">Batal</a>
-                <button type="submit" class="btn btn-primary">Kirim &amp; Evaluasi</button>
+                <button type="submit" class="btn btn-primary">Simpan &amp; Evaluasi</button>
             </div>
         </form>
     @endif
@@ -210,17 +148,20 @@
     <script>
         (function () {
             const select = document.getElementById('lahan_id');
-            const lokasi = document.getElementById('lokasi');
-            const luas   = document.getElementById('luas_lahan');
+            if (!select) return;
+
+            const lokasi = document.getElementById('selected-lahan-lokasi');
+            const luas   = document.getElementById('selected-lahan-luas');
 
             function fill() {
                 const opt = select.options[select.selectedIndex];
-                lokasi.value = opt && opt.value ? opt.dataset.lokasi : '';
-                luas.value   = opt && opt.value ? opt.dataset.luas : '';
+                if (!opt) return;
+                lokasi.textContent = opt.dataset.lokasi || '';
+                luas.textContent   = opt.dataset.luas || '';
             }
 
             select.addEventListener('change', fill);
-            fill(); // isi ulang saat halaman dimuat (mis. setelah error validasi)
+            fill();
         })();
     </script>
 @endpush
