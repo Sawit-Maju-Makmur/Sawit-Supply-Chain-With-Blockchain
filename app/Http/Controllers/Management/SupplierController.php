@@ -48,7 +48,7 @@ class SupplierController extends Controller
     // AC3: detail pemasok (data, lahan, ringkasan dokumen, riwayat status)
     public function show(Request $request, Supplier $supplier)
     {
-        $supplier->load(['lahans.documents', 'plots.documents', 'statusLogs.actor', 'latestSelfAssessment']);
+        $supplier->load(['lahans.documents', 'plots.documents', 'statusLogs.actor', 'latestSelfAssessment.lahan']);
         $hasValidCertification = $supplier->hasValidCertification();
 
         $documentSummary = Document::query()
