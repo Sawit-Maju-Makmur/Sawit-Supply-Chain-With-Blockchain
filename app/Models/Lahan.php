@@ -40,6 +40,11 @@ class Lahan extends Model
         return $this->hasMany(Document::class);
     }
 
+    public function selfAssessments(): HasMany
+    {
+        return $this->hasMany(SelfAssessment::class);
+    }
+
     public function harvests(): HasMany
     {
         return $this->hasMany(Harvest::class);

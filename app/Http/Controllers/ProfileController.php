@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -26,13 +29,30 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->validated());
+        $emailChanged = $user->isDirty('email');
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($emailChanged) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $isSupplier = EnsureUserHasRole::roleOf($user) === 'pemasok'
+            || (method_exists($user, 'hasRole') && $user->hasRole('pemasok'));
+
+        DB::transaction(function () use ($user, $emailChanged, $isSupplier): void {
+            $user->save();
+
+            if ($emailChanged && $isSupplier) {
+                Supplier::query()
+                    ->where('user_id', $user->id)
+                    ->update(['email' => $user->email]);
+            }
+        });
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

@@ -78,7 +78,11 @@
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="email">Email Kontak</label>
-            <input type="email" name="email" id="email" value="{{ old('email', $supplier->email) }}" class="w-full border rounded p-2.5" placeholder="nama@email.com">
+            <input type="email" id="email" value="{{ auth()->user()->email }}" class="w-full border rounded p-2.5 bg-gray-100 text-gray-600 cursor-not-allowed" readonly disabled>
+            <p class="mt-1 text-xs text-gray-500">
+                Email usaha mengikuti email akun login Anda.
+                <a href="{{ route('profile.edit') }}" class="text-green-700 underline font-semibold hover:text-green-900">Ubah di profil akun</a>
+            </p>
         </div>
 
         <div class="md:col-span-2">

@@ -4,18 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class SelfAssessment extends Model
 {
     protected $fillable = [
         'supplier_id',
+        'lahan_id',
         'user_id',
-        'nama_petani',
-        'nama_kebun',
-        'lokasi',
-        'luas_lahan',
-        'tahun_tanam',
         'answers',
+        'tahun_tanam',
         'total_score',
         'max_score',
         'percentage',
@@ -24,14 +24,23 @@ class SelfAssessment extends Model
     ];
 
     protected $casts = [
-        'answers'    => 'array',
-        'luas_lahan' => 'decimal:2',
+        'answers' => 'array',
         'percentage' => 'decimal:2',
     ];
 
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function lahan(): BelongsTo
+    {
+        return $this->belongsTo(Lahan::class);
+    }
+
+    public function answerRows(): HasMany
+    {
+        return $this->hasMany(SelfAssessmentAnswer::class);
     }
 
     public function user(): BelongsTo
@@ -41,6 +50,7 @@ class SelfAssessment extends Model
 
     /**
      * Hitung skor, persentase, dan level kepatuhan dari jawaban.
+     * Pertanyaan yang dihitung = pertanyaan aktif di tabel assessment_questions.
      *
      * @param  array<string,string>  $answers  contoh: ['tanpa_bakar' => 'ya']
      * @return array{total_score:int,max_score:int,percentage:float,level:string}
@@ -48,17 +58,14 @@ class SelfAssessment extends Model
     public static function calculate(array $answers): array
     {
         $options = config('assessment.options');
+        $keys = AssessmentQuestion::active()->pluck('question_key');
         $total = 0;
-        $count = 0;
 
-        foreach (config('assessment.categories') as $category) {
-            foreach (array_keys($category['questions']) as $key) {
-                $count++;
-                $total += $options[$answers[$key] ?? 'tidak']['score'] ?? 0;
-            }
+        foreach ($keys as $key) {
+            $total += $options[$answers[$key] ?? 'tidak']['score'] ?? 0;
         }
 
-        $max = $count * max(array_column($options, 'score'));
+        $max = $keys->count() * max(array_column($options, 'score'));
         $percentage = $max > 0 ? round($total / $max * 100, 2) : 0;
 
         return [
@@ -67,6 +74,61 @@ class SelfAssessment extends Model
             'percentage'  => $percentage,
             'level'       => self::levelFor($percentage)['label'],
         ];
+    }
+
+    /**
+     * Simpan satu pengisian formulir: baris self_assessments + satu baris
+     * self_assessment_answers untuk setiap pertanyaan aktif.
+     *
+     * @param  array<string,mixed>   $attributes  supplier_id, lahan_id, user_id, tahun_tanam, catatan
+     * @param  array<string,string>  $answers     ['question_key' => 'ya|sebagian|tidak']
+     */
+    public static function submit(array $attributes, array $answers): self
+    {
+        return DB::transaction(function () use ($attributes, $answers) {
+            $assessment = self::create($attributes + self::calculate($answers));
+
+            $options = config('assessment.options');
+            $now = now();
+
+            $rows = AssessmentQuestion::active()->ordered()->get()->map(function ($question) use ($assessment, $answers, $options, $now) {
+                $answer = $answers[$question->question_key] ?? 'tidak';
+
+                return [
+                    'self_assessment_id'     => $assessment->id,
+                    'assessment_question_id' => $question->id,
+                    'answer'                 => $answer,
+                    'score'                  => $options[$answer]['score'] ?? 0,
+                    'created_at'             => $now,
+                    'updated_at'             => $now,
+                ];
+            })->all();
+
+            SelfAssessmentAnswer::insert($rows);
+
+            return $assessment;
+        });
+    }
+
+    /**
+     * Jawaban dikelompokkan per kategori, urut sesuai config & nomor urut pertanyaan.
+     * Memakai jawaban yang tersimpan, jadi tetap benar walau pertanyaan diubah belakangan.
+     *
+     * @return Collection<string, Collection<int, SelfAssessmentAnswer>>
+     */
+    public function answersByCategory(): Collection
+    {
+        $order = array_keys(config('assessment.categories'));
+
+        return $this->answerRows()
+            ->with('question')
+            ->get()
+            ->sortBy(function ($row) use ($order) {
+                $position = array_search($row->question->category, $order, true);
+
+                return ($position === false ? 99 : $position) * 100000 + $row->question->sort_order;
+            })
+            ->groupBy(fn ($row) => $row->question->category);
     }
 
     /** Ambil konfigurasi level (label, class, note) berdasarkan persentase. */
@@ -86,5 +148,37 @@ class SelfAssessment extends Model
     public function getLevelInfoAttribute(): array
     {
         return self::levelFor((float) $this->percentage);
+    }
+
+    /**
+     * Nama petani diambil dari relasi supplier (kolom nama_petani telah dihapus dari tabel).
+     */
+    public function getNamaPetaniAttribute(): string
+    {
+        return $this->supplier?->name ?? '';
+    }
+
+    /**
+     * Nama kebun diambil dari relasi lahan (kolom nama_kebun telah dihapus dari tabel).
+     */
+    public function getNamaKebunAttribute(): string
+    {
+        return $this->lahan?->nama_kebun ?? '';
+    }
+
+    /**
+     * Lokasi diambil dari relasi lahan (kolom lokasi telah dihapus dari tabel).
+     */
+    public function getLokasiAttribute(): string
+    {
+        return $this->lahan?->lokasi ?? '';
+    }
+
+    /**
+     * Luas lahan diambil dari relasi lahan (kolom luas_lahan telah dihapus dari tabel).
+     */
+    public function getLuasLahanAttribute(): float
+    {
+        return (float) ($this->lahan?->luas_ha ?? 0);
     }
 }
