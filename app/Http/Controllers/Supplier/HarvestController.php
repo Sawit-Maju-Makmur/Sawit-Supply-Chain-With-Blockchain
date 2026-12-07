@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Models\Harvest;
 use App\Models\Lahan;
 use App\Models\PengirimanTbs;
+use App\Services\BlockchainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,7 @@ class HarvestController extends Controller
             ]);
 
             if ($harvest->jenis_komoditas === 'Tandan Buah Segar (TBS)') {
-                $harvest->pengirimanTbs()->create([
+                $shipment = $harvest->pengirimanTbs()->create([
                     'kode_batch' => 'TBS-'.str_pad((string) $harvest->id, 6, '0', STR_PAD_LEFT),
                     'lahan_id' => $harvest->lahan_id,
                     'supplier_id' => $harvest->supplier_id,
@@ -87,6 +88,9 @@ class HarvestController extends Controller
                     'berat_tbs_kg' => $harvest->jumlah_kg,
                     'status_pengiriman' => 'dipanen',
                 ]);
+
+                // Record the new shipment to blockchain immediately
+                (new BlockchainService())->recordShipmentStart($shipment);
             }
 
             return $harvest;
