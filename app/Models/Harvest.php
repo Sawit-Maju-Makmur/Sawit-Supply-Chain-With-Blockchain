@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\BlockchainService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -93,21 +94,7 @@ class Harvest extends Model
      */
     public function recordToBlockchain(): void
     {
-        $payload = implode('|', [
-            $this->kode_panen,
-            $this->supplier_id,
-            $this->lahan_id,
-            $this->jenis_komoditas,
-            $this->jumlah_kg,
-            $this->tanggal_panen->toDateString(),
-        ]);
-
-        $this->update([
-            'tx_hash' => '0x'.hash('sha256', $payload.config('app.key')),
-            'block_number' => random_int(18_000_000, 20_000_000),
-            'blockchain_status' => 'confirmed',
-            'blockchain_confirmed_at' => now(),
-        ]);
+        (new BlockchainService())->recordHarvest($this);
     }
 
     // ─── Accessors ────────────────────────────────────────────────────────────
