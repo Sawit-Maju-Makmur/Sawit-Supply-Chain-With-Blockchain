@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Document;
 use App\Models\Lahan;
+use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -12,10 +13,11 @@ use Illuminate\Database\Seeder;
 class SupplierDemoSeeder extends Seeder
 {
     /**
-     * Create demo suppliers, lahans, and documents.
+     * Buat supplier, lahan, dokumen, dan self-assessment demo.
      *
-     * Idempotent: suppliers are matched by name; existing suppliers are not duplicated.
-     * Lahans and documents use updateOrCreate keyed by unique fields.
+     * Idempotent: semua record dicocokkan lewat key unik, dan nilai yang
+     * dulu acak dibuat deterministik (berdasarkan index), sehingga menjalankan
+     * seeder berkali-kali tidak menambah baris baru.
      */
     public function run(): void
     {
@@ -23,95 +25,153 @@ class SupplierDemoSeeder extends Seeder
 
         $supplierData = [
             [
-                'name'     => 'Koperasi Tani Makmur',
-                'type'     => 'mandiri',
-                'regency'  => 'Kampar',
-                'user_id'  => $pemasokUser?->id,
-                'email'    => 'pemasok@sawit.test',
-                'status'   => Supplier::STATUS_ACTIVE,
+                'name' => 'Koperasi Tani Makmur',
+                'type' => 'mandiri',
+                'regency' => 'Kampar',
+                'user_id' => $pemasokUser?->id,
+                'email' => 'pemasok@sawit.test',
+                'nib' => '1234567890123',
+                'nik' => '1401020304050001',
             ],
             [
-                'name'     => 'PT Sawit Lestari',
-                'type'     => 'perusahaan',
-                'regency'  => 'Siak',
-                'status'   => Supplier::STATUS_ACTIVE,
+                'name' => 'PT Sawit Lestari',
+                'type' => 'perusahaan',
+                'regency' => 'Siak',
+                'email' => 'contact@sawitlestari.test',
+                'nib' => '9876543210123',
             ],
             [
-                'name'     => 'Pak Darman',
-                'type'     => 'plasma',
-                'regency'  => 'Rokan Hulu',
-                'status'   => Supplier::STATUS_ACTIVE,
+                'name' => 'Pak Darman',
+                'type' => 'plasma',
+                'regency' => 'Rokan Hulu',
+                'email' => 'darman@sawit.test',
             ],
             [
-                'name'     => 'CV Kebun Harapan',
-                'type'     => 'perusahaan',
-                'regency'  => 'Pelalawan',
-                'status'   => Supplier::STATUS_INACTIVE,
+                'name' => 'CV Kebun Harapan',
+                'type' => 'perusahaan',
+                'regency' => 'Pelalawan',
+                'email' => 'harapan@kebun.test',
+                'status' => Supplier::STATUS_INACTIVE,
             ],
         ];
 
         $suppliers = collect();
 
         foreach ($supplierData as $data) {
-            $supplier = Supplier::firstOrCreate(
-                ['name' => $data['name']],
-                array_merge($data, ['nik' => fake()->numerify('##############'), 'npwp' => fake()->numerify('##.###.###.##-###.###')])
+            // Default fake hanya mengisi yang belum ada; data eksplisit menang.
+            $defaults = [
+                'nik' => fake()->numerify('################'),        // 16 digit
+                'npwp' => fake()->numerify('##.###.###.#-###.###'),    // 15 digit
+            ];
+
+            $suppliers->push(
+                Supplier::firstOrCreate(['name' => $data['name']], array_merge($defaults, $data))
             );
-            $suppliers->push($supplier);
         }
 
-        // Add 8 random suppliers with unique names
-        $existingNames = $suppliers->pluck('name')->toArray();
-        $randomSuppliers = Supplier::factory()->count(8)->create()->each(fn ($s) => $existingNames[] = $s->name);
-        $suppliers = $suppliers->concat($randomSuppliers);
+        // 8 supplier tambahan dengan nama deterministik agar tidak menumpuk.
+        for ($n = 1; $n <= 8; $n++) {
+            $name = 'Pemasok Demo '.$n;
 
-        foreach ($suppliers as $supplier) {
-            $lahanCount = random_int(1, 4);
+            $existing = Supplier::where('name', $name)->first();
 
-            for ($i = 0; $i < $lahanCount; $i++) {
-                $block = chr(65 + ($i % 26));
-                $noDokumen = 'DOK-'.$supplier->id.'-'.str_pad($i + 1, 3, '0', STR_PAD_LEFT);
+            $suppliers->push(
+                $existing ?? Supplier::factory()->create(['name' => $name])
+            );
+        }
+
+        $docTypes = ['SHM', 'STDB', 'HGU', 'ISPO'];
+        $docStatuses = ['approved', 'pending', 'rejected'];
+        $statusList = array_keys(Lahan::STATUS);
+
+        foreach ($suppliers->values() as $index => $s) {
+            $numLahans = 1 + ($index % 3); // 1-3 lahan, deterministik
+
+            for ($i = 1; $i <= $numLahans; $i++) {
+                $namaKebun = 'Blok '.chr(64 + $i).' '.$s->name;
+
+                // Offset kecil agar polygon tiap lahan berbeda.
+                $offset = ($index * 0.01) + ($i * 0.002);
 
                 $lahan = Lahan::updateOrCreate(
-                    ['no_dokumen' => $noDokumen],
+                    ['supplier_id' => $s->id, 'nama_kebun' => $namaKebun],
                     [
-                        'supplier_id'    => $supplier->id,
-                        'nama_pemasok'   => $supplier->name,
-                        'nama_kebun'     => 'Blok '.$block,
-                        'lokasi'         => $supplier->regency ?: 'Riau',
-                        'latitude'       => fake()->latitude(),
-                        'longitude'      => fake()->longitude(),
-                        'luas_ha'        => random_int(15, 90) / 10,
-                        'status_lahan'   => array_keys(Lahan::STATUS)[array_rand(array_keys(Lahan::STATUS))],
-                        'keterangan'     => 'Kebun sawit produktif',
-                        'polygon_coordinates' => null,
+                        'nama_pemasok' => $s->name,
+                        'lokasi' => $s->regency ?: 'Kampar, Riau',
+                        'luas_ha' => 2 + (($index * 7 + $i * 13) % 80) / 10,
+                        'status_lahan' => $statusList[($index + $i) % count($statusList)],
+                        'no_dokumen' => 'DOK-'.(1000 + $s->id * 10 + $i),
+                        'keterangan' => 'Kebun sawit produktif',
+                        'polygon_coordinates' => [
+                            [0.123456 + $offset, 101.123456 + $offset],
+                            [0.124456 + $offset, 101.124456 + $offset],
+                            [0.125456 + $offset, 101.123456 + $offset],
+                        ],
                     ]
                 );
 
-                Document::updateOrCreate(
-                    ['lahan_id' => $lahan->id, 'type' => 'SHM'],
-                    [
-                        'status'      => array_keys(Document::STATUSES)[array_rand(array_keys(Document::STATUSES))],
-                        'expires_at'  => now()->addMonths(random_int(1, 48)),
-                        'file_path'   => null,
-                        'original_filename' => null,
-                    ]
-                );
+                // Variasi status dokumen: approved, pending, rejected, expired
+                $type = $docTypes[($index + $i) % count($docTypes)];
+                $isExpired = ($index % 4 === 0 && $i === 1);
 
-                // Add a second document type for variety
                 Document::updateOrCreate(
-                    ['lahan_id' => $lahan->id, 'type' => 'STDB'],
+                    ['lahan_id' => $lahan->id, 'type' => $type],
                     [
-                        'status'      => array_keys(Document::STATUSES)[array_rand(array_keys(Document::STATUSES))],
-                        'expires_at'  => now()->addMonths(random_int(1, 48)),
-                        'file_path'   => null,
-                        'original_filename' => null,
+                        'status' => $docStatuses[($index + $i) % count($docStatuses)],
+                        'file_path' => 'legal-documents/demo-'.$lahan->id.'.pdf',
+                        'original_filename' => 'sertifikat-'.$lahan->id.'.pdf',
+                        'expires_at' => $isExpired
+                            ? now()->subMonths(1 + ($index % 6))
+                            : now()->addMonths(6 + (($index * 5) % 43)),
                     ]
                 );
             }
 
-            $this->command?->info("Supplier '{$supplier->name}' prepared with {$lahanCount} lahan(s).");
+            // Self-assessment: variasi skor sustainability.
+            // index % 4: 0 = Tinggi, 1 = Sedang, 2 = Rendah, 3 = belum dinilai.
+            $lahan = $s->lahans()->orderBy('id')->first();
+
+            if (! $lahan) {
+                continue;
+            }
+
+            $assessment = match ($index % 4) {
+                0 => [
+                    'tahun_tanam' => 2018,
+                    'answers' => ['tanpa_bakar' => 'ya', 'tanpa_deforestasi' => 'ya', 'legalitas_lahan' => 'ya'],
+                    'total_score' => 28,
+                    'max_score' => 30,
+                    'percentage' => 93.33,
+                    'level' => 'Tinggi',
+                    'catatan' => 'Praktik berkelanjutan sangat baik dan siap sertifikasi ISPO.',
+                ],
+                1 => [
+                    'tahun_tanam' => 2019,
+                    'answers' => ['tanpa_bakar' => 'ya', 'tanpa_deforestasi' => 'sebagian', 'legalitas_lahan' => 'ya'],
+                    'total_score' => 20,
+                    'max_score' => 30,
+                    'percentage' => 66.67,
+                    'level' => 'Sedang',
+                    'catatan' => 'Perlu perbaikan pemupukan berimbang dan pengelolaan limbah.',
+                ],
+                2 => [
+                    'tahun_tanam' => 2020,
+                    'answers' => ['tanpa_bakar' => 'tidak', 'tanpa_deforestasi' => 'tidak', 'legalitas_lahan' => 'sebagian'],
+                    'total_score' => 12,
+                    'max_score' => 30,
+                    'percentage' => 40.00,
+                    'level' => 'Rendah',
+                    'catatan' => 'Memerlukan pendampingan teknis intensif dari dinas dan koperasi.',
+                ],
+                default => null, // belum dinilai
+            };
+
+            if ($assessment) {
+                SelfAssessment::updateOrCreate(
+                    ['supplier_id' => $s->id, 'lahan_id' => $lahan->id],
+                    array_merge($assessment, ['user_id' => $s->user_id])
+                );
+            }
         }
     }
 }
-

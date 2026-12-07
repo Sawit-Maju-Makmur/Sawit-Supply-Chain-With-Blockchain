@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SelfAssessmentController;
 use App\Http\Controllers\Supplier\HarvestController;
@@ -21,19 +22,22 @@ Route::get('/dashboard', function () {
 
     return match (true) {
         $user->hasRole('sustainability_officer') || $role === 'sustainability_officer' => redirect()->route('officer.dashboard'),
-        $user->hasRole('management') || $role === 'management'                         => redirect()->route('management.dashboard'),
-        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir'         => redirect()->route('eksportir.dashboard'),
-        $user->hasRole('pemasok') || $role === 'pemasok'                               => redirect()->route('pemasok.dashboard'),
-        default                                                                        => abort(403, 'Akun belum memiliki role.'),
+        $user->hasRole('management') || $role === 'management' => redirect()->route('management.dashboard'),
+        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir' => redirect()->route('eksportir.dashboard'),
+        $user->hasRole('pemasok') || $role === 'pemasok' => redirect()->route('pemasok.dashboard'),
+        default => abort(403, 'Akun belum memiliki role.'),
     };
 })->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/pemasok/dashboard', [DashboardController::class, 'supplier'])
-        ->middleware('role:pemasok')->name('pemasok.dashboard');
+        ->middleware(['verified', 'role:pemasok'])->name('pemasok.dashboard');
 
-    Route::get('/officer/dashboard', [DashboardController::class, 'officer'])
+    Route::get('/officer/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('officer.dashboard');
+
+    Route::get('/sustainability/dashboard', [SustainabilityDashboardController::class, 'index'])
+        ->middleware('role:sustainability_officer')->name('sustainability.dashboard');
 
     Route::get('/management/dashboard', [DashboardController::class, 'management'])
         ->middleware('role:management')->name('management.dashboard');
@@ -46,7 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'role:pemasok'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/profil-usaha', [SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
     Route::put('/pemasok/profil-usaha', [SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
     Route::resource('lahan', LahanController::class);
@@ -77,4 +81,3 @@ Route::resource('land-areas', LandAreaController::class)->only(['create', 'store
 require __DIR__.'/auth.php';
 
 require __DIR__.'/management.php';
-

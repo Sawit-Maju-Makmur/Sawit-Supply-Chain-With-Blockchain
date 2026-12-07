@@ -14,9 +14,9 @@ class DashboardController extends Controller
         return view('dashboards.pemasok', (new DashboardService())->supplierSummary($request->user()));
     }
 
-    public function officer(): View
+    public function officer(Request $request, \App\Services\SustainabilityDashboardService $service): View
     {
-        return view('dashboards.officer', (new DashboardService())->systemSummary());
+        return (new \App\Http\Controllers\Officer\SustainabilityDashboardController($service))->index($request);
     }
 
     public function management(): View
