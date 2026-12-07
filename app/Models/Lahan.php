@@ -44,7 +44,7 @@ class Lahan extends Model
     {
         return $this->hasMany(SelfAssessment::class);
     }
-}
+
     public function harvests(): HasMany
     {
         return $this->hasMany(Harvest::class);
