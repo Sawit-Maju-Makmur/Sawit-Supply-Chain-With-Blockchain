@@ -198,13 +198,17 @@ class SupplierManagementTest extends TestCase
         $s = Supplier::factory()->create([
             'nib' => '1234567890123',
         ]);
-        \App\Models\SelfAssessment::create([
+        $lahan = \App\Models\Lahan::create([
             'supplier_id' => $s->id,
-            'nama_petani' => 'Pak Budi',
+            'nama_pemasok' => $s->name,
             'nama_kebun' => 'Kebun Maju',
             'lokasi' => 'Riau',
-            'luas_lahan' => 3.5,
-            'answers' => ['tanpa_bakar' => 'ya'],
+            'luas_ha' => 3.5,
+            'status_lahan' => 'SHM',
+        ]);
+        \App\Models\SelfAssessment::create([
+            'supplier_id' => $s->id,
+            'lahan_id' => $lahan->id,
             'total_score' => 30,
             'max_score' => 30,
             'percentage' => 100.0,

@@ -83,11 +83,15 @@ class HarvestDispatchTest extends TestCase
             'accuracy_m' => '8.50',
         ]);
 
+        $departureTime = $shipment->fresh()->waktu_berangkat;
+        $scanTime = $shipment->scanEvents()->firstOrFail()->scanned_at;
         $this->actingAs($user)
             ->get(route('harvest.verify', $harvest->qr_token))
             ->assertOk()
             ->assertSee('0.5123456')
-            ->assertSee('Lihat lokasi scan');
+            ->assertSee('Lihat lokasi scan')
+            ->assertSee($departureTime->copy()->timezone(config('app.timezone'))->format('d M Y H:i'))
+            ->assertSee($scanTime->copy()->timezone(config('app.timezone'))->format('d M Y H:i'));
 
         $officer = User::factory()->create(['role' => 'sustainability_officer']);
         $this->actingAs($officer)
