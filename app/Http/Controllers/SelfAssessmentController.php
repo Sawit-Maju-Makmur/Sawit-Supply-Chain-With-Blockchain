@@ -45,6 +45,7 @@ class SelfAssessmentController extends Controller
             'lahans'     => $lahans,
             'supplier' => $supplier,
             'supplierOperable' => $supplier->isActive(),
+            'lahans' => $lahans,
             'categories' => config('assessment.categories'),
             'options' => config('assessment.options'),
         ]);
@@ -84,6 +85,10 @@ class SelfAssessmentController extends Controller
 
         $data['supplier_id'] = $supplier->id;
         $data['user_id'] = $request->user()->id;
+        $data['nama_petani'] = mb_substr((string) $supplier->name, 0, 100);
+        $data['nama_kebun'] = mb_substr((string) $lahan->nama_kebun, 0, 100);
+        $data['lokasi'] = mb_substr((string) $lahan->lokasi, 0, 255);
+        $data['luas_lahan'] = $lahan->luas_ha;
 
         $assessment = SelfAssessment::create($data + $result);
 
