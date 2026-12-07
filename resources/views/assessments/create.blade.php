@@ -67,6 +67,13 @@
                     @error('lahan_id') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
                 <div class="full">
+                    <label class="lbl" for="selected-lahan-lokasi">Lokasi Lahan</label>
+                    <input type="text" id="selected-lahan-lokasi" value="{{ $selectedLahan->lokasi }}" readonly aria-readonly="true">
+                    <small>Diambil otomatis dari data lahan terpilih. <a href="{{ route('lahan.index') }}">Kelola Data Lahan</a>.</small>
+                </div>
+                <div>
+                    <label class="lbl" for="selected-lahan-luas">Luas Lahan (Ha)</label>
+                    <input type="text" id="selected-lahan-luas" value="{{ $selectedLahan->luas_ha }}" readonly aria-readonly="true">
                     <label class="lbl" for="lokasi">Lokasi</label>
                     <input type="text" id="lokasi" value="" placeholder="Terisi otomatis setelah memilih kebun" readonly>
                 </div>

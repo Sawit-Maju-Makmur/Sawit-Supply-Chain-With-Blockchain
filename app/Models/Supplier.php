@@ -190,6 +190,27 @@ class Supplier extends Model
                 && ($document->expires_at === null || ! $document->expires_at->lt(today())));
     }
 
+    /**
+     * @return list<string>
+     */
+    public function missingProfileFields(): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_PROFILE_FIELDS as $attribute => $label) {
+            if (blank($this->{$attribute})) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return $this->missingProfileFields() === [];
+    }
+
     public function getTypeLabelAttribute(): string
     {
         return self::TYPES[$this->type] ?? ucfirst((string) $this->type);

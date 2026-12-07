@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
 use App\Http\Controllers\DashboardController;
@@ -22,10 +23,10 @@ Route::get('/dashboard', function () {
 
     return match (true) {
         $user->hasRole('sustainability_officer') || $role === 'sustainability_officer' => redirect()->route('officer.dashboard'),
-        $user->hasRole('management') || $role === 'management'                         => redirect()->route('management.dashboard'),
-        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir'         => redirect()->route('eksportir.dashboard'),
-        $user->hasRole('pemasok') || $role === 'pemasok'                               => redirect()->route('pemasok.dashboard'),
-        default                                                                        => abort(403, 'Akun belum memiliki role.'),
+        $user->hasRole('management') || $role === 'management' => redirect()->route('management.dashboard'),
+        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir' => redirect()->route('eksportir.dashboard'),
+        $user->hasRole('pemasok') || $role === 'pemasok' => redirect()->route('pemasok.dashboard'),
+        default => abort(403, 'Akun belum memiliki role.'),
     };
 })->middleware('auth')->name('dashboard');
 
@@ -81,4 +82,3 @@ Route::resource('land-areas', LandAreaController::class)->only(['create', 'store
 require __DIR__.'/auth.php';
 
 require __DIR__.'/management.php';
-
