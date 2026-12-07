@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AssessmentService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,9 @@ class PengirimanTbs extends Model
         'nama_mill',
         'catatan_officer',
         'verified_by',
+        'blockchain_tx',
+        'blockchain_status',
+        'blockchain_confirmed_at',
     ];
 
     protected function casts(): array
@@ -83,16 +87,21 @@ class PengirimanTbs extends Model
             'terverifikasi' => 100,
         ];
         $progress = $progressByStatus[$this->status_pengiriman] ?? 0;
+
+        // Delegate weighted calculation to AssessmentService, then adapt
+        // the return shape for backward-compatible view consumption.
+        $dbResult = AssessmentService::calculateFromCriteria($criteria, (float) $progress);
+        $totalWeight = (float) $criteria->sum('weight');
+
         $weightedCriteria = $criteria->map(fn (AssessmentCriterion $criterion): array => [
             'criterion' => $criterion,
             'score' => round((float) $criterion->weight * $progress / 100, 2),
         ]);
-        $totalWeight = (float) $criteria->sum('weight');
 
         return [
             'progress' => $progress,
             'score' => $supplierOperable && $totalWeight > 0
-                ? round($weightedCriteria->sum('score') / $totalWeight * 100, 2)
+                ? $dbResult['score']
                 : null,
             'status' => ! $supplierOperable
                 ? 'Diblokir: legalitas pemasok belum memenuhi syarat'
@@ -101,5 +110,23 @@ class PengirimanTbs extends Model
                     : ($progress === 100 ? 'Terverifikasi' : 'Progres '.$progress.'%')),
             'criteria' => $weightedCriteria,
         ];
+    }
+
+    /**
+     * Record this shipment to the blockchain layer.
+     */
+    public function recordToBlockchain(): void
+    {
+        (new BlockchainService())->recordShipmentStart($this);
+    }
+
+    public function getBlockchainStatusLabelAttribute(): string
+    {
+        return match ($this->blockchain_status) {
+            'confirmed' => 'Dikonfirmasi',
+            'pending' => 'Menunggu',
+            'failed' => 'Gagal',
+            default => ucfirst((string) $this->blockchain_status),
+        };
     }
 }

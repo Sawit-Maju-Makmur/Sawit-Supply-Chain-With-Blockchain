@@ -15,53 +15,76 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Tambah kolom relasi ke lahans
-        Schema::table('self_assessments', function (Blueprint $table) {
-            $table->foreignId('lahan_id')->nullable()->after('supplier_id')
-                ->constrained('lahans')->nullOnDelete();
-        });
+        // 1. Tambah kolom relasi ke lahans (hanya jika belum ada)
+        if (! Schema::hasColumn('self_assessments', 'lahan_id')) {
+            Schema::table('self_assessments', function (Blueprint $table) {
+                $table->foreignId('lahan_id')->nullable()->after('supplier_id')
+                    ->constrained('lahans')->nullOnDelete();
+            });
+        }
 
         // 2. Data lama: cocokkan nama_kebun lama dengan lahan milik pemasok yang sama
-        foreach (DB::table('self_assessments')->get() as $row) {
-            $lahan = DB::table('lahans')
-                ->where('supplier_id', $row->supplier_id)
-                ->where('nama_kebun', $row->nama_kebun)
-                ->first();
+        if (Schema::hasColumn('self_assessments', 'nama_kebun') && Schema::hasColumn('self_assessments', 'lahan_id')) {
+            foreach (DB::table('self_assessments')->get() as $row) {
+                if (! $row->lahan_id) {
+                    $lahan = DB::table('lahans')
+                        ->where('supplier_id', $row->supplier_id)
+                        ->where('nama_kebun', $row->nama_kebun)
+                        ->first();
 
-            if ($lahan) {
-                DB::table('self_assessments')->where('id', $row->id)->update(['lahan_id' => $lahan->id]);
+                    if ($lahan) {
+                        DB::table('self_assessments')->where('id', $row->id)->update(['lahan_id' => $lahan->id]);
+                    }
+                }
             }
         }
 
         // 3. Hapus kolom duplikat (sekarang diambil dari suppliers & lahans)
-        Schema::table('self_assessments', function (Blueprint $table) {
-            $table->dropColumn(['nama_petani', 'nama_kebun', 'lokasi', 'luas_lahan']);
-        });
+        $dropColumns = [];
+        foreach (['nama_petani', 'nama_kebun', 'lokasi', 'luas_lahan'] as $col) {
+            if (Schema::hasColumn('self_assessments', $col)) {
+                $dropColumns[] = $col;
+            }
+        }
+        if (! empty($dropColumns)) {
+            Schema::table('self_assessments', function (Blueprint $table) use ($dropColumns) {
+                $table->dropColumn($dropColumns);
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('self_assessments', function (Blueprint $table) {
-            $table->string('nama_petani', 100)->default('');
-            $table->string('nama_kebun', 100)->default('');
-            $table->string('lokasi', 255)->default('');
-            $table->decimal('luas_lahan', 10, 2)->default(0);
-        });
+        if (Schema::hasColumn('self_assessments', 'lahan_id')) {
+            foreach (DB::table('self_assessments')->get() as $row) {
+                $supplier = DB::table('suppliers')->where('id', $row->supplier_id)->first();
+                $lahan = $row->lahan_id ? DB::table('lahans')->where('id', $row->lahan_id)->first() : null;
 
-        foreach (DB::table('self_assessments')->get() as $row) {
-            $supplier = DB::table('suppliers')->where('id', $row->supplier_id)->first();
-            $lahan = $row->lahan_id ? DB::table('lahans')->where('id', $row->lahan_id)->first() : null;
+                DB::table('self_assessments')->where('id', $row->id)->update([
+                    'nama_petani' => $supplier->name ?? '',
+                    'nama_kebun'  => $lahan->nama_kebun ?? '',
+                    'lokasi'      => $lahan->lokasi ?? '',
+                    'luas_lahan'  => $lahan->luas_ha ?? 0,
+                ]);
+            }
 
-            DB::table('self_assessments')->where('id', $row->id)->update([
-                'nama_petani' => $supplier->name ?? '',
-                'nama_kebun'  => $lahan->nama_kebun ?? '',
-                'lokasi'      => $lahan->lokasi ?? '',
-                'luas_lahan'  => $lahan->luas_ha ?? 0,
-            ]);
+            Schema::table('self_assessments', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('lahan_id');
+            });
         }
 
-        Schema::table('self_assessments', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('lahan_id');
-        });
+        foreach (['nama_petani', 'nama_kebun', 'lokasi', 'luas_lahan'] as $col) {
+            if (! Schema::hasColumn('self_assessments', $col)) {
+                Schema::table('self_assessments', function (Blueprint $table) use ($col) {
+                    $table->string($col, $col === 'lokasi' ? 255 : 100)->default('');
+                });
+            }
+        }
+
+        if (! Schema::hasColumn('self_assessments', 'luas_lahan')) {
+            Schema::table('self_assessments', function (Blueprint $table) {
+                $table->decimal('luas_lahan', 10, 2)->default(0);
+            });
+        }
     }
 };

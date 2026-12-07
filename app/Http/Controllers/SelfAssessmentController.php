@@ -65,32 +65,21 @@ class SelfAssessmentController extends Controller
                 ->with('error', 'Tambahkan data lahan terlebih dahulu sebelum mengisi self-assessment.');
         }
 
-        $validatedRequest = app(StoreSelfAssessmentRequest::class);
-        $data = $validatedRequest->validated();
-        $lahan = Lahan::query()->findOrFail($data['lahan_id']);
+        $validated = $request->validated();
+        $lahan = Lahan::query()->findOrFail($validated['lahan_id']);
         abort_unless((int) $lahan->supplier_id === (int) $supplier->id, 403, 'Anda tidak berhak menggunakan lahan ini.');
 
-        $result = SelfAssessment::calculate($data['answers']);
+        $answers = $validated['answers'];
+        unset($validated['answers']);
 
-        $data['supplier_id'] = $supplier->id;
-        $data['user_id']     = $request->user()->id;
-        $data['lahan_id']    = $lahan->id;
-        $data['nama_petani'] = mb_substr((string) $supplier->name, 0, 100);
-        $data['nama_kebun']  = mb_substr((string) $lahan->nama_kebun, 0, 100);
-        $data['luas_lahan']  = $lahan->luas_ha;
-        $data['lokasi']      = mb_substr((string) $lahan->lokasi, 0, 255);
-        $data = $request->validated();
-        $answers = $data['answers'];
-        unset($data['answers']);
+        $result = SelfAssessment::calculate($answers);
 
-        $data['supplier_id'] = $supplier->id;
-        $data['user_id'] = $request->user()->id;
-        $data['nama_petani'] = mb_substr((string) $supplier->name, 0, 100);
-        $data['nama_kebun'] = mb_substr((string) $lahan->nama_kebun, 0, 100);
-        $data['lokasi'] = mb_substr((string) $lahan->lokasi, 0, 255);
-        $data['luas_lahan'] = $lahan->luas_ha;
+        $validated['supplier_id'] = $supplier->id;
+        $validated['user_id'] = $request->user()->id;
+        $validated['lahan_id'] = $lahan->id;
+        $validated['answers'] = $answers;
 
-        $assessment = SelfAssessment::create($data + $result);
+        $assessment = SelfAssessment::create($validated + $result);
 
         return redirect()
             ->route('assessments.show', $assessment)
