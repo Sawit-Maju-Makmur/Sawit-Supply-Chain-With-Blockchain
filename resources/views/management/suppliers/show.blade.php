@@ -93,9 +93,12 @@
                     <span class="mut">({{ $assessment->total_score }}/{{ $assessment->max_score }} poin)</span>
                 </div>
                 <div class="mut">
-                    Diisi: {{ $assessment->created_at->translatedFormat('d F Y, H:i') }} (Kebun: {{ $assessment->nama_kebun }})
+                    Diisi: {{ $assessment->created_at->translatedFormat('d F Y, H:i') }} (Kebun: {{ $assessment->lahan?->nama_kebun ?? '-' }})
                 </div>
             </div>
+            @if (\App\Http\Middleware\EnsureUserHasRole::roleOf(auth()->user()) === 'sustainability_officer')
+                <p style="margin-top: 0.5rem;"><a href="{{ route('officer.self-assessments.show', $assessment) }}">Lihat semua jawaban</a></p>
+            @endif
             @if ($assessment->catatan)
                 <p class="mut" style="margin-top: 0.5rem;">Catatan: {{ $assessment->catatan }}</p>
             @endif

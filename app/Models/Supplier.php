@@ -220,4 +220,35 @@ class Supplier extends Model
     {
         return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
     }
+
+    /**
+     * Daftar label field Profil Usaha wajib yang masih kosong.
+     *
+     * @return list<string>
+     */
+    public function missingProfileFields(): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_PROFILE_FIELDS as $attribute => $label) {
+            if (blank($this->{$attribute})) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return $this->missingProfileFields() === [];
+    }
+
+    public function formattedLocation(): string
+    {
+        return implode(', ', array_filter(
+            [(string) $this->address, (string) $this->regency],
+            static fn (string $part): bool => trim($part) !== ''
+        ));
+    }
 }
