@@ -14,7 +14,6 @@ class SelfAssessment extends Model
         'supplier_id',
         'user_id',
         'lahan_id',
-        'answers',
         'tahun_tanam',
         'total_score',
         'max_score',
@@ -24,7 +23,6 @@ class SelfAssessment extends Model
     ];
 
     protected $casts = [
-        'answers' => 'array',
         'percentage' => 'decimal:2',
     ];
 
