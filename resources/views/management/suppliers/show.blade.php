@@ -16,7 +16,6 @@
                 </span>
             </p>
         </div>
-        <span class="pbi">PBI 9</span>
     </div>
 
     <div class="grid2">

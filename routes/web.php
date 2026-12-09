@@ -31,17 +31,30 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('/pemasok/dashboard', 'dashboards.pemasok')
+    Route::get('/pemasok/dashboard', [\App\Http\Controllers\DashboardController::class, 'supplier'])
         ->middleware('role:pemasok')->name('pemasok.dashboard');
 
-    Route::view('/officer/dashboard', 'dashboards.officer')
+    Route::get('/officer/dashboard', [\App\Http\Controllers\DashboardController::class, 'officer'])
         ->middleware('role:sustainability_officer')->name('officer.dashboard');
 
-    Route::view('/management/dashboard', 'dashboards.management')
+    Route::get('/management/dashboard', [\App\Http\Controllers\Management\DashboardController::class, 'index'])
         ->middleware('role:management')->name('management.dashboard');
 
-    Route::view('/eksportir/dashboard', 'dashboards.eksportir')
+    Route::get('/eksportir/dashboard', [\App\Http\Controllers\DashboardController::class, 'exporter'])
         ->middleware('role:eksportir_importir')->name('eksportir.dashboard');
+});
+
+Route::middleware(['auth', 'role:pemasok'])->group(function () {
+    Route::get('/pemasok/profil-usaha', [\App\Http\Controllers\Supplier\SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
+    Route::put('/pemasok/profil-usaha', [\App\Http\Controllers\Supplier\SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
+    Route::get('/pemasok/documents', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'index'])->name('pemasok.documents.index');
+    Route::post('/pemasok/documents/{lahan}', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'store'])->name('pemasok.documents.store');
+    Route::get('/pemasok/documents/{document}/file', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'download'])->name('pemasok.documents.download');
+    Route::get('/pemasok/self-assessment', [SelfAssessmentController::class, 'index'])->name('assessments.index');
+    Route::get('/pemasok/self-assessment/create', [SelfAssessmentController::class, 'create'])->name('assessments.create');
+    Route::post('/pemasok/self-assessment', [SelfAssessmentController::class, 'store'])->name('assessments.store');
+    Route::get('/pemasok/self-assessment/{assessment}', [SelfAssessmentController::class, 'show'])->name('assessments.show');
+    Route::delete('/pemasok/self-assessment/{assessment}', [SelfAssessmentController::class, 'destroy'])->name('assessments.destroy');
 });
 
 Route::middleware('auth')->group(function () {

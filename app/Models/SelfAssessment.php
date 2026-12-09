@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SelfAssessment extends Model
 {
     protected $fillable = [
         'supplier_id',
+        'user_id',
         'nama_petani',
         'nama_kebun',
         'lokasi',
@@ -21,16 +23,21 @@ class SelfAssessment extends Model
         'catatan',
     ];
 
-    public function supplier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
-    {
-        return $this->belongsTo(Supplier::class);
-    }
-
     protected $casts = [
         'answers'    => 'array',
         'luas_lahan' => 'decimal:2',
         'percentage' => 'decimal:2',
     ];
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * Hitung skor, persentase, dan level kepatuhan dari jawaban.

@@ -5,20 +5,25 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSelfAssessmentRequest;
 use App\Models\SelfAssessment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SelfAssessmentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $assessments = SelfAssessment::latest()->paginate(10);
+        $supplier = $request->user()->ensureSupplier();
+        $assessments = $supplier->selfAssessments()->latest()->paginate(10);
 
-        return view('assessments.index', compact('assessments'));
+        return view('assessments.index', compact('assessments', 'supplier'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $supplier = $request->user()->ensureSupplier();
+
         return view('assessments.create', [
+            'supplier'   => $supplier,
             'categories' => config('assessment.categories'),
             'options'    => config('assessment.options'),
         ]);
@@ -26,8 +31,12 @@ class SelfAssessmentController extends Controller
 
     public function store(StoreSelfAssessmentRequest $request): RedirectResponse
     {
+        $supplier = $request->user()->ensureSupplier();
         $data = $request->validated();
         $result = SelfAssessment::calculate($data['answers']);
+
+        $data['supplier_id'] = $supplier->id;
+        $data['user_id']     = $request->user()->id;
 
         $assessment = SelfAssessment::create($data + $result);
 
@@ -36,8 +45,11 @@ class SelfAssessmentController extends Controller
             ->with('success', 'Formulir self-assessment berhasil disimpan dan dievaluasi.');
     }
 
-    public function show(SelfAssessment $assessment): View
+    public function show(Request $request, SelfAssessment $assessment): View
     {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($assessment->supplier_id === $supplier->id, 404);
+
         return view('assessments.show', [
             'assessment' => $assessment,
             'categories' => config('assessment.categories'),
@@ -45,8 +57,11 @@ class SelfAssessmentController extends Controller
         ]);
     }
 
-    public function destroy(SelfAssessment $assessment): RedirectResponse
+    public function destroy(Request $request, SelfAssessment $assessment): RedirectResponse
     {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($assessment->supplier_id === $supplier->id, 404);
+
         $assessment->delete();
 
         return redirect()

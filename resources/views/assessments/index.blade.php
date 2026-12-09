@@ -2,6 +2,10 @@
 
 @section('title', 'Riwayat Self-Assessment')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/sawit.css') }}">
+@endpush
+
 @section('content')
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
         <div>

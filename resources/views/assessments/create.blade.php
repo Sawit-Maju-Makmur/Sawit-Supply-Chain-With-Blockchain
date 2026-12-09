@@ -2,6 +2,10 @@
 
 @section('title', 'Formulir Self-Assessment')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/sawit.css') }}">
+@endpush
+
 @section('content')
     <h1 class="page-title">Formulir Mandiri (Self-Assessment)</h1>
     <p class="page-sub">
@@ -24,7 +28,7 @@
             <div class="grid">
                 <div>
                     <label class="lbl" for="nama_petani">Nama Petani <span class="req">*</span></label>
-                    <input type="text" id="nama_petani" name="nama_petani" value="{{ old('nama_petani') }}">
+                    <input type="text" id="nama_petani" name="nama_petani" value="{{ old('nama_petani', $supplier->name ?? '') }}">
                     @error('nama_petani') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
                 <div>
@@ -34,7 +38,7 @@
                 </div>
                 <div class="full">
                     <label class="lbl" for="lokasi">Lokasi (Desa / Kecamatan / Kabupaten) <span class="req">*</span></label>
-                    <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi') }}">
+                    <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi', $supplier->address ?? $supplier->regency ?? '') }}">
                     @error('lokasi') <div class="error-text">{{ $message }}</div> @enderror
                 </div>
                 <div>

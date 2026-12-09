@@ -7,11 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Document extends Model
 {
-    public const STATUSES = [
-        'approved' => 'Disetujui',
-        'pending' => 'Menunggu',
-        'rejected' => 'Ditolak',
-    ];
+    public const STATUSES = ['approved' => 'Disetujui', 'pending' => 'Menunggu', 'rejected' => 'Ditolak'];
 
     protected $fillable = [
         'lahan_id',
@@ -20,17 +16,17 @@ class Document extends Model
         'file_path',
         'original_filename',
         'status',
+        'expires_at',
         'reviewed_by',
         'reviewed_at',
         'review_notes',
-        'expires_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'reviewed_at' => 'datetime',
             'expires_at' => 'date',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -39,8 +35,15 @@ class Document extends Model
         return $this->belongsTo(Lahan::class);
     }
 
-    public function reviewer(): BelongsTo
+    /** @deprecated Gunakan lahan() */
+    public function plot(): BelongsTo
+    {
+        return $this->belongsTo(Plot::class);
+    }
+
+    public function reviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 }
+

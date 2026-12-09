@@ -2,6 +2,10 @@
 
 @section('title', 'Hasil Self-Assessment')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/sawit.css') }}">
+@endpush
+
 @section('content')
     @php $info = $assessment->level_info; @endphp
 

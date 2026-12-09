@@ -5,10 +5,8 @@
 @section('management-content')
     <div class="hd">
         <div>
-            <h1>Data pemasok</h1>
-            <p class="mut">Kelola seluruh pemasok: cari, filter, lihat detail, dan atur status.</p>
+            {{-- Header title removed per user request --}}
         </div>
-        <span class="pbi">PBI 9</span>
     </div>
 
     <form method="GET" action="{{ route('management.suppliers.index') }}" class="bar">

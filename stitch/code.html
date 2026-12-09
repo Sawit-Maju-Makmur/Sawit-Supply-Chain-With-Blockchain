@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-primary-fixed": "#002111",
+          "on-secondary-fixed-variant": "#294e3f",
+          "on-secondary": "#ffffff",
+          "on-tertiary-fixed": "#161d1a",
+          "on-primary": "#ffffff",
+          "on-tertiary-fixed-variant": "#414845",
+          "on-surface": "#0b1f16",
+          "secondary-fixed": "#c3ecd7",
+          "secondary-fixed-dim": "#a7cfbb",
+          "surface-bright": "#e8ffef",
+          "on-background": "#0b1f16",
+          "tertiary": "#4d5551",
+          "on-primary-fixed-variant": "#005231",
+          "on-primary-container": "#aeffcc",
+          "surface": "#e8ffef",
+          "error": "#ba1a1a",
+          "on-surface-variant": "#3f4942",
+          "error-container": "#ffdad6",
+          "surface-container": "#dcf4e4",
+          "primary": "#00603a",
+          "surface-container-high": "#d6eede",
+          "on-error": "#ffffff",
+          "surface-container-low": "#e1f9e9",
+          "tertiary-fixed-dim": "#c0c8c4",
+          "secondary-container": "#c3ecd7",
+          "on-secondary-container": "#476c5b",
+          "surface-variant": "#d0e8d8",
+          "on-error-container": "#93000a",
+          "on-secondary-fixed": "#002115",
+          "surface-container-lowest": "#ffffff",
+          "background": "#e8ffef",
+          "tertiary-fixed": "#dce4df",
+          "surface-dim": "#c8e0d0",
+          "tertiary-container": "#656d69",
+          "primary-fixed": "#9ef5c0",
+          "secondary": "#416656",
+          "primary-container": "#1f7a4f",
+          "inverse-primary": "#82d8a5",
+          "outline-variant": "#bec9bf",
+          "primary-fixed-dim": "#82d8a5",
+          "surface-tint": "#066c43",
+          "inverse-surface": "#20352a",
+          "on-tertiary": "#ffffff",
+          "on-tertiary-container": "#e7efea",
+          "surface-container-highest": "#d0e8d8",
+          "outline": "#6f7a71",
+          "inverse-on-surface": "#dff7e6"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1.5rem",
+          "margin": "2rem",
+          "space-md": "1rem",
+          "gutter-mobile": "1rem",
+          "space-xl": "2rem",
+          "space-sm": "0.5rem",
+          "space-xs": "0.25rem",
+          "margin-mobile": "1rem",
+          "gutter": "1.5rem"
+        },
+        "fontFamily": {
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "label-md": [
+            "Plus Jakarta Sans"
+          ],
+          "body-md": [
+            "Plus Jakarta Sans"
+          ],
+          "label-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "display-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "body-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-md": [
+            "Plus Jakarta Sans"
+          ],
+          "body-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-lg": [
+            "Plus Jakarta Sans"
+          ]
+        },
+        "fontSize": {
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "600"
+            }
+          ],
+          "display-lg": [
+            "36px",
+            {
+              "lineHeight": "44px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "26px",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "22px",
+            {
+              "lineHeight": "30px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "700"
+            }
+          ]
+        }
+      }
+    }
+  };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all duration-200"><div class="h-20 w-full max-w-[1600px] mx-auto px-margin flex items-center justify-between gap-space-lg"><a class="flex items-center gap-space-sm flex-shrink-0" data-path="beranda" href="#"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[24px]">eco</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary leading-tight font-bold tracking-tight">SIPS Sawit</span><span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wider uppercase">Evaluasi Pemasok</span></div></a><nav class="hidden xl:flex items-center gap-space-lg" data-active-classes="text-primary font-bold"><a aria-current="page" class="transition-colors text-primary font-bold" data-path="beranda" href="#">Beranda</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="tentang-kami" href="#tentang-kami">Tentang Kami</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="fitur" href="#fitur">Fitur</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="cara-kerja" href="#cara-kerja">Cara Kerja</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="keberlanjutan" href="#keberlanjutan">Keberlanjutan</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="faq" href="#faq">FAQ</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="kontak" href="#kontak">Kontak</a></nav><div class="flex items-center gap-space-md flex-shrink-0"><a class="font-label-lg text-label-lg text-on-surface px-space-md py-space-sm rounded-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="masuk" href="#">Masuk</a><a class="font-label-lg text-label-lg bg-primary text-on-primary px-space-lg py-space-sm rounded-lg hover:bg-primary-container hover:text-on-primary transition-all flex items-center justify-center shadow-[0_2px_8px_rgba(0,96,58,0.2)]" data-path="daftar" href="#">Daftar</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-20rem)]"><div class="flex flex-col w-full">
+<!-- ========================================== -->
+<!-- 2. HERO SECTION DENGAN AERIAL SAWIT BG -->
+<!-- ========================================== -->
+<section class="relative w-full overflow-hidden min-h-[640px] lg:min-h-[720px] flex items-center py-space-xl lg:py-28">
+<!-- Hero Background Image: Aerial Plantation -->
+<div class="absolute inset-0 z-0">
+<img alt="Pemandangan Udara Perkebunan Kelapa Sawit Berkelanjutan Indonesia" class="w-full h-full object-cover object-center scale-105 transform motion-safe:transition-transform duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1kaolQxvKK12Bs5FHnBmKnE1PBCcoPRPPWK5NlGi61KcK1Cn9usmacEzIRka4yOXeiczizqGWK52uVhGdv_JH6wbKFwXX7fCPnvnYBq84O1_gNFo7jQ5fmJOKiJN_E7IkZ0cBz35KAqk-czCQp0LhiNEjJRDoVj6pcZD80oaX0GFJD-76DhNnxb9dwkxw7A8AQJBPMiJK7fB3hM8gBJot-3DOP9_lcg3cVBI_kIE"/>
+<!-- Multi-layered refined gradient overlay ensuring pristine readability -->
+<div class="absolute inset-0 bg-gradient-to-r from-[#e8ffef]/95 via-[#e8ffef]/85 to-[#e8ffef]/70 backdrop-blur-[1px]"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-[#e8ffef]/60 via-transparent to-[#F6F7F2]"></div>
+<!-- Plantation rows overlay contour -->
+<div class="absolute inset-0 opacity-[0.05] pointer-events-none" style="background-image: radial-gradient(#00603a 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+</div>
+<div class="relative z-10 w-full max-w-[1440px] mx-auto px-margin">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Left Column -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Pill Badge -->
+<div class="inline-flex items-center gap-space-xs px-3.5 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary text-label-md font-label-md shadow-sm w-fit border border-[#DFE7E2]">
+<span class="w-2.5 h-2.5 rounded-full bg-[#1F7A4F] animate-pulse"></span>
+<span class="font-semibold tracking-wide">Platform ketertelusuran sawit berkelanjutan</span>
+</div>
+<!-- Giant Headline -->
+<h1 class="font-display-lg text-[44px] sm:text-[56px] lg:text-[62px] leading-[1.08] tracking-[-0.03em] font-bold text-on-surface">
+            Rantai pasok sawit yang <span class="text-primary underline decoration-secondary-container decoration-wavy decoration-2">transparan</span>, terlacak, dan berkelanjutan
+          </h1>
+<!-- Subheadline -->
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed pt-space-xs font-medium">
+            Nilai kepatuhan pemasok, telusuri asal TBS dari lahan sampai pabrik, dan amankan datanya di ledger blockchain tanpa manipulasi.
+          </p>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-sm">
+<a class="font-label-lg text-label-lg bg-[#1F7A4F] text-on-primary px-7 py-3.5 rounded-xl hover:bg-primary transition-all shadow-[0_4px_20px_rgba(31,122,79,0.3)] flex items-center gap-2 group" data-path="daftar" href="#">
+<span>Daftar Sekarang</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</a>
+<a class="font-label-lg text-label-lg border border-[#1F7A4F] text-[#1F7A4F] bg-surface-container-lowest/90 backdrop-blur-md px-7 py-3.5 rounded-xl hover:bg-[#E8F5ED] transition-all shadow-sm font-semibold" data-path="masuk" href="#">
+              Masuk
+            </a>
+</div>
+<!-- Trust line -->
+<div class="pt-space-md flex flex-wrap items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm bg-surface-container-lowest/60 backdrop-blur-sm p-2.5 rounded-xl border border-outline-variant/30 w-fit">
+<span class="flex items-center gap-1.5 text-primary font-bold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+              Selaras dengan standar RSPO, ISPO, dan regulasi EUDR
+            </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 text-on-surface-variant font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">lock_reset</span> Audit Spasial Valid
+            </span>
+</div>
+</div>
+<!-- Right Column (Mockup Layering with Backdrop Blur) -->
+<div class="lg:col-span-5 relative w-full h-[530px] flex items-center justify-center">
+<!-- Subtle decorative plant frond glow -->
+<div class="absolute w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-[#1F7A4F]/25 via-[#5DB07A]/20 to-transparent blur-2xl pointer-events-none"></div>
+<!-- Mockup Layer 1: PT Sawit Makmur Abadi Score Card -->
+<div class="absolute top-4 left-2 sm:left-4 z-20 w-[92%] sm:w-[370px] bg-white/92 backdrop-blur-md rounded-2xl p-space-md border border-[#DFE7E2]/90 shadow-[0_16px_36px_-8px_rgba(18,38,28,0.16)] transition-transform hover:-translate-y-1">
+<div class="flex items-start justify-between gap-space-sm pb-space-sm border-b border-surface-container">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Entitas Terverifikasi</p>
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-bold">PT Sawit Makmur Abadi</h4>
+<p class="font-body-sm text-body-sm text-tertiary">PKS Riau Raya • ID: SM-RIAU-084</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-[#E2F2E9] text-[#1F7A4F] font-label-sm text-label-sm font-bold flex items-center gap-1 flex-shrink-0 shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-[#1F7A4F]"></span> Grade A (98.4%)
+              </span>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-3">
+<div class="bg-surface-container-low/80 p-2 rounded-lg text-center">
+<p class="font-label-sm text-[10px] text-on-surface-variant">NDPE Deforestasi</p>
+<p class="font-label-md text-label-md text-primary font-bold">0% Lahan Gambut</p>
+</div>
+<div class="bg-surface-container-low/80 p-2 rounded-lg text-center">
+<p class="font-label-sm text-[10px] text-on-surface-variant">Sertifikasi</p>
+<p class="font-label-md text-label-md text-primary font-bold">ISPO + RSPO</p>
+</div>
+<div class="bg-surface-container-low/80 p-2 rounded-lg text-center">
+<p class="font-label-sm text-[10px] text-on-surface-variant">Status EUDR</p>
+<p class="font-label-md text-label-md text-[#1F7A4F] font-bold">Patuh Penuh</p>
+</div>
+</div>
+</div>
+<!-- Mockup Layer 2: Mini Map Preview Plot Card -->
+<div class="absolute bottom-6 right-0 sm:right-2 z-30 w-[88%] sm:w-[350px] bg-white/92 backdrop-blur-md rounded-2xl p-space-md border border-[#DFE7E2]/90 shadow-[0_20px_40px_-6px_rgba(18,38,28,0.2)]">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">polyline</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Blok Kebun Inti A2 (420 Ha)</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#D98E04] bg-[#FCEFD3] px-2 py-0.5 rounded-md font-bold">GPS Terpetakan</span>
+</div>
+<!-- Interactive Map Graphic Mock -->
+<div class="w-full h-28 rounded-xl bg-surface-container-high/60 relative overflow-hidden flex items-center justify-center border border-outline-variant/40">
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 300 120">
+<defs>
+<pattern height="16" id="grid" patternunits="userSpaceOnUse" width="16">
+<path d="M 16 0 L 0 0 0 16" fill="none" stroke="#bec9bf" stroke-opacity="0.5" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+<polygon fill="#1F7A4F" fill-opacity="0.3" points="50,20 180,15 260,60 210,105 80,95 40,65" stroke="#1F7A4F" stroke-dasharray="3,3" stroke-width="2"></polygon>
+<circle cx="180" cy="15" fill="#1F7A4F" r="4"></circle>
+<circle cx="260" cy="60" fill="#1F7A4F" r="4"></circle>
+<circle cx="80" cy="95" fill="#1F7A4F" r="4"></circle>
+</svg>
+<div class="relative z-10 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-center shadow-sm border border-[#DFE7E2]/80">
+<p class="font-label-sm text-[10px] text-on-surface-variant font-mono">0°42'18.4"N 101°28'33.1"E</p>
+<p class="font-label-sm text-[11px] text-primary font-bold">Nol Tumpang Tindih Kawasan</p>
+</div>
+</div>
+</div>
+<!-- Mockup Layer 3: Floating QR Verification Badge -->
+<div class="absolute -bottom-2 -left-2 z-40 bg-white/95 backdrop-blur-md rounded-xl p-3 border border-[#DFE7E2]/90 shadow-lg flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-[#C8531A]/10 text-[#C8531A] flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-[24px]">qr_code_2</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">TBS-0412</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="font-label-sm text-[11px] text-on-surface-variant">Terverifikasi di Ramp 01</p>
+</div>
+</div>
+<!-- Mockup Layer 4: Floating Blockchain Chip -->
+<div class="absolute top-2 -right-4 sm:right-2 z-40 bg-[#12382A]/95 backdrop-blur-md text-inverse-on-surface px-3.5 py-2 rounded-xl border border-[#5DB07A]/40 shadow-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-fixed">enhanced_encryption</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-tertiary-fixed-dim">Ledger Imutabel</span>
+<span class="font-label-sm text-[11px] font-mono text-primary-fixed font-bold">#0x8f2a...c4e9</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 3. STATISTIK RINGKAS DENGAN POLA SAWIT -->
+<!-- ========================================== -->
+<section class="relative w-full bg-[#F6F7F2] py-space-xl border-y border-[#DFE7E2] overflow-hidden">
+<!-- Subtle Plantation Contour SVG Pattern -->
+<div class="absolute inset-0 opacity-[0.035] pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #12382A 0, #12382A 1px, transparent 0, transparent 50%); background-size: 20px 20px;"></div>
+<div class="relative w-full max-w-[1440px] mx-auto px-margin z-10">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-md sm:gap-space-lg">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm p-space-lg rounded-2xl border border-[#DFE7E2] shadow-[0_4px_16px_rgba(18,38,28,0.04)] flex flex-col items-center sm:items-start transition-transform hover:-translate-y-1">
+<div class="flex items-center gap-2 text-primary pb-1">
+<span class="material-symbols-outlined text-[22px]">domain</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Entitas Pasokan</span>
+</div>
+<span class="font-display-lg text-[40px] leading-tight font-bold text-[#1F7A4F] tabular-nums">120+</span>
+<p class="font-label-md text-label-md text-on-surface font-semibold pt-1">Pemasok terdaftar</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Meliputi PKS &amp; koperasi swadaya</p>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm p-space-lg rounded-2xl border border-[#DFE7E2] shadow-[0_4px_16px_rgba(18,38,28,0.04)] flex flex-col items-center sm:items-start transition-transform hover:-translate-y-1">
+<div class="flex items-center gap-2 text-primary pb-1">
+<span class="material-symbols-outlined text-[22px]">layers</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Cakupan Geografis</span>
+</div>
+<span class="font-display-lg text-[40px] leading-tight font-bold text-[#1F7A4F] tabular-nums">450 ha</span>
+<p class="font-label-md text-label-md text-on-surface font-semibold pt-1">Lahan terpetakan</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Poligon GPS presisi bersertifikat</p>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm p-space-lg rounded-2xl border border-[#DFE7E2] shadow-[0_4px_16px_rgba(18,38,28,0.04)] flex flex-col items-center sm:items-start transition-transform hover:-translate-y-1">
+<div class="flex items-center gap-2 text-[#C8531A] pb-1">
+<span class="material-symbols-outlined text-[22px]">local_shipping</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Surat Pengantar</span>
+</div>
+<span class="font-display-lg text-[40px] leading-tight font-bold text-[#1F7A4F] tabular-nums">1.200+</span>
+<p class="font-label-md text-label-md text-on-surface font-semibold pt-1">Batch TBS terlacak</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">e-DO tervalidasi jembatan timbang</p>
+</div>
+<!-- Stat Card 4 -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm p-space-lg rounded-2xl border border-[#DFE7E2] shadow-[0_4px_16px_rgba(18,38,28,0.04)] flex flex-col items-center sm:items-start transition-transform hover:-translate-y-1">
+<div class="flex items-center gap-2 text-[#D98E04] pb-1">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Kepatuhan Hukum</span>
+</div>
+<span class="font-display-lg text-[40px] leading-tight font-bold text-[#1F7A4F] tabular-nums">98%</span>
+<p class="font-label-md text-label-md text-on-surface font-semibold pt-1">Dokumen terverifikasi</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">STDB, AMDAL, dan sertifikasi audit</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 4. TENTANG KAMI DENGAN FOTO TBS SEGAR -->
+<!-- ========================================== -->
+<section class="w-full bg-[#F6F7F2] py-24 relative overflow-hidden" id="tentang-kami">
+<!-- Decorative Plantation Palm Frond Motifs in Background -->
+<div class="absolute right-0 top-1/4 w-96 h-96 bg-[#1F7A4F]/5 rounded-full blur-3xl pointer-events-none"></div>
+<div class="w-full max-w-[1440px] mx-auto px-margin relative z-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Left Side: Narrative & Featured Agritech TBS Photo -->
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<span class="font-label-sm text-label-sm text-[#1F7A4F] font-bold tracking-widest uppercase bg-[#E2F2E9] px-3 py-1 rounded-md w-fit">
+            TENTANG KAMI
+          </span>
+<h2 class="font-headline-lg text-[36px] sm:text-[42px] leading-tight font-bold text-on-surface">
+            Membangun Rantai Pasok Sawit Indonesia yang Akuntabel dan Adil
+          </h2>
+<!-- Featured Agritech Photo Card: Tandan Buah Segar (TBS) -->
+<div class="relative w-full h-[260px] sm:h-[300px] rounded-2xl overflow-hidden border border-[#DFE7E2] shadow-md my-2 group">
+<img alt="Tandan Buah Segar (TBS) Kelapa Sawit Indonesia Siap Panen Berkelanjutan" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgcVDJOuX4P-DmcggEIC7UApPi1GLS1pWNqrQ4Up_9ZgYXdnXaP0dFuSf-T85-UOcwHsSlHIUWNPuvT27mZkf42JyuwQLWwmd39xXz_8pCeE_mVDfJrQRmyLC2ac4axoXqfhh6brcuwQctDXrEuQALLYy43jxOJIXKTrpx1HgGbqdfqmv-baIswvOXuntUBVmkRietRg9pRzJCvxQePmx037W9ViLCd7tMDBSN3xU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#0b1f16]/80 via-transparent to-black/10"></div>
+<!-- Floating Tag Infographic TBS -->
+<div class="absolute top-3 right-3 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm border border-white/60">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">TBS Segar Terverifikasi</span>
+</div>
+<!-- Photo bottom note -->
+<div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white text-[12px]">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed">potted_plant</span>
+<span class="font-medium text-white/95">Ketertelusuran Asal Lahan Swadaya &amp; Koperasi</span>
+</div>
+<span class="font-mono text-white/80 bg-black/30 px-2 py-0.5 rounded backdrop-blur-xs">NDPE Verified</span>
+</div>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            SIPS Sawit lahir dari urgensi mendesak untuk mempertemukan kepatuhan regulasi lingkungan global dengan kenyataan operasional petani sawit swadaya di lapangan. Kami percaya bahwa ketertelusuran bukanlah beban administratif, melainkan instrumen perlindungan nilai ekonomi komoditas nasional.
+          </p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Dengan mengintegrasikan pemetaan spasial poligon, verifikasi legalitas berbasis AI, dan buku besar digital terdesentralisasi, platform kami menjamin integritas data asal-usul Tandan Buah Segar (TBS) mulai dari petak kebun hingga gerbang pabrik kelapa sawit secara instan dan tanpa celah manipulasi.
+          </p>
+<div class="flex items-center gap-space-md pt-2">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="inline-block h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary border-2 border-surface-container-lowest shadow-sm">RSPO</div>
+<div class="inline-block h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary border-2 border-surface-container-lowest shadow-sm">ISPO</div>
+<div class="inline-block h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary border-2 border-surface-container-lowest shadow-sm">EUDR</div>
+</div>
+<div class="text-on-surface-variant font-label-md text-label-md">
+<strong class="text-on-surface block">Standar Kepatuhan Terpadu</strong>
+              Diakui oleh asosiasi produsen dan auditor independen
+            </div>
+</div>
+</div>
+<!-- Right Side: Visi & Misi Cards -->
+<div class="lg:col-span-6 flex flex-col gap-space-lg relative">
+<!-- Visi Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full pointer-events-none"></div>
+<div class="flex items-center gap-3 pb-3 border-b border-[#DFE7E2]">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[22px]">visibility</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Visi Kami</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant py-3 italic">
+              "Menjadi fondasi digital utama ketertelusuran agrikultur sawit Indonesia yang berkeadilan, bebas deforestasi, dan berdaya saing tinggi di pasar internasional."
+            </p>
+<ul class="flex flex-col gap-2.5 pt-1">
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">check_circle</span>
+<span>Transparansi mutlak rantai pasokan dari hulu ke hilir.</span>
+</li>
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">check_circle</span>
+<span>Inklusi penuh petani swadaya dalam rantai nilai premium.</span>
+</li>
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">check_circle</span>
+<span>Standarisasi data kepatuhan yang diterima regulator global.</span>
+</li>
+</ul>
+</div>
+<!-- Misi Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm relative overflow-hidden">
+<div class="flex items-center gap-3 pb-3 border-b border-[#DFE7E2]">
+<div class="w-10 h-10 rounded-xl bg-[#416656] text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[22px]">flag</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Misi Strategis</h3>
+</div>
+<ul class="flex flex-col gap-3 pt-4">
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">task_alt</span>
+<div>
+<strong class="font-semibold text-on-surface">Digitalisasi Legalitas Lahan:</strong>
+<span class="text-on-surface-variant block">Memfasilitasi kepemilikan STDB dan identifikasi poligon kebun bebas tumpang tindih.</span>
+</div>
+</li>
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">task_alt</span>
+<div>
+<strong class="font-semibold text-on-surface">Integritas Data Transaksi TBS:</strong>
+<span class="text-on-surface-variant block">Mengamankan surat jalan dan timbangan buah dengan identitas kriptografi permanen.</span>
+</div>
+</li>
+<li class="flex items-start gap-2.5 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[#1F7A4F] text-[18px] flex-shrink-0 mt-0.5">task_alt</span>
+<div>
+<strong class="font-semibold text-on-surface">Efisiensi Audit Tanpa Hambatan:</strong>
+<span class="text-on-surface-variant block">Mereduksi waktu dan biaya audit pemenuhan NDPE bagi pabrik dan pembeli internasional.</span>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 5. MASALAH DAN SOLUSI -->
+<!-- ========================================== -->
+<section class="w-full bg-surface-container-lowest py-24">
+<div class="w-full max-w-[1440px] mx-auto px-margin">
+<!-- Centered Header -->
+<div class="text-center max-w-3xl mx-auto flex flex-col gap-space-sm pb-space-xl">
+<span class="font-label-sm text-label-sm text-[#C8531A] font-bold tracking-widest uppercase bg-[#ffdad6]/40 px-3 py-1 rounded-md mx-auto">
+          TANTANGAN INDUSTRI
+        </span>
+<h2 class="font-headline-lg text-[34px] sm:text-[40px] leading-tight font-bold text-on-surface">
+          Mengapa ketertelusuran sawit semakin penting?
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+          Tuntutan regulasi global seperti European Union Deforestation Regulation (EUDR) dan kebijakan NDPE mewajibkan bukti rantai pasok bebas deforestasi hingga tingkat koordinat petak kebun.
+        </p>
+</div>
+<!-- 3 Problem Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg pb-space-xl">
+<!-- Card 1 -->
+<div class="bg-[#F6F7F2] p-space-lg rounded-2xl border border-[#DFE7E2] flex flex-col justify-between hover:border-error/50 transition-colors">
+<div class="flex flex-col gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-[#FBE4E4] text-[#B83232] flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">wrong_location</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#B83232] font-bold uppercase tracking-wider">Tantangan #01</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Asal TBS sulit dibuktikan</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Rantai pasok tengkulak berlapis dan pos ramp liar mengaburkan asal buah, menyulitkan audit kebun legal vs kawasan hutan lindung atau moratorium gambut.
+            </p>
+</div>
+<div class="pt-space-md border-t border-[#DFE7E2]/60 mt-space-md">
+<span class="text-body-sm font-body-sm text-[#B83232] flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px]">warning</span> Risiko pemboikotan kargo ekspor
+            </span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-[#F6F7F2] p-space-lg rounded-2xl border border-[#DFE7E2] flex flex-col justify-between hover:border-[#D98E04]/50 transition-colors">
+<div class="flex flex-col gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-[#FCEFD3] text-[#A8670A] flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">folder_delete</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#A8670A] font-bold uppercase tracking-wider">Tantangan #02</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Dokumen legalitas tercecer &amp; rentan manipulasi</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Surat Tanda Daftar Budidaya (STDB), sertifikat kepemilikan, dan surat jalan manual rentan hilang, usang, atau dipalsukan untuk klaim pasokan gelap.
+            </p>
+</div>
+<div class="pt-space-md border-t border-[#DFE7E2]/60 mt-space-md">
+<span class="text-body-sm font-body-sm text-[#A8670A] flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px]">sync_problem</span> Waktu audit kepatuhan berbulan-bulan
+            </span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-[#F6F7F2] p-space-lg rounded-2xl border border-[#DFE7E2] flex flex-col justify-between hover:border-error/50 transition-colors">
+<div class="flex flex-col gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-[#FBE4E4] text-[#B83232] flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">gavel</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#B83232] font-bold uppercase tracking-wider">Tantangan #03</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Standar regulasi ekspor kian ketat</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Ketentuan EUDR menuntut data poligon geolokasi akurat dan audit cut-off deforestasi 2020. Tanpa bukti digital, TBS berpotensi ditolak mentah-mentah di pelabuhan tujuan.
+            </p>
+</div>
+<div class="pt-space-md border-t border-[#DFE7E2]/60 mt-space-md">
+<span class="text-body-sm font-body-sm text-[#B83232] flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px]">block</span> Ancaman diskualifikasi dari rantai pasok
+            </span>
+</div>
+</div>
+</div>
+<!-- Wide Green Solution Banner -->
+<div class="w-full bg-[#1F7A4F] text-on-primary rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-[0_8px_24px_rgba(31,122,79,0.2)]">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest/15 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-primary-fixed text-[28px]">hub</span>
+</div>
+<p class="font-headline-sm text-headline-sm font-semibold max-w-3xl leading-snug">
+            SIPS Sawit menyatukan semuanya dalam satu platform — dari pemetaan spasial hingga buku besar digital yang tidak bisa dimanipulasi.
+          </p>
+</div>
+<a class="font-label-lg text-label-lg bg-surface-container-lowest text-primary px-6 py-3 rounded-xl hover:bg-surface-container transition-colors flex-shrink-0 whitespace-nowrap shadow-sm font-semibold" href="#fitur">
+          Jelajahi Solusi
+        </a>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 6. FITUR UTAMA DENGAN ORNAMEN POLA SAWIT -->
+<!-- ========================================== -->
+<section class="relative w-full bg-[#F6F7F2] py-24 overflow-hidden" id="fitur">
+<!-- Plantation rows subtle pattern -->
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#12382A 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+<div class="relative w-full max-w-[1440px] mx-auto px-margin z-10">
+<!-- Title & Subtitle -->
+<div class="flex flex-col items-center text-center max-w-2xl mx-auto pb-space-xl">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest bg-[#E2F2E9] px-3 py-1 rounded-md mb-2">
+          KAPABILITAS SISTEM
+        </span>
+<h2 class="font-headline-lg text-[36px] sm:text-[40px] font-bold text-on-surface leading-tight">
+          Fitur Utama
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant pt-2">
+          Teknologi cerdas untuk setiap tahap kepatuhan rantai pasok kelapa sawit nasional
+        </p>
+</div>
+<!-- 6-Card Grid (3x2) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Feature 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">calculate</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Penilaian otomatis (scoring)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Kalkulasi kepatuhan NDPE secara instan dengan parameter teruji: rasio tutupan hutan, riwayat titik api, dan status legalitas pekebun swadaya.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Matriks Skor NDPE</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">fact_check</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Verifikasi dokumen legalitas</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Validasi otomatis Surat Tanda Daftar Budidaya (STDB), Surat Pernyataan Kesanggupan Pengelolaan Lingkungan (SPPL), dan sertifikat ISPO/RSPO.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Audit Legal Otomatis</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">satellite_alt</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Pemetaan batas lahan</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Plot poligon spasial GPS dengan overlay citra satelit resolusi tinggi untuk memverifikasi ketiadaan perambahan di kawasan lindung &amp; lahan gambut.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Resolusi Sentinel &amp; Planet</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">qr_code_scanner</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">QR Code ketertelusuran TBS</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Barcode unik terbit seketika di pos timbang kebun/ramp untuk setiap surat pengantar buah (e-DO), memastikan data muatan terikat pada koordinat asal.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Validasi Timbangan Mill</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Feature 5 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">token</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Ledger blockchain anti-manipulasi</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Catatan transaksi pasokan, volume muat, dan skor audit diamankan dalam buku besar terdistribusi yang tidak dapat diedit atau dihapus secara sepihak.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Integritas Kriptografi</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Feature 6 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md group-hover:bg-primary group-hover:text-on-primary transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[24px]">analytics</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Dashboard dan laporan audit</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Ekspor laporan uji tuntas (Due Diligence Statement) format EUDR dan RSPO dalam satu klik untuk kemudahan auditor dan buyers multinasional.
+            </p>
+</div>
+<div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-primary font-semibold">
+<span>Ekspor PDF, GeoJSON, CSV</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 7. CARA KERJA -->
+<!-- ========================================== -->
+<section class="relative w-full bg-surface-container-lowest py-24 overflow-hidden" id="cara-kerja">
+<!-- Geometric Plantation Grid Background Effect -->
+<div class="absolute inset-0 opacity-[0.025] pointer-events-none" style="background-image: linear-gradient(0deg, #1F7A4F 1px, transparent 1px), linear-gradient(90deg, #1F7A4F 1px, transparent 1px); background-size: 36px 36px;"></div>
+<div class="relative w-full max-w-[1440px] mx-auto px-margin z-10">
+<div class="text-center max-w-2xl mx-auto pb-space-xl">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest bg-[#E2F2E9] px-3 py-1 rounded-md mb-2">
+          ALUR KEPATUHAN
+        </span>
+<h2 class="font-headline-lg text-[36px] sm:text-[40px] font-bold text-on-surface leading-tight">
+          Cara Kerja
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant pt-2">
+          Empat langkah mudah menuju kepatuhan rantai pasok penuh
+        </p>
+</div>
+<!-- 4-Step Timeline -->
+<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg mb-16">
+<!-- Connecting Line for desktop -->
+<div class="hidden lg:block absolute top-7 left-12 right-12 h-0.5 border-t-2 border-dashed border-[#DFE7E2] z-0"></div>
+<!-- Step 1 -->
+<div class="relative z-10 flex flex-col items-start bg-surface-container-lowest p-space-md rounded-2xl border border-[#DFE7E2] shadow-sm">
+<div class="w-14 h-14 rounded-full bg-[#1F7A4F] text-on-primary flex items-center justify-center font-bold text-headline-sm mb-space-md shadow-md">
+            1
+          </div>
+<span class="font-label-sm text-label-sm text-[#1F7A4F] font-bold uppercase tracking-wider mb-1">Registrasi</span>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Daftar &amp; lengkapi profil</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Buat akun entitas kebun swadaya, koperasi plasma, atau pabrik kelapa sawit (PKS) dalam hitungan menit secara terpadu.
+          </p>
+</div>
+<!-- Step 2 -->
+<div class="relative z-10 flex flex-col items-start bg-surface-container-lowest p-space-md rounded-2xl border border-[#DFE7E2] shadow-sm">
+<div class="w-14 h-14 rounded-full bg-[#1F7A4F] text-on-primary flex items-center justify-center font-bold text-headline-sm mb-space-md shadow-md">
+            2
+          </div>
+<span class="font-label-sm text-label-sm text-[#1F7A4F] font-bold uppercase tracking-wider mb-1">Unggah Data</span>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Unggah dokumen &amp; self-assessment</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Masukkan STDB, koordinat poligon batas lahan, bukti kepemilikan, dan jawab kuesioner audit sosial-lingkungan mandiri.
+          </p>
+</div>
+<!-- Step 3 -->
+<div class="relative z-10 flex flex-col items-start bg-surface-container-lowest p-space-md rounded-2xl border border-[#DFE7E2] shadow-sm">
+<div class="w-14 h-14 rounded-full bg-[#1F7A4F] text-on-primary flex items-center justify-center font-bold text-headline-sm mb-space-md shadow-md">
+            3
+          </div>
+<span class="font-label-sm text-label-sm text-[#1F7A4F] font-bold uppercase tracking-wider mb-1">Validasi Spasial</span>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Verifikasi &amp; penilaian</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Sistem otomatis memverifikasi tumpang tindih kawasan lindung via satelit, dilanjutkan konfirmasi auditor lapangan independen.
+          </p>
+</div>
+<!-- Step 4 -->
+<div class="relative z-10 flex flex-col items-start bg-surface-container-lowest p-space-md rounded-2xl border border-[#DFE7E2] shadow-sm">
+<div class="w-14 h-14 rounded-full bg-[#1F7A4F] text-on-primary flex items-center justify-center font-bold text-headline-sm mb-space-md shadow-md">
+            4
+          </div>
+<span class="font-label-sm text-label-sm text-[#1F7A4F] font-bold uppercase tracking-wider mb-1">Ketertelusuran</span>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Terbitkan QR &amp; lacak TBS</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Surat jalan digital (e-DO) bersandi QR siap dipindai di pos timbang jembatan penerima pabrik dengan sertifikat integritas permanen.
+          </p>
+</div>
+</div>
+<!-- Visual Journey Strip: Lahan -> Pemasok -> Pengiriman (Ramp) -> Pabrik (Mill) -->
+<div class="bg-[#F6F7F2] p-space-lg rounded-2xl border border-[#DFE7E2]">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+<!-- Node 1: Lahan -->
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm border border-[#DFE7E2]">
+<span class="material-symbols-outlined text-[24px]">forest</span>
+</div>
+<div>
+<p class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Titik Asal</p>
+<h5 class="font-headline-sm text-headline-sm text-on-surface font-bold">Lahan Pekebun</h5>
+<span class="font-body-sm text-[12px] text-primary flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Poligon GPS Terverifikasi
+              </span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#5D7066] hidden sm:block">arrow_forward</span>
+<!-- Node 2: Pemasok -->
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-[#416656] flex items-center justify-center shadow-sm border border-[#DFE7E2]">
+<span class="material-symbols-outlined text-[24px]">groups</span>
+</div>
+<div>
+<p class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Kolektif</p>
+<h5 class="font-headline-sm text-headline-sm text-on-surface font-bold">Pemasok / Koperasi</h5>
+<span class="font-body-sm text-[12px] text-primary flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> STDB &amp; SPPL Aktif
+              </span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#5D7066] hidden sm:block">arrow_forward</span>
+<!-- Node 3: Pengiriman (Ramp) -->
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-[#C8531A] flex items-center justify-center shadow-sm border border-[#DFE7E2]">
+<span class="material-symbols-outlined text-[24px]">scale</span>
+</div>
+<div>
+<p class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Transit &amp; Uji Timbang</p>
+<h5 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ramp Pengumpul</h5>
+<span class="font-body-sm text-[12px] text-[#C8531A] flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#C8531A]"></span> e-DO QR Code Diterbitkan
+              </span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#5D7066] hidden sm:block">arrow_forward</span>
+<!-- Node 4: Pabrik (Mill) -->
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm border border-[#DFE7E2]">
+<span class="material-symbols-outlined text-[24px]">factory</span>
+</div>
+<div>
+<p class="font-label-sm text-[10px] text-on-surface-variant uppercase font-bold">Pengolahan</p>
+<h5 class="font-headline-sm text-headline-sm text-on-surface font-bold">Pabrik (PKS/Mill)</h5>
+<span class="font-body-sm text-[12px] text-primary flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Validasi EUDR &amp; RSPO 100%
+              </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 8. BLOCKCHAIN SECTION (DARK FOREST GREEN) -->
+<!-- ========================================== -->
+<section class="w-full bg-[#12382A] text-on-primary py-24 relative overflow-hidden">
+<!-- Subtle grid glow pattern -->
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#82d8a5 1px, transparent 1px); background-size: 24px 24px;"></div>
+<div class="w-full max-w-[1440px] mx-auto px-margin relative z-10">
+<!-- Heading & Subtitle -->
+<div class="text-center max-w-2xl mx-auto pb-space-xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/40 text-primary-fixed border border-primary/50 text-label-sm font-label-sm mb-3">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Buku Besar Terdistribusi Anti-Manipulasi</span>
+</div>
+<h2 class="font-display-lg text-[36px] sm:text-[42px] font-bold text-white leading-tight">
+          Data yang tidak bisa diam-diam diubah
+        </h2>
+<p class="font-body-lg text-body-lg text-white/80 pt-3 leading-relaxed">
+          Setiap mutasi surat jalan, hasil timbang, dan status verifikasi dicatat secara permanen di buku besar terdistribusi dengan identitas kriptografi kriptis.
+        </p>
+</div>
+<!-- 4 Linked Blocks Visualization -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md relative">
+<!-- Block 1 -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md rounded-2xl p-space-md border border-[#5DB07A]/30 flex flex-col justify-between hover:border-[#5DB07A] transition-all">
+<div class="flex items-center justify-between pb-3 border-b border-white/10">
+<span class="font-label-sm text-label-sm text-primary-fixed font-mono font-bold">Blok #1041</span>
+<span class="material-symbols-outlined text-primary-fixed text-[18px]">verified</span>
+</div>
+<div class="py-space-md flex flex-col gap-1.5">
+<span class="text-[11px] font-mono text-tertiary-fixed-dim">Hash: 0x3a19...d2</span>
+<h5 class="font-headline-sm text-[16px] text-white font-bold leading-snug">Verifikasi Poligon Lahan 420 Ha</h5>
+<p class="text-body-sm text-[12px] text-white/70">Status: Nol deforestasi (Skor 99.1%)</p>
+</div>
+<div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/60 font-mono">
+<span>2026-03-28 08:14 WIB</span>
+<span class="text-primary-fixed">Terpatri</span>
+</div>
+</div>
+<!-- Block 2 -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md rounded-2xl p-space-md border border-[#5DB07A]/30 flex flex-col justify-between hover:border-[#5DB07A] transition-all">
+<div class="flex items-center justify-between pb-3 border-b border-white/10">
+<span class="font-label-sm text-label-sm text-primary-fixed font-mono font-bold">Blok #1042</span>
+<span class="material-symbols-outlined text-primary-fixed text-[18px]">qr_code</span>
+</div>
+<div class="py-space-md flex flex-col gap-1.5">
+<span class="text-[11px] font-mono text-tertiary-fixed-dim">Hash: 0x7f88...e1</span>
+<h5 class="font-headline-sm text-[16px] text-white font-bold leading-snug">Penerbitan QR Surat Pengantar TBS</h5>
+<p class="text-body-sm text-[12px] text-white/70">ID e-DO: DO-202603-0412</p>
+</div>
+<div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/60 font-mono">
+<span>2026-03-28 10:22 WIB</span>
+<span class="text-primary-fixed">Terpatri</span>
+</div>
+</div>
+<!-- Block 3 -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md rounded-2xl p-space-md border border-[#5DB07A]/30 flex flex-col justify-between hover:border-[#5DB07A] transition-all">
+<div class="flex items-center justify-between pb-3 border-b border-white/10">
+<span class="font-label-sm text-label-sm text-primary-fixed font-mono font-bold">Blok #1043</span>
+<span class="material-symbols-outlined text-primary-fixed text-[18px]">scale</span>
+</div>
+<div class="py-space-md flex flex-col gap-1.5">
+<span class="text-[11px] font-mono text-tertiary-fixed-dim">Hash: 0x9b4c...fa</span>
+<h5 class="font-headline-sm text-[16px] text-white font-bold leading-snug">Penimbangan Ramp Siak: 24.5 Ton</h5>
+<p class="text-body-sm text-[12px] text-white/70">Truk: BM 8412 AA • Bruto 32.1 T</p>
+</div>
+<div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/60 font-mono">
+<span>2026-03-28 14:05 WIB</span>
+<span class="text-primary-fixed">Terpatri</span>
+</div>
+</div>
+<!-- Block 4 -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md rounded-2xl p-space-md border border-[#5DB07A]/30 flex flex-col justify-between hover:border-[#5DB07A] transition-all">
+<div class="flex items-center justify-between pb-3 border-b border-white/10">
+<span class="font-label-sm text-label-sm text-primary-fixed font-mono font-bold">Blok #1044</span>
+<span class="material-symbols-outlined text-primary-fixed text-[18px]">domain_verification</span>
+</div>
+<div class="py-space-md flex flex-col gap-1.5">
+<span class="text-[11px] font-mono text-tertiary-fixed-dim">Hash: 0x2c10...88</span>
+<h5 class="font-headline-sm text-[16px] text-white font-bold leading-snug">Penerimaan Mill Riau 01 - NDPE Valid</h5>
+<p class="text-body-sm text-[12px] text-white/70">Kesesuaian Muatan: 99.8% (Toleransi OK)</p>
+</div>
+<div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/60 font-mono">
+<span>2026-03-28 16:48 WIB</span>
+<span class="text-primary-fixed">Terpatri</span>
+</div>
+</div>
+</div>
+<!-- Caption -->
+<div class="mt-space-lg text-center">
+<p class="font-body-md text-body-md text-white/80 max-w-xl mx-auto flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed text-[20px]">format_image_left</span>
+          Setiap upaya pengubahan volume atau asal lahan langsung terdeteksi dan tercatat secara transparan bagi seluruh auditor independen.
+        </p>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 9. UNTUK SIAPA (TARGET PENGGUNA) -->
+<!-- ========================================== -->
+<section class="w-full bg-[#F6F7F2] py-24">
+<div class="w-full max-w-[1440px] mx-auto px-margin">
+<div class="text-center max-w-2xl mx-auto pb-space-xl">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest bg-[#E2F2E9] px-3 py-1 rounded-md mb-2">
+          EKOSISTEM PENGGUNA
+        </span>
+<h2 class="font-headline-lg text-[36px] sm:text-[40px] font-bold text-on-surface leading-tight">
+          Solusi Terintegrasi untuk Seluruh Pemangku Kepentingan
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant pt-2">
+          Platform kolaboratif yang disesuaikan dengan kebutuhan operasional masing-masing peran
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Role 1: Pemasok / Petani Sawit -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div>
+<div class="w-14 h-14 rounded-2xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[30px]">agriculture</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Hulu / Kebun</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1 mb-3">Pemasok &amp; Petani Sawit</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-4">
+              Kelola batas lahan poligon, unggah dokumen STDB resmi secara mandiri, dan lacak seluruh mutasi batch panen TBS buah sawit yang dikirim ke pabrik.
+            </p>
+<ul class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface mb-6">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check</span>
+<span>Pencetakan QR e-DO otomatis</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check</span>
+<span>Akses harga TBS transparan</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check</span>
+<span>Bebas risiko penolakan mill</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-col gap-2 pt-4 border-t border-[#DFE7E2]">
+<a class="font-label-md text-label-md text-center bg-[#1F7A4F] text-on-primary py-3 rounded-xl hover:bg-primary transition-colors font-semibold shadow-xs" data-path="daftar" href="#">
+              Daftar sebagai Pemasok
+            </a>
+<a class="font-label-md text-label-md text-center text-on-surface-variant hover:text-primary py-1.5 transition-colors font-medium" data-path="masuk" href="#">
+              Masuk ke Portal Petani →
+            </a>
+</div>
+</div>
+<!-- Role 2: Sustainability Officer -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div>
+<div class="w-14 h-14 rounded-2xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[30px]">nature_people</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#416656] font-bold uppercase tracking-wider">Verifikasi &amp; Audit</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1 mb-3">Sustainability Officer</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-4">
+              Verifikasi kelengkapan dokumen kepatuhan, konfigurasikan matriks penilaian risiko NDPE, dan tinjau peringatan deforestasi satelit secara real-time.
+            </p>
+<ul class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface mb-6">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#416656] text-[18px]">check</span>
+<span>Peta overlay deforestasi Global Forest Watch</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#416656] text-[18px]">check</span>
+<span>Penerbitan memo tindakan perbaikan</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#416656] text-[18px]">check</span>
+<span>Kompilasi audit RSPO/ISPO instan</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-col gap-2 pt-4 border-t border-[#DFE7E2]">
+<a class="font-label-md text-label-md text-center border border-[#1F7A4F] text-[#1F7A4F] bg-surface-container-lowest py-3 rounded-xl hover:bg-[#E8F5ED] transition-colors font-semibold" href="#kontak">
+              Hubungi Verifikator
+            </a>
+<a class="font-label-md text-label-md text-center text-on-surface-variant hover:text-primary py-1.5 transition-colors font-medium" data-path="masuk" href="#">
+              Masuk ke Ruang Audit →
+            </a>
+</div>
+</div>
+<!-- Role 3: Mill / Company Management -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl border border-[#DFE7E2] shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div>
+<div class="w-14 h-14 rounded-2xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[30px]">apartment</span>
+</div>
+<span class="font-label-sm text-label-sm text-[#C8531A] font-bold uppercase tracking-wider">Hilir / Industri</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1 mb-3">Mill &amp; Corporate Management</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-4">
+              Pantau performa rantai pasok pabrik secara menyeluruh, saring pemasok berisiko tinggi sebelum transaksi, dan buat keputusan pengadaan berdasar bukti data.
+            </p>
+<ul class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface mb-6">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#C8531A] text-[18px]">check</span>
+<span>Dashboard rantai pasok multi-mill</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#C8531A] text-[18px]">check</span>
+<span>Laporan kepatuhan EUDR siap unggah</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#C8531A] text-[18px]">check</span>
+<span>Integrasi SAP / ERP timbangan pabrik</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-col gap-2 pt-4 border-t border-[#DFE7E2]">
+<a class="font-label-md text-label-md text-center bg-[#1F7A4F] text-on-primary py-3 rounded-xl hover:bg-primary transition-colors font-semibold shadow-xs" data-path="daftar" href="#">
+              Daftar sebagai Manajemen
+            </a>
+<a class="font-label-md text-label-md text-center text-on-surface-variant hover:text-primary py-1.5 transition-colors font-medium" data-path="masuk" href="#">
+              Masuk Enterprise Portal →
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 10. KEBERLANJUTAN (SDG ALIGNMENT) -->
+<!-- ========================================== -->
+<section class="w-full bg-[#12382A] text-on-primary py-24 relative overflow-hidden" id="keberlanjutan">
+<div class="w-full max-w-[1440px] mx-auto px-margin relative z-10">
+<div class="text-center max-w-2xl mx-auto pb-space-xl">
+<span class="font-label-sm text-label-sm text-primary-fixed font-bold uppercase tracking-widest bg-primary-container px-3 py-1 rounded-md mb-2">
+          DAMPAK GLOBAL
+        </span>
+<h2 class="font-display-lg text-[36px] sm:text-[40px] font-bold text-white leading-tight">
+          Mendukung Tujuan Pembangunan Berkelanjutan (SDG)
+        </h2>
+<p class="font-body-lg text-body-lg text-white/80 pt-2">
+          Komitmen nyata SIPS Sawit dalam mengawal transformasi hijau agrikultur Indonesia
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- SDG 12 Card -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md p-space-xl rounded-3xl border border-[#5DB07A]/30 flex flex-col justify-between">
+<div class="flex items-start gap-space-md mb-space-md">
+<div class="w-16 h-16 rounded-2xl bg-[#D98E04] text-white flex items-center justify-center font-bold text-headline-md flex-shrink-0 shadow-md">
+              12
+            </div>
+<div>
+<span class="font-label-sm text-label-sm text-[#D98E04] font-bold uppercase tracking-wider">Tujuan Global #12</span>
+<h3 class="font-headline-md text-headline-md font-bold text-white leading-snug">Konsumsi dan Produksi yang Bertanggung Jawab</h3>
+</div>
+</div>
+<p class="font-body-lg text-body-lg text-white/80 leading-relaxed">
+            Memastikan setiap tetes CPO yang dihasilkan berasal dari perkebunan yang dikelola secara etis, bebas perusakan ekosistem gambut bernilai konservasi tinggi (HCV/HCS), dan menghormati hak tenurial masyarakat adat.
+          </p>
+<div class="mt-space-lg pt-space-md border-t border-white/10 flex items-center gap-2 text-primary-fixed font-label-md text-label-md">
+<span class="material-symbols-outlined text-[20px]">eco</span>
+<span>Target Nol Deforestasi dan Pengurangan Emisi Karbon Gambut</span>
+</div>
+</div>
+<!-- SDG 9 Card -->
+<div class="bg-[#1a4a38]/80 backdrop-blur-md p-space-xl rounded-3xl border border-[#5DB07A]/30 flex flex-col justify-between">
+<div class="flex items-start gap-space-md mb-space-md">
+<div class="w-16 h-16 rounded-2xl bg-[#C8531A] text-white flex items-center justify-center font-bold text-headline-md flex-shrink-0 shadow-md">
+              9
+            </div>
+<div>
+<span class="font-label-sm text-label-sm text-[#C8531A] font-bold uppercase tracking-wider">Tujuan Global #09</span>
+<h3 class="font-headline-md text-headline-md font-bold text-white leading-snug">Industri, Inovasi, dan Infrastruktur</h3>
+</div>
+</div>
+<p class="font-body-lg text-body-lg text-white/80 leading-relaxed">
+            Mendorong adopsi teknologi pencatatan digital mutakhir serta infrastruktur data geospasial bagi jutaan petani sawit swadaya di seluruh pelosok nusantara agar tidak termarginalkan dalam ekonomi sirkular modern.
+          </p>
+<div class="mt-space-lg pt-space-md border-t border-white/10 flex items-center gap-2 text-primary-fixed font-label-md text-label-md">
+<span class="material-symbols-outlined text-[20px]">devices</span>
+<span>Inklusi Digital dan Modernisasi Rantai Nilai Sawit Swadaya</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 11. FAQ (ACCORDION) -->
+<!-- ========================================== -->
+<section class="w-full bg-[#F6F7F2] py-24" id="faq">
+<div class="w-full max-w-[960px] mx-auto px-margin">
+<div class="text-center pb-space-xl">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest bg-[#E2F2E9] px-3 py-1 rounded-md mb-2">
+          PERTANYAAN UMUM
+        </span>
+<h2 class="font-headline-lg text-[36px] sm:text-[40px] font-bold text-on-surface leading-tight">
+          Frequently Asked Questions
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant pt-2">
+          Segala hal yang perlu Anda ketahui mengenai implementasi SIPS Sawit
+        </p>
+</div>
+<div class="flex flex-col gap-space-md" id="faq-accordion-container">
+<!-- FAQ 1 -->
+<div class="bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden transition-all shadow-sm">
+<button class="faq-toggle w-full p-space-lg text-left flex items-center justify-between gap-4 font-headline-sm text-headline-sm font-bold text-on-surface" type="button">
+<span>Siapa yang bisa mendaftar di SIPS Sawit?</span>
+<span class="material-symbols-outlined text-primary text-[24px] transform transition-transform faq-icon">expand_more</span>
+</button>
+<div class="faq-content hidden px-space-lg pb-space-lg text-on-surface-variant font-body-md text-body-md border-t border-surface-container pt-3">
+            SIPS Sawit terbuka untuk seluruh aktor rantai pasok kelapa sawit nasional: mulai dari pekebun swadaya perseorangan, kelompok tani/koperasi plasma, pemilik pos pengumpul (ramp), hingga perusahaan pengelola pabrik kelapa sawit (PKS) dan auditor independen.
+          </div>
+</div>
+<!-- FAQ 2 -->
+<div class="bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden transition-all shadow-sm">
+<button class="faq-toggle w-full p-space-lg text-left flex items-center justify-between gap-4 font-headline-sm text-headline-sm font-bold text-on-surface" type="button">
+<span>Apakah data rahasia kebun dan bisnis saya aman?</span>
+<span class="material-symbols-outlined text-primary text-[24px] transform transition-transform faq-icon">expand_more</span>
+</button>
+<div class="faq-content hidden px-space-lg pb-space-lg text-on-surface-variant font-body-md text-body-md border-t border-surface-container pt-3">
+            Sangat aman. Seluruh data koordinat geospasial, harga, dan volume transaksi dilindungi enkripsi standar perbankan AES-256 dan protokol Role-Based Access Control (RBAC). Data komersial Anda tidak akan pernah dipublikasikan tanpa otorisasi tertulis eksplisit.
+          </div>
+</div>
+<!-- FAQ 3 -->
+<div class="bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden transition-all shadow-sm">
+<button class="faq-toggle w-full p-space-lg text-left flex items-center justify-between gap-4 font-headline-sm text-headline-sm font-bold text-on-surface" type="button">
+<span>Bagaimana cara kerja QR Code pada surat pengantar buah (e-DO)?</span>
+<span class="material-symbols-outlined text-primary text-[24px] transform transition-transform faq-icon">expand_more</span>
+</button>
+<div class="faq-content hidden px-space-lg pb-space-lg text-on-surface-variant font-body-md text-body-md border-t border-surface-container pt-3">
+            Ketika truk TBS ditimbang di ramp atau kebun, sistem secara otomatis merilis surat jalan digital dengan QR Code kriptografis unik. Saat tiba di pabrik penerima, operator cukup memindai kode tersebut untuk langsung mencocokkan asal poligon lahan dan keabsahan izin panen dalam 2 detik.
+          </div>
+</div>
+<!-- FAQ 4 -->
+<div class="bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden transition-all shadow-sm">
+<button class="faq-toggle w-full p-space-lg text-left flex items-center justify-between gap-4 font-headline-sm text-headline-sm font-bold text-on-surface" type="button">
+<span>Apa fungsi ledger blockchain di dalam sistem ini?</span>
+<span class="material-symbols-outlined text-primary text-[24px] transform transition-transform faq-icon">expand_more</span>
+</button>
+<div class="faq-content hidden px-space-lg pb-space-lg text-on-surface-variant font-body-md text-body-md border-t border-surface-container pt-3">
+            Blockchain berfungsi sebagai buku besar audit yang tidak bisa dimanipulasi (tamper-proof). Begitu verifikasi deforestasi atau surat jalan dicatat ke dalam blok, riwayat tersebut terkunci permanen. Hal ini memberikan rasa percaya 100% bagi pembeli internasional terhadap keaslian klaim bebas perambahan.
+          </div>
+</div>
+<!-- FAQ 5 -->
+<div class="bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden transition-all shadow-sm">
+<button class="faq-toggle w-full p-space-lg text-left flex items-center justify-between gap-4 font-headline-sm text-headline-sm font-bold text-on-surface" type="button">
+<span>Bagaimana proses verifikasi dokumen legalitas berlangsung?</span>
+<span class="material-symbols-outlined text-primary text-[24px] transform transition-transform faq-icon">expand_more</span>
+</button>
+<div class="faq-content hidden px-space-lg pb-space-lg text-on-surface-variant font-body-md text-body-md border-t border-surface-container pt-3">
+            Dokumen legalitas seperti STDB atau sertifikat tanah diunggah melalui formulir digital, lalu dicocokkan otomatis dengan basis data spasial kehutanan nasional (KLHK/BPN). Tim verifikator berlisensi kemudian melakukan validasi sampling lapangan guna memverifikasi kepatuhan sosial dan ketenagakerjaan.
+          </div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 12. BANNER AJAKAN (CALL TO ACTION) DENGAN BG KEBUN SAWIT MEWAH -->
+<!-- ========================================== -->
+<section class="w-full bg-[#F6F7F2] pb-24" id="kontak">
+<div class="w-full max-w-[1440px] mx-auto px-margin">
+<div class="relative w-full rounded-3xl p-8 sm:p-14 overflow-hidden shadow-2xl border border-[#5DB07A]/30">
+<!-- Background Aerial Image -->
+<div class="absolute inset-0 z-0">
+<img alt="Hamparan Perkebunan Sawit Hijau Berkelanjutan" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1kaolQxvKK12Bs5FHnBmKnE1PBCcoPRPPWK5NlGi61KcK1Cn9usmacEzIRka4yOXeiczizqGWK52uVhGdv_JH6wbKFwXX7fCPnvnYBq84O1_gNFo7jQ5fmJOKiJN_E7IkZ0cBz35KAqk-czCQp0LhiNEjJRDoVj6pcZD80oaX0GFJD-76DhNnxb9dwkxw7A8AQJBPMiJK7fB3hM8gBJot-3DOP9_lcg3cVBI_kIE"/>
+<!-- Dark Forest Overlay (#12382A) with Gradient -->
+<div class="absolute inset-0 bg-gradient-to-r from-[#12382A]/95 via-[#12382A]/90 to-[#12382A]/85 backdrop-blur-[2px]"></div>
+<div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#82d8a5 2px, transparent 2px); background-size: 28px 28px;"></div>
+</div>
+<div class="relative z-10 max-w-2xl flex flex-col gap-space-md">
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider font-bold bg-[#1F7A4F]/70 border border-primary-fixed/30 px-3 py-1 rounded-md w-fit">
+            GABUNG SEKARANG
+          </span>
+<h2 class="font-display-lg text-[32px] sm:text-[42px] leading-tight font-bold text-white">
+            Mulai bangun rantai pasok sawit yang transparan
+          </h2>
+<p class="font-body-lg text-body-lg text-white/90 leading-relaxed font-normal">
+            Bergabunglah bersama ratusan pabrik dan puluhan ribu petani sawit yang telah terverifikasi memenuhi standar kepatuhan lingkungan internasional.
+          </p>
+<div class="flex flex-wrap items-center gap-space-md pt-space-sm">
+<a class="font-label-lg text-label-lg bg-surface-container-lowest text-[#1F7A4F] font-bold px-8 py-3.5 rounded-xl hover:bg-surface-container transition-all shadow-md" data-path="daftar" href="#">
+              Daftar Sekarang
+            </a>
+<a class="font-label-lg text-label-lg border border-white/80 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-white/15 transition-all backdrop-blur-sm" data-path="masuk" href="#">
+              Masuk ke Akun
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple vanilla JS accordion logic
+  document.addEventListener('DOMContentLoaded', () => {
+    const toggles = document.querySelectorAll('.faq-toggle');
+    toggles.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const content = toggle.nextElementSibling;
+        const icon = toggle.querySelector('.faq-icon');
+        const isOpen = !content.classList.contains('hidden');
+
+        // Close all other items
+        document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotate-180'));
+
+        if (!isOpen) {
+          content.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        }
+      });
+    });
+  });
+</script></main><footer class="w-full bg-inverse-surface text-on-tertiary-container py-margin"><div class="w-full max-w-[1600px] mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl pb-margin border-b border-tertiary-container/30"><div class="lg:col-span-2 flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-xs"><span class="material-symbols-outlined text-[22px]">eco</span></div><span class="font-headline-md text-headline-md text-inverse-on-surface font-bold tracking-tight">SIPS Sawit</span></div><p class="font-body-md text-body-md text-tertiary-fixed-dim max-w-md">Sistem Informasi Evaluasi Pemasok Kelapa Sawit Berkelanjutan. Memperkuat transparansi rantai pasok industri kelapa sawit nasional melalui validasi data dan audit NDPE terintegrasi.</p><div class="flex items-center gap-space-sm pt-space-xs"><a class="w-9 h-9 rounded-lg bg-tertiary-container/40 flex items-center justify-center text-inverse-on-surface hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-[18px]">public</span></a><a class="w-9 h-9 rounded-lg bg-tertiary-container/40 flex items-center justify-center text-inverse-on-surface hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-[18px]">alternate_email</span></a><a class="w-9 h-9 rounded-lg bg-tertiary-container/40 flex items-center justify-center text-inverse-on-surface hover:bg-primary transition-colors" href="#"><span class="material-symbols-outlined text-[18px]">share</span></a></div></div><div class="flex flex-col gap-space-md"><h4 class="font-label-lg text-label-lg text-inverse-on-surface uppercase tracking-wider">Navigasi</h4><nav class="flex flex-col gap-space-sm" data-active-classes="text-primary-fixed"><a aria-current="page" class="font-body-md transition-colors text-primary-fixed" data-path="beranda" href="#">Beranda</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="tentang-kami" href="#tentang-kami">Tentang Kami</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="fitur" href="#fitur">Fitur Utama</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="cara-kerja" href="#cara-kerja">Cara Kerja</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="keberlanjutan" href="#keberlanjutan">Kerangka Keberlanjutan</a></nav></div><div class="flex flex-col gap-space-md"><h4 class="font-label-lg text-label-lg text-inverse-on-surface uppercase tracking-wider">Layanan &amp; Solusi</h4><nav class="flex flex-col gap-space-sm" data-active-classes="text-primary-fixed"><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="audit-ndpe" href="#">Verifikasi Audit NDPE</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="sertifikasi-ispo-rspo" href="#">Pemantauan ISPO &amp; RSPO</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="analisis-rantai-pasok" href="#">Analisis Rantai Pasok PKS</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="skor-kepatuhan" href="#">Matriks Skor Kepatuhan</a><a class="font-body-md text-body-md text-tertiary-fixed-dim hover:text-inverse-on-surface transition-colors" data-path="faq" href="#faq">Pusat Bantuan &amp; FAQ</a></nav></div><div class="flex flex-col gap-space-md"><h4 class="font-label-lg text-label-lg text-inverse-on-surface uppercase tracking-wider">Kontak &amp; Sekretariat</h4><div class="flex flex-col gap-space-sm text-tertiary-fixed-dim font-body-md text-body-md"><div class="flex items-start gap-space-sm"><span class="material-symbols-outlined text-[18px] text-primary-fixed flex-shrink-0 mt-0.5">location_on</span><span>Gedung Karsa Agraria Lt. 8, Jl. Rasuna Said Kav. 22, Jakarta Selatan 12920</span></div><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px] text-primary-fixed flex-shrink-0">mail</span><span>sekretariat@sipssawit.id</span></div><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px] text-primary-fixed flex-shrink-0">call</span><span>+62 21 5289 4400</span></div></div></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md text-tertiary-fixed-dim font-body-sm text-body-sm"><p>© 2026 SIPS Sawit. Seluruh hak cipta dilindungi.</p><div class="flex items-center gap-space-lg"><a class="hover:text-inverse-on-surface transition-colors" data-path="kebijakan-privasi" href="#">Kebijakan Privasi</a><a class="hover:text-inverse-on-surface transition-colors" data-path="syarat-ketentuan" href="#">Syarat &amp; Ketentuan</a><a class="hover:text-inverse-on-surface transition-colors" data-path="standar-audit" href="#">Standar Audit</a></div></div></div></footer></body></html>
