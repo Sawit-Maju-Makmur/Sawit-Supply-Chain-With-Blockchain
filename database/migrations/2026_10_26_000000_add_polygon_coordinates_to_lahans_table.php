@@ -8,15 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('lahans')) {
+            return;
+        }
+
         Schema::table('lahans', function (Blueprint $table) {
-            $table->json('polygon_coordinates')->nullable();
+            if (! Schema::hasColumn('lahans', 'polygon_coordinates')) {
+                $table->json('polygon_coordinates')->nullable();
+            }
         });
     }
 
     public function down(): void
     {
+        if (! Schema::hasTable('lahans')) {
+            return;
+        }
+
         Schema::table('lahans', function (Blueprint $table) {
-            $table->dropColumn('polygon_coordinates');
+            if (Schema::hasColumn('lahans', 'polygon_coordinates')) {
+                $table->dropColumn('polygon_coordinates');
+            }
         });
     }
 };
