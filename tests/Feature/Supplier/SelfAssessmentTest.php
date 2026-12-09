@@ -70,16 +70,27 @@ class SelfAssessmentTest extends TestCase
         ], $overrides);
     }
 
-    private function makeSupplierOperable(Supplier $supplier): void
+    private function completeSupplierProfile(Supplier $supplier): void
     {
         $this->completeProfile($supplier);
+        $supplier->update([
+            'name' => 'Pak Tani Sawit',
+            'type' => 'mandiri',
+            'address' => 'Jl. Sawit Jaya No. 1',
+            'regency' => 'Kampar',
+        ]);
+    }
+
+    private function makeSupplierOperable(Supplier $supplier): Lahan
+    {
+        $this->completeSupplierProfile($supplier);
         $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
         $lahan = Lahan::create([
             'supplier_id' => $supplier->id,
             'nama_pemasok' => $supplier->name,
-            'nama_kebun' => 'Kebun legal',
-            'lokasi' => 'Kampar',
-            'luas_ha' => 2,
+            'nama_kebun' => 'Kebun Berkah',
+            'lokasi' => 'Kab. Kampar, Riau',
+            'luas_ha' => 4.5,
             'status_lahan' => 'SHM',
         ]);
         Document::create([
@@ -87,6 +98,8 @@ class SelfAssessmentTest extends TestCase
             'status' => 'approved',
             'file_path' => 'certificate.pdf',
         ]);
+
+        return $lahan;
     }
 
     public function test_pemasok_can_view_index_and_create_form_when_operable(): void
@@ -110,7 +123,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
-        $this->makeSupplierOperable($supplier);
+        $lahan = $this->makeSupplierOperable($supplier);
 
         $lahan = $this->makeLahan($supplier);
         $data = $this->validAssessmentData(['lahan_id' => $lahan->id]);
@@ -141,7 +154,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
-        $this->completeProfile($supplier);
+        $this->completeSupplierProfile($supplier);
         $answers = array_fill_keys(array_keys($this->validAssessmentData()['answers']), 'tidak');
         $previousData = $this->validAssessmentData(['answers' => $answers]);
         $previousResult = SelfAssessment::calculate($answers);
@@ -182,7 +195,7 @@ class SelfAssessmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $user->ensureSupplier();
-        $this->completeProfile($supplier);
+        $this->completeSupplierProfile($supplier);
         $supplier->update(['status' => Supplier::STATUS_ACTIVE]);
         $lahan = Lahan::create([
             'supplier_id' => $supplier->id,
@@ -208,6 +221,95 @@ class SelfAssessmentTest extends TestCase
             ->get(route('assessments.create'))
             ->assertOk()
             ->assertSee('Formulir Mandiri');
+    }
+
+    public function test_incomplete_profile_and_missing_lahan_block_assessment(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $supplier->update(['address' => null, 'regency' => null]);
+
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertRedirect(route('pemasok.profile.edit'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData())
+            ->assertRedirect(route('pemasok.profile.edit'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('self_assessments', 0);
+
+        $this->completeSupplierProfile($supplier);
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertRedirect(route('lahan.create'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData(['lahan_id' => 999]))
+            ->assertRedirect(route('lahan.create'))
+            ->assertSessionHas('error');
+    }
+
+    public function test_assessment_uses_only_the_supplier_owned_lahan_and_stores_its_snapshot(): void
+    {
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = $user->ensureSupplier();
+        $this->completeSupplierProfile($supplier);
+
+        $ownLahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Resmi',
+            'lokasi' => 'Desa Tapung, Kampar',
+            'luas_ha' => 8.25,
+            'status_lahan' => 'SHM',
+        ]);
+        $otherSupplier = Supplier::factory()->create();
+        $otherLahan = Lahan::create([
+            'supplier_id' => $otherSupplier->id,
+            'nama_pemasok' => $otherSupplier->name,
+            'nama_kebun' => 'Kebun Rahasia',
+            'lokasi' => 'Rokan Hulu',
+            'luas_ha' => 50,
+            'status_lahan' => 'HGU',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('assessments.create'))
+            ->assertOk()
+            ->assertSee('Kebun Resmi')
+            ->assertSee('Desa Tapung, Kampar')
+            ->assertDontSee('Kebun Rahasia');
+
+        $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData([
+                'lahan_id' => $otherLahan->id,
+                'nama_petani' => 'Nama Palsu',
+                'nama_kebun' => 'Kebun Palsu',
+                'lokasi' => 'Lokasi Palsu',
+                'luas_lahan' => 999,
+            ]))
+            ->assertForbidden();
+
+        $response = $this->actingAs($user)
+            ->post(route('assessments.store'), $this->validAssessmentData([
+                'lahan_id' => $ownLahan->id,
+                'nama_petani' => 'Nama Palsu',
+                'nama_kebun' => 'Kebun Palsu',
+                'lokasi' => 'Lokasi Palsu',
+                'luas_lahan' => 999,
+            ]));
+
+        $assessment = SelfAssessment::query()->firstOrFail();
+        $response->assertRedirect(route('assessments.show', $assessment));
+        $this->assertSame($ownLahan->id, $assessment->lahan_id);
+        $this->assertSame($supplier->name, $assessment->nama_petani);
+        $this->assertSame($ownLahan->nama_kebun, $assessment->nama_kebun);
+        $this->assertEquals($ownLahan->luas_ha, (float) $assessment->luas_lahan);
+        $this->assertSame($ownLahan->lokasi, $assessment->lokasi);
     }
 
     public function test_pemasok_cannot_view_or_delete_other_supplier_assessment(): void

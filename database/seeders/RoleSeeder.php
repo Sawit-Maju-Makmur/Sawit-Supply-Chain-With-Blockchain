@@ -12,30 +12,71 @@ class RoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Creates Spatie roles and demo users. Idempotent: uses firstOrCreate so
+     * re-running will not duplicate users or roles.
      */
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (['sustainability_officer', 'pemasok', 'management', 'eksportir_importir'] as $role) {
-            Role::firstOrCreate(['name' => $role]);
-        }
-
-        $akun = [
-            ['Officer Demo',    'officer@sawit.test',    'sustainability_officer'],
-            ['Management Demo', 'management@sawit.test', 'management'],
-            ['Eksportir Demo',  'eksportir@sawit.test',  'eksportir_importir'],
-            ['Pemasok Demo',    'pemasok@sawit.test',    'pemasok'],
+        // ── Roles ─────────────────────────────────────────────────────────
+        $roles = [
+            'sustainability_officer' => 'Sustainability Officer',
+            'pemasok'                => 'Pemasok',
+            'management'             => 'Management',
+            'eksportir_importir'     => 'Eksportir / Impor',
         ];
 
-        foreach ($akun as [$nama, $email, $role]) {
+        foreach ($roles as $name => $label) {
+            Role::firstOrCreate(['name' => $name]);
+        }
+
+        // ── Demo users ────────────────────────────────────────────────────
+        $demoUsers = [
+            [
+                'name'     => 'Officer Demo',
+                'email'    => 'officer@sawit.test',
+                'role'     => 'sustainability_officer',
+                'password' => 'password123',
+            ],
+            [
+                'name'     => 'Management Demo',
+                'email'    => 'management@sawit.test',
+                'role'     => 'management',
+                'password' => 'password123',
+            ],
+            [
+                'name'     => 'Eksportir Demo',
+                'email'    => 'eksportir@sawit.test',
+                'role'     => 'eksportir_importir',
+                'password' => 'password123',
+            ],
+            [
+                'name'     => 'Pemasok Demo',
+                'email'    => 'pemasok@sawit.test',
+                'role'     => 'pemasok',
+                'password' => 'password123',
+            ],
+        ];
+
+        foreach ($demoUsers as $data) {
             $user = User::firstOrCreate(
-                ['email' => $email],
-                ['name' => $nama, 'role' => $role, 'password' => Hash::make('password123'), 'email_verified_at' => now()]
+                ['email' => $data['email']],
+                [
+                    'name'            => $data['name'],
+                    'role'            => $data['role'],
+                    'password'        => Hash::make($data['password']),
+                    'email_verified_at' => now(),
+                ]
             );
-            $user->role = $role;
+
+            // Ensure role column and Spatie role stay in sync
+            $user->role = $data['role'];
             $user->save();
-            $user->syncRoles($role);
+            $user->syncRoles($data['role']);
+
+            $this->command?->info("Demo user created: {$user->email} (role: {$data['role']})");
         }
     }
 }

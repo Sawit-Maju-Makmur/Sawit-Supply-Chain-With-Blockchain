@@ -29,11 +29,64 @@
                 <a href="{{ route('pemasok.profile.edit') }}" class="btn btn-primary">Lengkapi Profil Usaha</a>
             </div>
         </div>
-    @elseif ($lahans->isEmpty())
-        <div class="alert alert-error">
-            <strong>Belum ada data lahan.</strong>
-            Anda belum memiliki data kebun.
-            <a href="{{ route('lahan.create') }}" class="btn btn-primary">Tambah Data Lahan</a>
+    @endif
+
+    <form method="POST" action="{{ route('assessments.store') }}" novalidate>
+        @csrf
+
+        {{-- ===== Data Petani & Kebun (drill down dari relasi DB) ===== --}}
+        <div class="card">
+            <h2>Data Petani &amp; Kebun</h2>
+
+            @if ($lahans->isEmpty())
+                <div class="alert alert-error">
+                    Anda belum memiliki data kebun.
+                    <a href="{{ route('lahan.create') }}" style="font-weight:600;">Tambah data lahan</a>
+                    terlebih dahulu sebelum mengisi self-assessment.
+                </div>
+            @endif
+
+            <div class="grid">
+                <div>
+                    <label class="lbl" for="nama_petani">Nama Petani</label>
+                    <input type="text" id="nama_petani" value="{{ $supplier->name }}" readonly>
+                </div>
+                <div>
+                    <label class="lbl" for="lahan_id">Pilih Kebun <span class="req">*</span></label>
+                    <select id="lahan_id" name="lahan_id" {{ $lahans->isEmpty() ? 'disabled' : '' }}>
+                        <option value="">-- Pilih kebun --</option>
+                        @foreach ($lahans as $lahan)
+                            <option value="{{ $lahan->id }}"
+                                    data-lokasi="{{ $lahan->lokasi }}"
+                                    data-luas="{{ $lahan->luas_ha }}"
+                                    {{ (string) old('lahan_id') === (string) $lahan->id ? 'selected' : '' }}>
+                                {{ $lahan->nama_kebun }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('lahan_id') <div class="error-text">{{ $message }}</div> @enderror
+                </div>
+                <div class="full">
+                    <label class="lbl" for="selected-lahan-lokasi">Lokasi Lahan</label>
+                    <input type="text" id="selected-lahan-lokasi" value="{{ $selectedLahan->lokasi }}" readonly aria-readonly="true">
+                    <small>Diambil otomatis dari data lahan terpilih. <a href="{{ route('lahan.index') }}">Kelola Data Lahan</a>.</small>
+                </div>
+                <div>
+                    <label class="lbl" for="selected-lahan-luas">Luas Lahan (Ha)</label>
+                    <input type="text" id="selected-lahan-luas" value="{{ $selectedLahan->luas_ha }}" readonly aria-readonly="true">
+                    <label class="lbl" for="lokasi">Lokasi</label>
+                    <input type="text" id="lokasi" value="" placeholder="Terisi otomatis setelah memilih kebun" readonly>
+                </div>
+                <div>
+                    <label class="lbl" for="luas_lahan">Luas Lahan (Ha)</label>
+                    <input type="text" id="luas_lahan" value="" placeholder="Terisi otomatis" readonly>
+                </div>
+                <div>
+                    <label class="lbl" for="tahun_tanam">Tahun Tanam</label>
+                    <input type="number" id="tahun_tanam" name="tahun_tanam" min="1980" max="{{ date('Y') }}" value="{{ old('tahun_tanam') }}">
+                    @error('tahun_tanam') <div class="error-text">{{ $message }}</div> @enderror
+                </div>
+            </div>
         </div>
     @else
         @php
