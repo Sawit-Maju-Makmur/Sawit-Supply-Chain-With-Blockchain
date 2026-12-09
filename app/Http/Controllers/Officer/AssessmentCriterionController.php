@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Officer;
 
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentCriterion;
+use App\Models\AssessmentVersion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -109,6 +110,7 @@ class AssessmentCriterionController extends Controller
 
                 if (($row['delete'] ?? false) && $criterion) {
                     $criterion->delete();
+
                     continue;
                 }
 
@@ -121,6 +123,25 @@ class AssessmentCriterionController extends Controller
                     'is_active' => filter_var($row['active'], FILTER_VALIDATE_BOOLEAN),
                     'updated_by' => $request->user()->id,
                 ])->save();
+            }
+
+            $activeVersion = AssessmentVersion::query()->where('is_active', true)->first();
+            if ($activeVersion) {
+                $activeVersion->criteria()->where('category', $category)->delete();
+
+                $activeCriteria = AssessmentCriterion::query()
+                    ->where('category', $category)
+                    ->where('is_active', true)
+                    ->orderBy('id')
+                    ->get()
+                    ->map(fn (AssessmentCriterion $criterion): array => [
+                        'category' => $category,
+                        'name' => $criterion->name,
+                        'question_text' => $criterion->description,
+                        'weight_percentage' => $criterion->weight,
+                    ]);
+
+                $activeVersion->criteria()->createMany($activeCriteria->all());
             }
         });
 

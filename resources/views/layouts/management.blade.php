@@ -62,6 +62,7 @@
             <a href="{{ route('officer.self-assessments.index') }}">Self-assessment</a>
             <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
             <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
+            <a href="{{ route('officer.criteria.versions.index') }}" class="{{ request()->routeIs('officer.criteria.versions.*') ? 'active' : '' }}">Riwayat versi</a>
             <a href="{{ route('officer.traceability.index') }}" class="{{ request()->routeIs('officer.traceability.*') ? 'active' : '' }}">Traceability TBS</a>
         @endif
     </nav>

@@ -9,10 +9,33 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Tambah kolom nib di suppliers jika belum ada
-        if (Schema::hasTable('suppliers') && ! Schema::hasColumn('suppliers', 'nib')) {
+        // 1. Lengkapi kolom pemasok yang tidak tersedia pada skema legacy.
+        if (Schema::hasTable('suppliers')) {
             Schema::table('suppliers', function (Blueprint $table) {
-                $table->string('nib', 50)->nullable()->after('npwp');
+                if (! Schema::hasColumn('suppliers', 'user_id')) {
+                    $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+                }
+                if (! Schema::hasColumn('suppliers', 'nik')) {
+                    $table->string('nik', 16)->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'npwp')) {
+                    $table->string('npwp', 25)->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'nib')) {
+                    $table->string('nib', 50)->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'address')) {
+                    $table->text('address')->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'phone')) {
+                    $table->string('phone', 30)->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'email')) {
+                    $table->string('email')->nullable();
+                }
+                if (! Schema::hasColumn('suppliers', 'deleted_at')) {
+                    $table->softDeletes();
+                }
             });
         }
 

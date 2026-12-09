@@ -34,8 +34,11 @@ class RoleService
         }
 
         // Fall back to the legacy role column.
-        if (!empty($user->role)) {
-            return (string) $user->role;
+        $attributes = method_exists($user, 'getAttributes') ? $user->getAttributes() : null;
+        $role = is_array($attributes) ? ($attributes['role'] ?? null) : ($user->role ?? null);
+
+        if (! empty($role)) {
+            return (string) $role;
         }
 
         return null;

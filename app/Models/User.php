@@ -44,7 +44,6 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
-
     public function supplier(): HasOne
     {
         return $this->hasOne(Supplier::class);
@@ -63,4 +62,3 @@ class User extends Authenticatable implements MustVerifyEmail
         return (new \App\Services\RoleService())->resolveRole($this);
     }
 }
-
