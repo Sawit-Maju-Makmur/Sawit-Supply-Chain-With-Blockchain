@@ -113,13 +113,14 @@ class TraceabilityController extends Controller
                 : null,
             'verified_by' => $status === 'terverifikasi' ? $request->user()->id : null,
         ];
+        $timestamp = now(config('app.timezone'));
 
         if ($status === 'dalam_perjalanan') {
-            $attributes['waktu_berangkat'] = $pengirimanTbs->waktu_berangkat ?? now();
+            $attributes['waktu_berangkat'] = $pengirimanTbs->waktu_berangkat ?? $timestamp;
         }
 
         if (in_array($status, ['tiba_di_mill', 'terverifikasi'], true)) {
-            $attributes['waktu_tiba_mill'] = $pengirimanTbs->waktu_tiba_mill ?? now();
+            $attributes['waktu_tiba_mill'] = $pengirimanTbs->waktu_tiba_mill ?? $timestamp;
         }
 
         $pengirimanTbs->update($attributes);

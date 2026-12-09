@@ -49,53 +49,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Supplier::class);
     }
 
+    /**
+     * @deprecated Use App\Services\SupplierOnboardingService::ensureForUser() instead.
+     */
     public function ensureSupplier(): Supplier
     {
-        if ($this->relationLoaded('supplier') && $this->supplier) {
-            return $this->supplier;
-        }
-
-        $supplier = Supplier::where('user_id', $this->id)->first();
-        if ($supplier) {
-            return $supplier;
-        }
-
-        if ($this->email) {
-            $supplier = Supplier::where('email', $this->email)->first();
-            if ($supplier) {
-                $supplier->update(['user_id' => $this->id]);
-                return $supplier;
-            }
-        }
-
-        return Supplier::create([
-            'user_id' => $this->id,
-            'type'    => 'mandiri',
-            'name'    => $this->name ?? 'Pemasok',
-            'email'   => $this->email,
-            'phone'   => $this->phone,
-            'address' => $this->address,
-            'status'  => Supplier::STATUS_DRAFT,
-        ]);
+        return (new \App\Services\SupplierOnboardingService())->ensureForUser($this);
     }
 
     public function getRoleAttribute(): ?string
     {
-        if (! empty($this->attributes['role'])) {
-            return $this->attributes['role'];
-        }
-
-        if (method_exists($this, 'getRoleNames')) {
-            try {
-                $roleName = $this->getRoleNames()->first();
-                if ($roleName) {
-                    return $roleName;
-                }
-            } catch (\Throwable $e) {
-                // Ignore if Spatie tables are not migrated yet
-            }
-        }
-
-        return null;
+        return (new \App\Services\RoleService())->resolveRole($this);
     }
 }

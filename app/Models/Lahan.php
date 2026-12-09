@@ -29,6 +29,7 @@ class Lahan extends Model
             'polygon_coordinates' => 'array',
         ];
     }
+
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
@@ -37,6 +38,11 @@ class Lahan extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
+    }
+
+    public function selfAssessments(): HasMany
+    {
+        return $this->hasMany(SelfAssessment::class);
     }
 
     public function harvests(): HasMany
