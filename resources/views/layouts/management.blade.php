@@ -53,13 +53,15 @@
     $r = $roleVal instanceof \BackedEnum ? $roleVal->value : (string) $roleVal;
 @endphp
 <header class="top">
-    <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}" class="brand"><strong>SIPS Sawit</strong></a>
+    <a href="{{ route('dashboard') }}" class="brand"><strong>SIPS Sawit</strong></a>
     <nav>
-        <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}">Dashboard</a>
+        <a href="{{ route('dashboard') }}">Dashboard</a>
         <a href="{{ route('management.suppliers.index') }}" class="{{ request()->routeIs('management.suppliers.*') ? 'active' : '' }}">Data pemasok</a>
+        <a href="{{ route('management.reports.index') }}" class="{{ request()->routeIs('management.reports.*') ? 'active' : '' }}">Laporan audit</a>
         @if ($r === 'sustainability_officer')
-            <a href="{{ route('officer.documents.index') }}" class="{{ request()->routeIs('officer.documents.*') ? 'active' : '' }}">Review dokumen</a>
-            <a href="{{ route('officer.criteria.index') }}" class="{{ request()->routeIs('officer.criteria.index') ? 'active' : '' }}">Kriteria asesmen</a>
+            <a href="{{ route('officer.self-assessments.index') }}">Self-assessment</a>
+            <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
+            <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
             <a href="{{ route('officer.criteria.versions.index') }}" class="{{ request()->routeIs('officer.criteria.versions.*') ? 'active' : '' }}">Riwayat versi</a>
             <a href="{{ route('officer.traceability.index') }}" class="{{ request()->routeIs('officer.traceability.*') ? 'active' : '' }}">Traceability TBS</a>
         @endif

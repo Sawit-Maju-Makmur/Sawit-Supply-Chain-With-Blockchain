@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Officer;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\Supplier;
+use App\Services\SupplierStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,18 +69,9 @@ class DocumentReviewController extends Controller
                 return;
             }
 
+            $statusService = new SupplierStatusService();
             $reason = 'Dokumen '.$document->type.' ditolak: '.$validated['review_notes'];
-            $supplier->update([
-                'status' => Supplier::STATUS_INACTIVE,
-                'deactivation_reason' => $reason,
-                'deactivated_at' => now(),
-            ]);
-            $supplier->statusLogs()->create([
-                'user_id' => $request->user()->id,
-                'from_status' => Supplier::STATUS_ACTIVE,
-                'to_status' => Supplier::STATUS_INACTIVE,
-                'reason' => $reason,
-            ]);
+            $statusService->deactivate($supplier, $request, $reason);
         });
 
         return back()->with('success', $validated['status'] === 'approved'

@@ -2,31 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Supplier;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function edit()
+    /**
+     * Display the user's profile form.
+     */
+    public function edit(Request $request): View
     {
         return view('profile.edit', [
-            'user' => Auth::user(),
+            'user' => $request->user(),
         ]);
     }
 
-    public function update(Request $request)
+    /**
+     * Update the user's profile information.
+     */
+    public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
+        $user->fill($request->validated());
+        $emailChanged = $user->isDirty('email');
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
+        $isSupplier = EnsureUserHasRole::roleOf($user) === 'pemasok'
+            || (method_exists($user, 'hasRole') && $user->hasRole('pemasok'));
+
+        DB::transaction(function () use ($user, $emailChanged, $isSupplier): void {
+            $user->save();
+
+            if ($emailChanged && $isSupplier) {
+                Supplier::query()
+                    ->where('user_id', $user->id)
+                    ->update(['email' => $user->email]);
+            }
+        });
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'profile-updated')
+            ->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * Delete the user's account.
+     */
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
         ]);
 
-        $user->update($validated);
+        $user = $request->user();
 
-        return redirect()->route('profile.edit')->with('success', 'Profil berhasil diperbarui.');
+        Auth::logout();
+
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/');
     }
 }
