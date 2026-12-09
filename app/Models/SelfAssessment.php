@@ -12,8 +12,8 @@ class SelfAssessment extends Model
 {
     protected $fillable = [
         'supplier_id',
-        'lahan_id',
         'user_id',
+        'lahan_id',
         'answers',
         'tahun_tanam',
         'total_score',

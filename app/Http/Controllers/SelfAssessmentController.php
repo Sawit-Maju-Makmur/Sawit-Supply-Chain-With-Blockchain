@@ -41,9 +41,9 @@ class SelfAssessmentController extends Controller
         }
 
         return view('assessments.create', [
-            'supplier'   => $supplier,
-            'lahans'     => $lahans,
             'supplier' => $supplier,
+            'lahans' => $lahans,
+            'questions' => AssessmentQuestion::active()->ordered()->get()->groupBy('category'),
             'supplierOperable' => $supplier->isActive(),
             'lahans' => $lahans,
             'categories' => config('assessment.categories'),
@@ -108,6 +108,7 @@ class SelfAssessmentController extends Controller
 
         return view('assessments.show', [
             'assessment' => $assessment,
+            'answersByCategory' => $assessment->answersByCategory(),
             'categories' => config('assessment.categories'),
             'options' => config('assessment.options'),
         ]);
