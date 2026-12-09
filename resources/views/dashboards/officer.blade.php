@@ -150,26 +150,6 @@
                     </div>
                     <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                         <div class="bg-red-600 h-2 rounded-full transition-all" style="width: {{ $metrics['documents']['rejected_percent'] }}%"></div>
-                <div class="action-item">
-                    <div>
-                        <span class="action-name">Self-assessment pemasok</span>
-                        <span class="action-sub">Lihat seluruh jawaban formulir sustainability &amp; traceability</span>
-                    </div>
-                    <a href="{{ route('officer.self-assessments.index') }}" class="pill-link">Lihat</a>
-                </div>
-                <div class="action-item">
-                    <div>
-                        <span class="action-name">Review dokumen legalitas</span>
-                        <span class="action-sub">Setujui atau tolak dokumen pemasok</span>
-                        <span class="action-name">Traceability TBS</span>
-                        <span class="action-sub">Lacak asal, pengiriman, dan verifikasi batch TBS</span>
-                    </div>
-                    <a href="{{ route('officer.traceability.index') }}" class="pill-link">Lacak</a>
-                </div>
-                <div class="action-item">
-                    <div>
-                        <span class="action-name">Kriteria dan bobot asesmen</span>
-                        <span class="action-sub">Atur parameter Sustainability dan Traceability</span>
                     </div>
                 </div>
 
@@ -296,6 +276,28 @@
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Direktori Pemasok</p>
                                 <p class="text-[11px] text-emerald-700">Lihat seluruh profil & legalitas</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-800 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                    </a>
+
+                    <a href="{{ route('officer.self-assessments.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">📝</span>
+                            <div>
+                                <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Self-Assessment Pemasok</p>
+                                <p class="text-[11px] text-emerald-700">Lihat seluruh jawaban formulir sustainability &amp; traceability</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-800 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                    </a>
+
+                    <a href="{{ route('officer.traceability.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">🚚</span>
+                            <div>
+                                <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Traceability TBS</p>
+                                <p class="text-[11px] text-emerald-700">Lacak asal, pengiriman, dan verifikasi batch TBS</p>
                             </div>
                         </div>
                         <span class="text-xs font-bold text-emerald-800 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
