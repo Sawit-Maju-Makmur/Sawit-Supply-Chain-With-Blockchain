@@ -55,4 +55,3 @@ class Lahan extends Model
         return $this->hasMany(PengirimanTbs::class);
     }
 }
-    
