@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
@@ -29,21 +31,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
+
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -55,6 +48,36 @@ class User extends Authenticatable implements MustVerifyEmail
     public function supplier(): HasOne
     {
         return $this->hasOne(Supplier::class);
+    }
+
+    public function ensureSupplier(): Supplier
+    {
+        if ($this->relationLoaded('supplier') && $this->supplier) {
+            return $this->supplier;
+        }
+
+        $supplier = Supplier::where('user_id', $this->id)->first();
+        if ($supplier) {
+            return $supplier;
+        }
+
+        if ($this->email) {
+            $supplier = Supplier::where('email', $this->email)->first();
+            if ($supplier) {
+                $supplier->update(['user_id' => $this->id]);
+                return $supplier;
+            }
+        }
+
+        return Supplier::create([
+            'user_id' => $this->id,
+            'type'    => 'mandiri',
+            'name'    => $this->name ?? 'Pemasok',
+            'email'   => $this->email,
+            'phone'   => $this->phone,
+            'address' => $this->address,
+            'status'  => Supplier::STATUS_DRAFT,
+        ]);
     }
 
     public function getRoleAttribute(): ?string
@@ -77,3 +100,4 @@ class User extends Authenticatable implements MustVerifyEmail
         return null;
     }
 }
+

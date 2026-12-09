@@ -44,6 +44,12 @@ class Supplier extends Model
         return $this->hasMany(Lahan::class);
     }
 
+    /** @deprecated Gunakan lahans() */
+    public function plots(): HasMany
+    {
+        return $this->hasMany(Plot::class);
+    }
+
     public function selfAssessments(): HasMany
     {
         return $this->hasMany(SelfAssessment::class);
@@ -91,9 +97,23 @@ class Supplier extends Model
                             $expiry->whereNull('expires_at')
                                 ->orWhereDate('expires_at', '>=', today());
                         });
+                })->orWhereHas('plots.documents', function (Builder $documents) {
+                    $documents->where('status', 'approved')
+                        ->whereNotNull('file_path')
+                        ->where(function (Builder $expiry) {
+                            $expiry->whereNull('expires_at')
+                                ->orWhereDate('expires_at', '>=', today());
+                        });
                 });
             })
             ->whereDoesntHave('lahans.documents', function (Builder $documents) {
+                $documents->where(function (Builder $invalid) {
+                    $invalid->where('status', '!=', 'approved')
+                        ->orWhereNull('file_path')
+                        ->orWhereDate('expires_at', '<', today());
+                });
+            })
+            ->whereDoesntHave('plots.documents', function (Builder $documents) {
                 $documents->where(function (Builder $invalid) {
                     $invalid->where('status', '!=', 'approved')
                         ->orWhereNull('file_path')
@@ -114,7 +134,10 @@ class Supplier extends Model
     public function hasValidCertification(): bool
     {
         $documents = Document::query()
-            ->whereHas('lahan', fn (Builder $lahans) => $lahans->where('supplier_id', $this->getKey()));
+            ->where(function (Builder $query) {
+                $query->whereHas('lahan', fn (Builder $lahans) => $lahans->where('supplier_id', $this->getKey()))
+                    ->orWhereHas('plot', fn (Builder $plots) => $plots->where('supplier_id', $this->getKey()));
+            });
 
         return $documents->exists()
             && ! $documents->where(function (Builder $invalid) {

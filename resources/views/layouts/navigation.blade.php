@@ -20,6 +20,9 @@
                         <x-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
                             {{ __('Kelola Pemasok') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('management.reports.index')" :active="request()->routeIs('management.reports.*')">
+                            {{ __('Laporan Audit') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -80,6 +83,9 @@
             @if (Auth::user() && (Auth::user()->hasRole('management') || \App\Http\Middleware\EnsureUserHasRole::roleOf(Auth::user()) === 'management'))
                 <x-responsive-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
                     {{ __('Kelola Pemasok') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('management.reports.index')" :active="request()->routeIs('management.reports.*')">
+                    {{ __('Laporan Audit') }}
                 </x-responsive-nav-link>
             @endif
         </div>
