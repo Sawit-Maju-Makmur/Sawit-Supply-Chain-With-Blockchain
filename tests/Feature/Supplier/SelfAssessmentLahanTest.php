@@ -136,7 +136,7 @@ class SelfAssessmentLahanTest extends TestCase
         $this->assertDatabaseCount('self_assessments', 0);
     }
 
-    public function test_store_fills_nama_kebun_luas_lahan_and_lokasi_from_selected_lahan_and_ignores_tampered_inputs(): void
+    public function test_store_uses_selected_lahan_relation_and_ignores_tampered_snapshot_inputs(): void
     {
         $user = User::factory()->create(['role' => 'pemasok']);
         $supplier = $this->completeSupplierFor($user, 'Koperasi Sawit Amanah');
@@ -166,10 +166,10 @@ class SelfAssessmentLahanTest extends TestCase
         $response->assertRedirect(route('assessments.show', $assessment));
         $this->assertSame($lahan->id, $assessment->lahan_id);
         $this->assertSame($lahan->id, $assessment->lahan->id);
-        $this->assertSame('Koperasi Sawit Amanah', $assessment->nama_petani);
-        $this->assertSame('Kebun Inti Blok A', $assessment->nama_kebun);
-        $this->assertEquals(14.75, (float) $assessment->luas_lahan);
-        $this->assertSame('Kec. Minas, Siak', $assessment->lokasi);
+        $this->assertSame('Koperasi Sawit Amanah', $assessment->supplier->name);
+        $this->assertSame('Kebun Inti Blok A', $assessment->lahan->nama_kebun);
+        $this->assertEquals(14.75, (float) $assessment->lahan->luas_ha);
+        $this->assertSame('Kec. Minas, Siak', $assessment->lahan->lokasi);
         $this->assertSame(2017, (int) $assessment->tahun_tanam);
     }
 
@@ -183,6 +183,8 @@ class SelfAssessmentLahanTest extends TestCase
         $rendered = view('assessments.create', [
             'supplier' => $supplier,
             'lahans' => collect(),
+            'questions' => collect(),
+            'supplierOperable' => true,
             'categories' => config('assessment.categories'),
             'options' => config('assessment.options'),
         ])->render();
