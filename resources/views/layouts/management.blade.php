@@ -60,7 +60,6 @@
         <a href="{{ route('management.reports.index') }}" class="{{ request()->routeIs('management.reports.*') ? 'active' : '' }}">Laporan audit</a>
         @if ($r === 'sustainability_officer')
             <a href="{{ route('officer.self-assessments.index') }}">Self-assessment</a>
-            <a href="{{ route('officer.documents.index') }}">Review dokumen</a>
             <a href="{{ route('officer.criteria.index') }}">Kriteria asesmen</a>
             <a href="{{ route('officer.traceability.index') }}" class="{{ request()->routeIs('officer.traceability.*') ? 'active' : '' }}">Traceability TBS</a>
         @endif

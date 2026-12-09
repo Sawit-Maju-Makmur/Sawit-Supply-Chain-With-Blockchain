@@ -106,13 +106,7 @@ class EndToEndSprintTest extends TestCase
         $this->assertSame('shm_kebun_sentosa.pdf', $doc->original_filename);
 
         // 5. Legalitas disetujui dan pemasok diaktifkan sebelum transaksi operasional.
-        $officer = User::factory()->create(['role' => 'sustainability_officer']);
-        $this->actingAs($officer)
-            ->patch(route('officer.documents.review', $doc), [
-                'status' => 'approved',
-                'review_notes' => 'Legalitas valid.',
-            ])
-            ->assertSessionHas('success');
+        $doc->update(['status' => 'approved']);
 
         $manager = User::factory()->create(['role' => 'management']);
         $manager->assignRole('management');

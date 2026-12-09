@@ -52,7 +52,6 @@
             </div>
             <div class="mt-3 pt-3 border-t border-amber-50 text-xs text-amber-800/80 flex items-center justify-between">
                 <span>Proporsi: <strong>{{ $metrics['documents']['pending_percent'] }}%</strong></span>
-                <a href="{{ route('officer.documents.index') }}" class="font-bold underline hover:text-amber-950">Review &rarr;</a>
             </div>
         </div>
 
@@ -170,7 +169,6 @@
             </div>
             <div class="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500 flex justify-between">
                 <span>Total Dokumen: <strong>{{ $metrics['documents']['total'] }}</strong></span>
-                <a href="{{ route('officer.documents.index') }}" class="text-emerald-700 font-semibold hover:underline">Kelola &rarr;</a>
             </div>
         </div>
 
@@ -248,17 +246,6 @@
                     <span>⚡</span> Akses Cepat & Tugas
                 </h2>
                 <div class="space-y-2.5">
-                    <a href="{{ route('officer.documents.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
-                        <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">📄</span>
-                            <div>
-                                <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Verifikasi Dokumen</p>
-                                <p class="text-[11px] text-emerald-700">{{ $metrics['documents']['pending'] }} menunggu tindakan</p>
-                            </div>
-                        </div>
-                        <span class="text-xs font-bold text-emerald-800 group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-                    </a>
-
                     <a href="{{ route('officer.criteria.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
                             <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">⚖️</span>
@@ -559,12 +546,6 @@
                                        dusk="btn-detail-{{ $supplier->id }}"
                                        title="Lihat detail data pemasok">
                                         Detail
-                                    </a>
-                                    <a href="{{ route('officer.documents.index') }}"
-                                       class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 hover:bg-amber-100 font-semibold text-[11px] transition border border-amber-200"
-                                       dusk="btn-review-{{ $supplier->id }}"
-                                       title="Review dokumen legalitas">
-                                        Review
                                     </a>
                                 </div>
                             </td>
