@@ -14,6 +14,7 @@ class SelfAssessment extends Model
         'supplier_id',
         'user_id',
         'lahan_id',
+        'answers',
         'tahun_tanam',
         'total_score',
         'max_score',
@@ -23,6 +24,7 @@ class SelfAssessment extends Model
     ];
 
     protected $casts = [
+        'answers' => 'array',
         'percentage' => 'decimal:2',
     ];
 
@@ -146,5 +148,37 @@ class SelfAssessment extends Model
     public function getLevelInfoAttribute(): array
     {
         return self::levelFor((float) $this->percentage);
+    }
+
+    /**
+     * Nama petani diambil dari relasi supplier (kolom nama_petani telah dihapus dari tabel).
+     */
+    public function getNamaPetaniAttribute(): string
+    {
+        return $this->supplier?->name ?? '';
+    }
+
+    /**
+     * Nama kebun diambil dari relasi lahan (kolom nama_kebun telah dihapus dari tabel).
+     */
+    public function getNamaKebunAttribute(): string
+    {
+        return $this->lahan?->nama_kebun ?? '';
+    }
+
+    /**
+     * Lokasi diambil dari relasi lahan (kolom lokasi telah dihapus dari tabel).
+     */
+    public function getLokasiAttribute(): string
+    {
+        return $this->lahan?->lokasi ?? '';
+    }
+
+    /**
+     * Luas lahan diambil dari relasi lahan (kolom luas_lahan telah dihapus dari tabel).
+     */
+    public function getLuasLahanAttribute(): float
+    {
+        return (float) ($this->lahan?->luas_ha ?? 0);
     }
 }

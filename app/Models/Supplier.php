@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DocumentEligibilityService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -64,6 +65,38 @@ class Supplier extends Model
         return $this->hasMany(Plot::class);
     }
 
+    /**
+     * All land resources (lahan + plot) owned by this supplier.
+     * Unifies the Lahan/Plot silo so consumers don't need to check both.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Lahan|Plot>
+     */
+    public function landResources()
+    {
+        return $this->lahans()->get()->concat($this->plots()->get());
+    }
+
+    /**
+     * All documents attached to any land resource of this supplier.
+     */
+    public function landDocuments()
+    {
+        return Document::query()
+            ->where(function ($q) {
+                $q->whereHas('lahan', fn ($l) => $l->where('supplier_id', $this->getKey()))
+                  ->orWhereHas('plot', fn ($p) => $p->where('supplier_id', $this->getKey()));
+            })
+            ->get();
+    }
+
+    /**
+     * Total count of land resources (lahan + plot).
+     */
+    public function landCount(): int
+    {
+        return (int) $this->lahans()->count() + (int) $this->plots()->count();
+    }
+
     public function selfAssessments(): HasMany
     {
         return $this->hasMany(SelfAssessment::class);
@@ -106,55 +139,7 @@ class Supplier extends Model
 
     public function scopeOperable(Builder $query): Builder
     {
-        $currentDocument = function (Builder $documents, string $ownerColumn): void {
-            $documents->whereNotExists(function ($newer) use ($ownerColumn) {
-                $newer->selectRaw('1')
-                    ->from('documents as newer_documents')
-                    ->whereColumn('newer_documents.type', 'documents.type')
-                    ->whereColumn('newer_documents.'.$ownerColumn, 'documents.'.$ownerColumn)
-                    ->whereColumn('newer_documents.id', '>', 'documents.id');
-            });
-        };
-
-        return $query
-            ->where('status', self::STATUS_ACTIVE)
-            ->where(function (Builder $q) use ($currentDocument) {
-                $q->whereHas('lahans.documents', function (Builder $documents) use ($currentDocument) {
-                    $currentDocument($documents, 'lahan_id');
-                    $documents->where('status', 'approved')
-                        ->whereNotNull('file_path')
-                        ->where(function (Builder $expiry) {
-                            $expiry->whereNull('expires_at')
-                                ->orWhereDate('expires_at', '>=', today());
-                        });
-                })->orWhereHas('plots.documents', function (Builder $documents) use ($currentDocument) {
-                    $documents->whereNull('documents.lahan_id');
-                    $currentDocument($documents, 'plot_id');
-                    $documents->where('status', 'approved')
-                        ->whereNotNull('file_path')
-                        ->where(function (Builder $expiry) {
-                            $expiry->whereNull('expires_at')
-                                ->orWhereDate('expires_at', '>=', today());
-                        });
-                });
-            })
-            ->whereDoesntHave('lahans.documents', function (Builder $documents) use ($currentDocument) {
-                $currentDocument($documents, 'lahan_id');
-                $documents->where(function (Builder $invalid) {
-                    $invalid->where('status', '!=', 'approved')
-                        ->orWhereNull('file_path')
-                        ->orWhereDate('expires_at', '<', today());
-                });
-            })
-            ->whereDoesntHave('plots.documents', function (Builder $documents) use ($currentDocument) {
-                $documents->whereNull('documents.lahan_id');
-                $currentDocument($documents, 'plot_id');
-                $documents->where(function (Builder $invalid) {
-                    $invalid->where('status', '!=', 'approved')
-                        ->orWhereNull('file_path')
-                        ->orWhereDate('expires_at', '<', today());
-                });
-            });
+        return (new DocumentEligibilityService())->scopeOperable($query);
     }
 
     /**
@@ -163,46 +148,15 @@ class Supplier extends Model
      */
     public function isActive(): bool
     {
-        return $this->status === self::STATUS_ACTIVE && $this->hasValidCertification();
+        return (new DocumentEligibilityService())->isSupplierOperable($this);
     }
 
     public function hasValidCertification(): bool
     {
-        $documents = Document::query()
-            ->where(function (Builder $query) {
-                $query->whereHas('lahan', fn (Builder $lahans) => $lahans->where('supplier_id', $this->getKey()))
-                    ->orWhereHas('plot', fn (Builder $plots) => $plots->where('supplier_id', $this->getKey()));
-            })
-            ->orderByDesc('documents.id')
-            ->get()
-            ->unique(function (Document $document): string {
-                $owner = $document->lahan_id !== null
-                    ? 'lahan:'.$document->lahan_id
-                    : 'plot:'.$document->plot_id;
-
-                return $owner.':'.$document->type;
-            })
-            ->values();
-
-        return $documents->isNotEmpty()
-            && $documents->every(fn (Document $document): bool => $document->status === 'approved'
-                && filled($document->file_path)
-                && ($document->expires_at === null || ! $document->expires_at->lt(today())));
-    }
-
-    public function getTypeLabelAttribute(): string
-    {
-        return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
-    }
-
-    public function getStatusLabelAttribute(): string
-    {
-        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+        return (new DocumentEligibilityService())->hasValidCertification($this);
     }
 
     /**
-     * Daftar label field Profil Usaha wajib yang masih kosong.
-     *
      * @return list<string>
      */
     public function missingProfileFields(): array
@@ -221,6 +175,16 @@ class Supplier extends Model
     public function isProfileComplete(): bool
     {
         return $this->missingProfileFields() === [];
+    }
+
+    public function getTypeLabelAttribute(): string
+    {
+        return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
     }
 
     public function formattedLocation(): string
