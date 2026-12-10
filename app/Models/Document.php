@@ -20,12 +20,16 @@ class Document extends Model
         'original_filename',
         'status',
         'expires_at',
+        'reviewed_by',
+        'reviewed_at',
+        'review_notes',
     ];
 
     protected function casts(): array
     {
         return [
             'expires_at' => 'date',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -61,4 +65,10 @@ class Document extends Model
         return $this->belongsTo(Plot::class);
     }
 
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
 }
+

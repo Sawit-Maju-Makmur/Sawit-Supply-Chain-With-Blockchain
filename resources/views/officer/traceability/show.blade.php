@@ -219,7 +219,7 @@
                                     <td>{{ $document->expires_at?->format('d/m/Y') ?? 'Tidak dicantumkan' }}</td>
                                     <td>
                                         @if ($document->file_path)
-                                            <a href="{{ route('officer.traceability.documents.download', $document) }}">Lihat dokumen</a>
+                                            <a href="{{ route('officer.documents.download', $document) }}">Lihat dokumen</a>
                                         @else
                                             <span class="mut">Belum tersedia</span>
                                         @endif
