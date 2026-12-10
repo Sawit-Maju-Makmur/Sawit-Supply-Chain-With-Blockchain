@@ -4,14 +4,11 @@ namespace App\Http\Controllers\Officer;
 
 use App\Http\Controllers\Controller;
 use App\Models\AssessmentCriterion;
-use App\Models\Document;
 use App\Models\PengirimanTbs;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TraceabilityController extends Controller
 {
@@ -67,7 +64,7 @@ class TraceabilityController extends Controller
     public function show(PengirimanTbs $pengirimanTbs): View
     {
         $pengirimanTbs->load([
-            'lahan.documents',
+            'lahan.documents.reviewedBy',
             'lahan.supplier.latestSelfAssessment',
             'lahan.supplier',
             'supplier',
@@ -92,16 +89,6 @@ class TraceabilityController extends Controller
             'traceabilityCriteria',
             'traceabilityEvaluation',
         ));
-    }
-
-    public function downloadDocument(Document $document): StreamedResponse
-    {
-        abort_unless($document->file_path && Storage::disk('local')->exists($document->file_path), 404);
-
-        return Storage::disk('local')->download(
-            $document->file_path,
-            basename($document->original_filename ?: $document->file_path),
-        );
     }
 
     public function updateStatus(Request $request, PengirimanTbs $pengirimanTbs): RedirectResponse

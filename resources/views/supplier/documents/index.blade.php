@@ -42,6 +42,9 @@
                                              Status: {{ \App\Models\Document::STATUSES[$document->status] ?? ucfirst($document->status) }}
                                              · Kedaluwarsa: {{ $document->expires_at?->format('d/m/Y') ?? 'Tidak dicantumkan' }}
                                         </p>
+                                        @if ($document->review_notes)
+                                            <p class="mt-1 text-sm text-rose-700">Catatan officer: {{ $document->review_notes }}</p>
+                                        @endif
                                     </div>
                                     @if ($document->file_path)
                                         <a href="{{ route('pemasok.documents.download', $document) }}" class="text-sm font-semibold text-emerald-800 underline">Unduh {{ $document->original_filename ?: 'berkas' }}</a>
