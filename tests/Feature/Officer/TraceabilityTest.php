@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\PengirimanTbsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TraceabilityTest extends TestCase
@@ -83,6 +84,20 @@ class TraceabilityTest extends TestCase
             ->assertSee('leaflet.css')
             ->assertSee('leaflet.js')
             ->assertSee('height:360px');
+    }
+
+    public function test_officer_can_download_legal_documents_from_traceability(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('certificate.pdf', 'certificate');
+
+        $officer = $this->userWithRole('sustainability_officer');
+        $pengiriman = $this->pengiriman();
+        $document = Document::where('lahan_id', $pengiriman->lahan_id)->firstOrFail();
+
+        $this->actingAs($officer)
+            ->get(route('officer.traceability.documents.download', $document))
+            ->assertDownload('certificate.pdf');
     }
 
     public function test_officer_can_record_arrival_and_verification_timestamps(): void

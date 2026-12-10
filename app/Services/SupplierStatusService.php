@@ -10,12 +10,8 @@ use Illuminate\Http\Request;
 /**
  * Centralised supplier status transitions.
  *
- * Previously split between:
- *   - DocumentReviewController::review() (rejection deactivates supplier)
- *   - SupplierController::updateStatus() (management activate/deactivate)
- *
- * Both callers now delegate here so status changes, reasons, and audit logs
- * are always consistent.
+ * SupplierController::updateStatus() delegates here so status changes,
+ * reasons, and audit logs are always consistent.
  */
 class SupplierStatusService
 {
