@@ -15,6 +15,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('self_assessments')) {
+            return;
+        }
+
         // 1. Tambah kolom relasi ke lahans (hanya jika belum ada)
         if (! Schema::hasColumn('self_assessments', 'lahan_id')) {
             Schema::table('self_assessments', function (Blueprint $table) {
@@ -73,7 +77,7 @@ return new class extends Migration
             });
         }
 
-        foreach (['nama_petani', 'nama_kebun', 'lokasi', 'luas_lahan'] as $col) {
+        foreach (['nama_petani', 'nama_kebun', 'lokasi'] as $col) {
             if (! Schema::hasColumn('self_assessments', $col)) {
                 Schema::table('self_assessments', function (Blueprint $table) use ($col) {
                     $table->string($col, $col === 'lokasi' ? 255 : 100)->default('');

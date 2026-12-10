@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('self_assessments') && ! Schema::hasColumn('self_assessments', 'answers')) {
             Schema::table('self_assessments', function (Blueprint $table) {
-                $table->json('answers')->after('tahun_tanam');
+                $table->json('answers')->nullable()->after('tahun_tanam');
             });
         }
     }
