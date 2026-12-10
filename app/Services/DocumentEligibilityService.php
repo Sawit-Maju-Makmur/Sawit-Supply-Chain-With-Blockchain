@@ -15,6 +15,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *   - Supplier::scopeOperable()
  *   - HarvestController::startShipment()
  *   - TraceabilityController::index()/show()/updateStatus()
+ *   - DocumentReviewController::review()
  *
  * All consumers below delegate to this single source of truth.
  */
