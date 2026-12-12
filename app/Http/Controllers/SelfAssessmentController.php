@@ -51,7 +51,7 @@ class SelfAssessmentController extends Controller
         ]);
     }
 
-    public function store(StoreSelfAssessmentRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $supplier = $request->user()->ensureSupplier();
 
@@ -72,11 +72,14 @@ class SelfAssessmentController extends Controller
         $answers = $validated['answers'];
         unset($validated['answers']);
 
+        $result = SelfAssessment::calculate($answers);
+
         $validated['supplier_id'] = $supplier->id;
         $validated['user_id'] = $request->user()->id;
         $validated['lahan_id'] = $lahan->id;
+        $validated['answers'] = $answers;
 
-        $assessment = SelfAssessment::submit($validated, $answers);
+        $assessment = SelfAssessment::create($validated + $result);
 
         return redirect()
             ->route('assessments.show', $assessment)
