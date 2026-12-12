@@ -28,6 +28,14 @@ class SupplierOnboardingService
             return $supplier;
         }
 
+        if ($user->email) {
+            $supplier = Supplier::where('email', $user->email)->first();
+            if ($supplier) {
+                $supplier->update(['user_id' => $user->id]);
+                return $supplier;
+            }
+        }
+
         return $this->createForUser($user);
     }
 
