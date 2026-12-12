@@ -33,9 +33,13 @@ class RoleService
             }
         }
 
-        // Fall back to the legacy role column.
-        if (!empty($user->role)) {
-            return (string) $user->role;
+        // Fall back to the legacy role column without triggering User::getRoleAttribute().
+        $rawRole = method_exists($user, 'getAttributes')
+            ? ($user->getAttributes()['role'] ?? null)
+            : ($user->role ?? null);
+
+        if (!empty($rawRole)) {
+            return $rawRole instanceof \BackedEnum ? $rawRole->value : (string) $rawRole;
         }
 
         return null;
