@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\AssessmentQuestion;
+use App\Models\Lahan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,8 +16,17 @@ class StoreSelfAssessmentRequest extends FormRequest
 
     public function rules(): array
     {
+        $supplier = $this->user()?->supplier()->first();
+        if (
+            ! $supplier
+            || ! $supplier->isProfileComplete()
+            || ! Lahan::query()->where('supplier_id', $supplier->id)->exists()
+        ) {
+            return [];
+        }
+
         $rules = [
-            'lahan_id'    => ['required', 'integer', Rule::exists('lahans', 'id')],
+            'lahan_id'    => ['required', 'integer'],
             'tahun_tanam' => ['nullable', 'integer', 'between:1980,' . date('Y')],
             'catatan'     => ['nullable', 'string', 'max:1000'],
         ];

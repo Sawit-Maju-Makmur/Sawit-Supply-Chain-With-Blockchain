@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AssessmentCriterion extends Model
 {
     public const CATEGORY_SUSTAINABILITY = 'sustainability';
+
     public const CATEGORY_TRACEABILITY = 'traceability';
 
     public const CATEGORIES = [
