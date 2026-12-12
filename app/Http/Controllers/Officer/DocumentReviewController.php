@@ -8,6 +8,7 @@ use App\Models\Supplier;
 use App\Notifications\DocumentRejected;
 use App\Notifications\DocumentApproved;
 use App\Notifications\SupplierStatusChanged;
+use App\Services\SupplierStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +83,7 @@ class DocumentReviewController extends Controller
                 return;
             }
 
+            $statusService = new SupplierStatusService();
             $reason = 'Dokumen '.$document->type.' ditolak: '.$validated['review_notes'];
             $fromStatus = $supplier->status;
 
@@ -105,6 +107,7 @@ class DocumentReviewController extends Controller
                     reason: $reason,
                 ));
             }
+            $statusService->deactivate($supplier, $request, $reason);
         });
 
         return back()->with('success', $validated['status'] === 'approved'

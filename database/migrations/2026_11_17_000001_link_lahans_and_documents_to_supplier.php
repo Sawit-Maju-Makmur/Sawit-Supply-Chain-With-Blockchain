@@ -16,11 +16,20 @@ return new class extends Migration
             });
         }
 
-        // 2. Tambah supplier_id di lahans jika belum ada
-        if (Schema::hasTable('lahans') && ! Schema::hasColumn('lahans', 'supplier_id')) {
-            Schema::table('lahans', function (Blueprint $table) {
-                $table->foreignId('supplier_id')->nullable()->after('id')->constrained('suppliers')->cascadeOnDelete();
-            });
+        // 2. Tambah supplier_id di lahans jika belum ada, dan pasang FK constraint
+        if (Schema::hasTable('lahans') && Schema::hasTable('suppliers')) {
+            if (! Schema::hasColumn('lahans', 'supplier_id')) {
+                Schema::table('lahans', function (Blueprint $table) {
+                    $table->foreignId('supplier_id')->nullable()->after('id')->constrained('suppliers')->cascadeOnDelete();
+                });
+            } else {
+                // Column exists (created by create_lahans_table) but FK may not — add constraint
+                try {
+                    DB::statement('ALTER TABLE `lahans` ADD CONSTRAINT `lahans_supplier_id_foreign` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE CASCADE');
+                } catch (\Exception $e) {
+                    // Constraint likely already exists; ignore
+                }
+            }
         }
 
         // 3. Tambah lahan_id di documents jika belum ada & ubah plot_id jadi nullable
@@ -96,9 +105,13 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('lahans') && Schema::hasColumn('lahans', 'supplier_id')) {
-            Schema::table('lahans', function (Blueprint $table) {
-                $table->dropConstrainedForeignId('supplier_id');
-            });
+            try {
+                Schema::table('lahans', function (Blueprint $table) {
+                    $table->dropConstrainedForeignId('supplier_id');
+                });
+            } catch (\Exception $e) {
+                // FK constraint may not exist (column created without it); ignore
+            }
         }
 
         if (Schema::hasTable('suppliers') && Schema::hasColumn('suppliers', 'nib')) {

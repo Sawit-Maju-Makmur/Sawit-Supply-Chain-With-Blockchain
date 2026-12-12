@@ -10,7 +10,7 @@
     @php $info = $assessment->level_info; @endphp
 
     <h1 class="page-title">Hasil Evaluasi Kepatuhan</h1>
-    <p class="page-sub">{{ $assessment->nama_kebun }} · {{ $assessment->nama_petani }}</p>
+    <p class="page-sub">{{ $assessment->lahan?->nama_kebun ?? '(kebun dihapus)' }} · {{ $assessment->supplier->name }}</p>
 
     <div class="card">
         <div class="result">
@@ -31,27 +31,29 @@
     <div class="card">
         <h2>Data Kebun</h2>
         <ul class="detail-list">
-            <li><span>Nama Petani</span><b>{{ $assessment->nama_petani }}</b></li>
-            <li><span>Nama Kebun</span><b>{{ $assessment->nama_kebun }}</b></li>
-            <li><span>Lokasi</span><b>{{ $assessment->lokasi }}</b></li>
-            <li><span>Luas Lahan</span><b>{{ $assessment->luas_lahan }} Ha</b></li>
+            <li><span>Nama Petani</span><b>{{ $assessment->supplier->name }}</b></li>
+            <li><span>Nama Kebun</span><b>{{ $assessment->lahan?->nama_kebun ?? '(kebun dihapus)' }}</b></li>
+            <li><span>Lokasi</span><b>{{ $assessment->lahan?->lokasi ?? '-' }}</b></li>
+            <li><span>Luas Lahan</span><b>{{ $assessment->lahan?->luas_ha ?? '-' }} Ha</b></li>
             <li><span>Tahun Tanam</span><b>{{ $assessment->tahun_tanam ?? '-' }}</b></li>
             <li><span>Tanggal Pengisian</span><b>{{ $assessment->created_at->translatedFormat('d F Y, H:i') }}</b></li>
         </ul>
     </div>
 
-    @foreach ($categories as $category)
+    @foreach ($categories as $categoryKey => $categoryTitle)
+        @php $rows = $answersByCategory[$categoryKey] ?? collect(); @endphp
+        @continue($rows->isEmpty())
+
         <div class="card">
-            <h2>{{ $category['title'] }}</h2>
+            <h2>{{ $categoryTitle }}</h2>
             <ul class="detail-list">
-                @foreach ($category['questions'] as $key => $text)
+                @foreach ($rows as $row)
                     @php
-                        $ans = $assessment->answers[$key] ?? 'tidak';
-                        $cls = ['ya' => 'badge-high', 'sebagian' => 'badge-medium', 'tidak' => 'badge-low'][$ans];
+                        $cls = ['ya' => 'badge-high', 'sebagian' => 'badge-medium', 'tidak' => 'badge-low'][$row->answer] ?? 'badge-low';
                     @endphp
                     <li>
-                        <span>{{ $text }}</span>
-                        <span class="badge {{ $cls }}">{{ $options[$ans]['label'] }}</span>
+                        <span>{{ $row->question->question }}</span>
+                        <span class="badge {{ $cls }}">{{ $options[$row->answer]['label'] ?? $row->answer }}</span>
                     </li>
                 @endforeach
             </ul>

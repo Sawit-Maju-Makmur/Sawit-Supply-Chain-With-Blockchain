@@ -8,6 +8,8 @@ use App\Http\Requests\Management\UpdateSupplierStatusRequest;
 use App\Models\Document;
 use App\Models\Supplier;
 use App\Notifications\SupplierStatusChanged;
+use App\Services\DocumentEligibilityService;
+use App\Services\SupplierStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -49,7 +51,7 @@ class SupplierController extends Controller
     // AC3: detail pemasok (data, lahan, ringkasan dokumen, riwayat status)
     public function show(Request $request, Supplier $supplier)
     {
-        $supplier->load(['lahans.documents', 'plots.documents', 'statusLogs.actor', 'latestSelfAssessment']);
+        $supplier->load(['lahans.documents', 'plots.documents', 'statusLogs.actor', 'latestSelfAssessment.lahan']);
         $hasValidCertification = $supplier->hasValidCertification();
 
         $documentSummary = Document::query()
@@ -73,13 +75,23 @@ class SupplierController extends Controller
     public function updateStatus(UpdateSupplierStatusRequest $request, Supplier $supplier)
     {
         $new = $request->validated('status');
+        $statusService = new SupplierStatusService();
 
         if ($supplier->status === $new) {
             return back()->with('error', 'Pemasok sudah berstatus '.strtolower(Supplier::STATUSES[$new]).'.');
         }
 
-        if ($new === Supplier::STATUS_ACTIVE && ! $supplier->hasValidCertification()) {
-            return back()->with('error', 'Pemasok belum dapat diaktifkan karena semua dokumen legalitas harus disetujui dan belum kedaluwarsa.');
+        try {
+            DB::transaction(function () use ($supplier, $new, $request, $statusService): void {
+                if ($new === Supplier::STATUS_ACTIVE) {
+                    $statusService->activate($supplier, $request);
+                } else {
+                    $reason = $request->validated('reason');
+                    $statusService->deactivate($supplier, $request, $reason);
+                }
+            });
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
         $reason = $request->validated('reason');

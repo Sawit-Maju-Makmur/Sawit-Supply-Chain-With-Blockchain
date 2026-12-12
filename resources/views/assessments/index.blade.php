@@ -39,9 +39,9 @@
                         @foreach ($assessments as $a)
                             <tr>
                                 <td>{{ $assessments->firstItem() + $loop->index }}</td>
-                                <td>{{ $a->nama_petani }}</td>
-                                <td>{{ $a->nama_kebun }}</td>
-                                <td>{{ $a->luas_lahan }}</td>
+                                <td>{{ $supplier->name }}</td>
+                                <td>{{ $a->lahan?->nama_kebun ?? '(kebun dihapus)' }}</td>
+                                <td>{{ $a->lahan?->luas_ha ?? '-' }}</td>
                                 <td>{{ rtrim(rtrim(number_format($a->percentage, 2), '0'), '.') }}%</td>
                                 <td><span class="badge {{ $a->level_info['class'] }}">{{ $a->level }}</span></td>
                                 <td>{{ $a->created_at->format('d/m/Y') }}</td>
