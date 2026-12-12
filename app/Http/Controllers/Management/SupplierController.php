@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Requests\Management\UpdateSupplierStatusRequest;
 use App\Models\Document;
 use App\Models\Supplier;
+use App\Notifications\SupplierStatusChanged;
 use App\Services\DocumentEligibilityService;
 use App\Services\SupplierStatusService;
 use Illuminate\Http\Request;
@@ -92,6 +93,35 @@ class SupplierController extends Controller
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        $reason = $request->validated('reason');
+
+        DB::transaction(function () use ($supplier, $new, $reason, $request) {
+            $from = $supplier->status;
+
+            $supplier->update([
+                'status' => $new,
+                'deactivation_reason' => $new === Supplier::STATUS_INACTIVE ? $reason : null,
+                'deactivated_at' => $new === Supplier::STATUS_INACTIVE ? now() : null,
+            ]);
+
+            $supplier->statusLogs()->create([
+                'user_id' => $request->user()->id,
+                'from_status' => $from,
+                'to_status' => $new,
+                'reason' => $reason,
+            ]);
+
+            // ── Kirim notifikasi perubahan status ke pemasok ─────────────────────
+            $supplier->load('user');
+            if ($supplier->user) {
+                $supplier->user->notify(new SupplierStatusChanged(
+                    fromStatus: $from,
+                    toStatus: $new,
+                    reason: $reason,
+                ));
+            }
+        });
 
         return back()->with('success', $new === Supplier::STATUS_ACTIVE
             ? 'Pemasok berhasil diaktifkan.'
