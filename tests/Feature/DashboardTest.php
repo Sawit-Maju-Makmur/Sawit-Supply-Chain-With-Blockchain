@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\LandArea;
-use App\Models\Plot;
+use App\Models\PengirimanTbs;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,7 +107,7 @@ class DashboardTest extends TestCase
             ->assertSee('SHM');
     }
 
-    public function test_exporter_dashboard_shows_live_document_statuses(): void
+    public function test_exporter_dashboard_prioritizes_live_shipment_operations(): void
     {
         $exporter = User::factory()->create(['role' => 'eksportir_importir']);
         $supplier = Supplier::factory()->create(['name' => 'Pemasok Ekspor']);
@@ -121,12 +121,52 @@ class DashboardTest extends TestCase
         ]);
         Document::create(['lahan_id' => $lahan->id, 'type' => 'SHM', 'status' => 'rejected']);
 
+        foreach ([
+            'dipanen' => 100,
+            'dalam_perjalanan' => 200,
+            'tiba_di_mill' => 300,
+            'terverifikasi' => 600,
+        ] as $status => $weight) {
+            PengirimanTbs::create([
+                'kode_batch' => 'TBS-DASH-'.$status,
+                'lahan_id' => $lahan->id,
+                'supplier_id' => $supplier->id,
+                'tanggal_panen' => today(),
+                'berat_tbs_kg' => $weight,
+                'status_pengiriman' => $status,
+            ]);
+        }
+
         $this->actingAs($exporter)
             ->get(route('eksportir.dashboard'))
             ->assertOk()
-            ->assertViewHas('documentCount', 1)
-            ->assertViewHas('rejectedDocumentCount', 1)
-            ->assertSee('Pemasok Ekspor')
-            ->assertSee('Ditolak');
+            ->assertViewHas('waitingDepartureCount', 1)
+            ->assertViewHas('inTransitCount', 1)
+            ->assertViewHas('awaitingVerificationCount', 1)
+            ->assertViewHas('readyForExportCount', 1)
+            ->assertViewHas('readyForExportWeightKg', fn ($weight) => (float) $weight === 600.0)
+            ->assertViewHas('shipmentsNeedingAttention', fn ($shipments) => $shipments->count() === 2)
+            ->assertViewHas('readyShipments', fn ($shipments) => $shipments->count() === 1)
+            ->assertSee('Monitoring batch TBS')
+            ->assertSee('TBS-DASH-terverifikasi')
+            ->assertSee('Volume batch siap ekspor')
+            ->assertSee('Aksi tertahan: legalitas pemasok belum memenuhi syarat.')
+            ->assertDontSee('Dokumen terbaru')
+            ->assertDontSee('Ditolak');
+    }
+
+    public function test_exporter_dashboard_explains_empty_shipment_queues(): void
+    {
+        $exporter = User::factory()->create(['role' => 'eksportir_importir']);
+
+        $this->actingAs($exporter)
+            ->get(route('eksportir.dashboard'))
+            ->assertOk()
+            ->assertViewHas('waitingDepartureCount', 0)
+            ->assertViewHas('inTransitCount', 0)
+            ->assertViewHas('awaitingVerificationCount', 0)
+            ->assertViewHas('readyForExportCount', 0)
+            ->assertSee('Batch baru akan muncul di antrean setelah pemasok memulai pengiriman.')
+            ->assertSee('Belum ada batch terverifikasi.');
     }
 }
