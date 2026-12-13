@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Exporter\ExporterController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
+use App\Http\Controllers\Management\DashboardController as ManagementDashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
@@ -15,8 +16,12 @@ use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('landing');
+})->name('home');
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -41,7 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/sustainability/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('sustainability.dashboard');
 
-    Route::get('/management/dashboard', [DashboardController::class, 'management'])
+    Route::get('/management/dashboard', [ManagementDashboardController::class, 'index'])
         ->middleware('role:management')->name('management.dashboard');
 
     Route::get('/eksportir/dashboard', [DashboardController::class, 'exporter'])
