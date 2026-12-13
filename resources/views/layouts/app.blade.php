@@ -390,6 +390,10 @@
                     @if (auth()->user()->role === 'sustainability_officer' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('sustainability_officer')))
                         <a class="nav-link" href="{{ route('officer.traceability.index') }}">Traceability TBS</a>
                     @endif
+                    @if (auth()->user()->role === 'eksportir_importir' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('eksportir_importir')))
+                        <a class="nav-link" href="{{ route('eksportir.traceability.index') }}">Traceability TBS</a>
+                        <a class="nav-link" href="{{ route('eksportir.scan.form') }}">Pindai QR</a>
+                    @endif
                     <a class="nav-link" href="{{ route('profile.edit') }}">Profil</a>
 
                     {{-- ── Ikon Lonceng Notifikasi ─────────────────────────── --}}
