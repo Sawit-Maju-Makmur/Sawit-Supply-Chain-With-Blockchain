@@ -15,7 +15,6 @@ class SelfAssessment extends Model
         'user_id',
         'lahan_id',
         'tahun_tanam',
-        'answers',
         'total_score',
         'max_score',
         'percentage',
@@ -24,7 +23,6 @@ class SelfAssessment extends Model
     ];
 
     protected $casts = [
-        'answers' => 'array',
         'percentage' => 'decimal:2',
     ];
 
@@ -70,9 +68,9 @@ class SelfAssessment extends Model
 
         return [
             'total_score' => $total,
-            'max_score'   => $max,
-            'percentage'  => $percentage,
-            'level'       => self::levelFor($percentage)['label'],
+            'max_score' => $max,
+            'percentage' => $percentage,
+            'level' => self::levelFor($percentage)['label'],
         ];
     }
 
@@ -80,8 +78,8 @@ class SelfAssessment extends Model
      * Simpan satu pengisian formulir: baris self_assessments + satu baris
      * self_assessment_answers untuk setiap pertanyaan aktif.
      *
-     * @param  array<string,mixed>   $attributes  supplier_id, lahan_id, user_id, tahun_tanam, catatan
-     * @param  array<string,string>  $answers     ['question_key' => 'ya|sebagian|tidak']
+     * @param  array<string,mixed>  $attributes  supplier_id, lahan_id, user_id, tahun_tanam, catatan
+     * @param  array<string,string>  $answers  ['question_key' => 'ya|sebagian|tidak']
      */
     public static function submit(array $attributes, array $answers): self
     {
@@ -95,12 +93,12 @@ class SelfAssessment extends Model
                 $answer = $answers[$question->question_key] ?? 'tidak';
 
                 return [
-                    'self_assessment_id'     => $assessment->id,
+                    'self_assessment_id' => $assessment->id,
                     'assessment_question_id' => $question->id,
-                    'answer'                 => $answer,
-                    'score'                  => $options[$answer]['score'] ?? 0,
-                    'created_at'             => $now,
-                    'updated_at'             => $now,
+                    'answer' => $answer,
+                    'score' => $options[$answer]['score'] ?? 0,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
             })->all();
 

@@ -14,8 +14,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RoleSeeder::class);
+
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->info('Demo data skipped outside local/testing environments.');
+
+            return;
+        }
+
         $this->call([
-            RoleSeeder::class,
             SupplierDemoSeeder::class,
             PengirimanTbsSeeder::class,
         ]);

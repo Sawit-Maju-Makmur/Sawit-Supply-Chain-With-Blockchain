@@ -23,39 +23,43 @@ class RoleSeeder extends Seeder
         // ── Roles ─────────────────────────────────────────────────────────
         $roles = [
             'sustainability_officer' => 'Sustainability Officer',
-            'pemasok'                => 'Pemasok',
-            'management'             => 'Management',
-            'eksportir_importir'     => 'Eksportir / Impor',
+            'pemasok' => 'Pemasok',
+            'management' => 'Management',
+            'eksportir_importir' => 'Eksportir / Impor',
         ];
 
         foreach ($roles as $name => $label) {
             Role::firstOrCreate(['name' => $name]);
         }
 
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         // ── Demo users ────────────────────────────────────────────────────
         $demoUsers = [
             [
-                'name'     => 'Officer Demo',
-                'email'    => 'officer@sawit.test',
-                'role'     => 'sustainability_officer',
+                'name' => 'Officer Demo',
+                'email' => 'officer@sawit.test',
+                'role' => 'sustainability_officer',
                 'password' => 'password123',
             ],
             [
-                'name'     => 'Management Demo',
-                'email'    => 'management@sawit.test',
-                'role'     => 'management',
+                'name' => 'Management Demo',
+                'email' => 'management@sawit.test',
+                'role' => 'management',
                 'password' => 'password123',
             ],
             [
-                'name'     => 'Eksportir Demo',
-                'email'    => 'eksportir@sawit.test',
-                'role'     => 'eksportir_importir',
+                'name' => 'Eksportir Demo',
+                'email' => 'eksportir@sawit.test',
+                'role' => 'eksportir_importir',
                 'password' => 'password123',
             ],
             [
-                'name'     => 'Pemasok Demo',
-                'email'    => 'pemasok@sawit.test',
-                'role'     => 'pemasok',
+                'name' => 'Pemasok Demo',
+                'email' => 'pemasok@sawit.test',
+                'role' => 'pemasok',
                 'password' => 'password123',
             ],
         ];
@@ -64,9 +68,9 @@ class RoleSeeder extends Seeder
             $user = User::firstOrCreate(
                 ['email' => $data['email']],
                 [
-                    'name'            => $data['name'],
-                    'role'            => $data['role'],
-                    'password'        => Hash::make($data['password']),
+                    'name' => $data['name'],
+                    'role' => $data['role'],
+                    'password' => Hash::make($data['password']),
                     'email_verified_at' => now(),
                 ]
             );

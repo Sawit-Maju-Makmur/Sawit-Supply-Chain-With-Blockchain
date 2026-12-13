@@ -11,9 +11,14 @@ class LandAreaTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function supplierUser(): User
+    {
+        return User::factory()->create(['role' => 'pemasok']);
+    }
+
     public function test_create_page_can_be_rendered(): void
     {
-        $response = $this->get(route('land-areas.create'));
+        $response = $this->actingAs($this->supplierUser())->get(route('land-areas.create'));
 
         $response->assertStatus(200);
         $response->assertViewIs('land_areas.create');
@@ -27,7 +32,8 @@ class LandAreaTest extends TestCase
 
     public function test_validation_fails_when_fields_are_missing(): void
     {
-        $response = $this->from(route('land-areas.create'))
+        $response = $this->actingAs($this->supplierUser())
+            ->from(route('land-areas.create'))
             ->post(route('land-areas.store'), []);
 
         $response->assertRedirect(route('land-areas.create'));
@@ -36,7 +42,8 @@ class LandAreaTest extends TestCase
 
     public function test_validation_fails_when_coordinates_is_not_valid_json(): void
     {
-        $response = $this->from(route('land-areas.create'))
+        $response = $this->actingAs($this->supplierUser())
+            ->from(route('land-areas.create'))
             ->post(route('land-areas.store'), [
                 'name' => 'Kebun Sawit Blok A',
                 'polygon_coordinates' => 'invalid-json-format',
@@ -48,7 +55,8 @@ class LandAreaTest extends TestCase
 
     public function test_validation_fails_when_polygon_has_fewer_than_three_points(): void
     {
-        $response = $this->from(route('land-areas.create'))
+        $response = $this->actingAs($this->supplierUser())
+            ->from(route('land-areas.create'))
             ->post(route('land-areas.store'), [
                 'name' => 'Kebun Sawit Blok A',
                 'polygon_coordinates' => json_encode([
@@ -63,7 +71,7 @@ class LandAreaTest extends TestCase
 
     public function test_can_store_land_area_with_valid_data(): void
     {
-        $user = User::factory()->create();
+        $user = $this->supplierUser();
 
         $coordinates = [
             [-0.5897, 101.3431],
@@ -90,27 +98,18 @@ class LandAreaTest extends TestCase
         $this->assertEquals($coordinates, $landArea->polygon_coordinates);
     }
 
-    public function test_guest_can_store_land_area_using_fallback_user_id(): void
+    public function test_guest_cannot_store_land_area(): void
     {
-        $user = User::factory()->create(['id' => 1]);
-
-        $coordinates = [
-            [-0.5897, 101.3431],
-            [-0.5905, 101.3450],
-            [-0.5920, 101.3420],
-        ];
-
-        $response = $this->post(route('land-areas.store'), [
+        $this->post(route('land-areas.store'), [
             'name' => 'Kebun Tamu',
-            'polygon_coordinates' => json_encode($coordinates),
-        ]);
+            'polygon_coordinates' => json_encode([
+                [-0.5897, 101.3431],
+                [-0.5905, 101.3450],
+                [-0.5920, 101.3420],
+            ]),
+        ])->assertRedirect(route('login'));
 
-        $response->assertRedirect(route('land-areas.create'));
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('land_areas', [
-            'user_id' => 1,
-            'name' => 'Kebun Tamu',
-        ]);
+        $this->assertDatabaseCount('land_areas', 0);
+        $this->assertDatabaseMissing('users', ['email' => 'default@example.com']);
     }
 }

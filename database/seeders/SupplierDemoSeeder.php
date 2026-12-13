@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AssessmentQuestion;
 use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\SelfAssessment;
@@ -21,6 +22,10 @@ class SupplierDemoSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('Supplier demo data may only be seeded in local/testing environments.');
+        }
+
         $pemasokUser = User::where('email', 'pemasok@sawit.test')->first();
 
         $supplierData = [
@@ -83,6 +88,8 @@ class SupplierDemoSeeder extends Seeder
         $docTypes = ['SHM', 'STDB', 'HGU', 'ISPO'];
         $docStatuses = ['approved', 'pending', 'rejected'];
         $statusList = array_keys(Lahan::STATUS);
+        $questionIds = AssessmentQuestion::query()->pluck('id', 'question_key')->all();
+        $answerOptions = config('assessment.options');
 
         foreach ($suppliers->values() as $index => $s) {
             $numLahans = 1 + ($index % 3); // 1-3 lahan, deterministik
@@ -167,10 +174,28 @@ class SupplierDemoSeeder extends Seeder
             };
 
             if ($assessment) {
-                SelfAssessment::updateOrCreate(
+                $answers = $assessment['answers'];
+                unset($assessment['answers']);
+                $assessmentRecord = SelfAssessment::updateOrCreate(
                     ['supplier_id' => $s->id, 'lahan_id' => $lahan->id],
                     array_merge($assessment, ['user_id' => $s->user_id])
                 );
+
+                $answerRows = [];
+                foreach ($answers as $questionKey => $answer) {
+                    if (! isset($questionIds[$questionKey], $answerOptions[$answer]['score'])) {
+                        throw new \RuntimeException("Demo assessment answer '{$questionKey}' cannot be mapped.");
+                    }
+
+                    $answerRows[] = [
+                        'assessment_question_id' => $questionIds[$questionKey],
+                        'answer' => $answer,
+                        'score' => $answerOptions[$answer]['score'],
+                    ];
+                }
+
+                $assessmentRecord->answerRows()->delete();
+                $assessmentRecord->answerRows()->createMany($answerRows);
             }
         }
     }

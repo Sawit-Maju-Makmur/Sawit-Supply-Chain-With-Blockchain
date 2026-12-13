@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\LandArea;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,19 +31,8 @@ class LandAreaController extends Controller
                 ->withInput();
         }
 
-        $userId = auth()->id() ?? 1;
-
-        if (! User::where('id', $userId)->exists()) {
-            $fallbackUser = new User();
-            $fallbackUser->id = $userId;
-            $fallbackUser->name = 'Default User';
-            $fallbackUser->email = 'default@example.com';
-            $fallbackUser->password = bcrypt('password');
-            $fallbackUser->save();
-        }
-
         LandArea::create([
-            'user_id' => $userId,
+            'user_id' => $request->user()->id,
             'name' => $validated['name'],
             'polygon_coordinates' => $coordinates,
         ]);
