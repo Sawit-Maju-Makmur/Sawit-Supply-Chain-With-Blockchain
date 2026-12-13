@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Management\AuditReportController;
 use App\Http\Controllers\Management\SupplierController;
+use App\Http\Controllers\Officer\AssessmentCriteriaVersionController;
 use App\Http\Controllers\Officer\AssessmentCriterionController;
 use App\Http\Controllers\Officer\AssessmentReviewController;
 use App\Http\Controllers\Officer\DocumentReviewController;
@@ -35,6 +36,10 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::class.':sustainability
     ->prefix('officer')
     ->name('officer.')
     ->group(function () {
+        Route::get('assessment-criteria/versions', [AssessmentCriteriaVersionController::class, 'index'])
+            ->name('criteria.versions.index');
+        Route::post('assessment-criteria/versions', [AssessmentCriteriaVersionController::class, 'store'])
+            ->name('criteria.versions.store');
         Route::get('assessment-criteria', [AssessmentCriterionController::class, 'index'])
             ->name('criteria.index');
         Route::put('assessment-criteria/{category}', [AssessmentCriterionController::class, 'updateCategory'])
