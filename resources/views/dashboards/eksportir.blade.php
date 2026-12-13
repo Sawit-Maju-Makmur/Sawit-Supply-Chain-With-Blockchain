@@ -51,11 +51,37 @@
         </section>
 
         <aside class="action-card">
+            <h2 class="card-title">Akses Cepat</h2>
+            <div class="action-list">
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Traceability TBS</span>
+                        <span class="action-sub">Pantau pengiriman TBS dari lahan hingga terverifikasi di mill</span>
+                    </div>
+                    <a href="{{ route('eksportir.traceability.index') }}" class="pill-link">Buka</a>
+                </div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Pindai QR Panen</span>
+                        <span class="action-sub">Buka data batch dan catat penerimaan di mill</span>
+                    </div>
+                    <a href="{{ route('eksportir.scan.form') }}" class="pill-link">Pindai</a>
+                </div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Profil</span>
+                        <span class="action-sub">Kelola data akun dan kontak</span>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="pill-link">Buka</a>
+                </div>
+            </div>
+        </aside>
+
+        <aside class="action-card">
             <h2 class="card-title">Akun dan ruang kerja</h2>
             <p style="margin:0 0 1rem; color:#475c53; line-height:1.7;">
                 Halo <strong>{{ auth()->user()->name }}</strong>. Metrik di halaman ini merupakan ringkasan data rantai pasok pada sistem, bukan hanya data milik satu eksportir.
             </p>
-            <a href="{{ route('profile.edit') }}" class="pill-link">Kelola profil</a>
         </aside>
     </div>
 </x-app-layout>
