@@ -49,7 +49,7 @@
 
         <div>
             <x-input-label for="phone" value="No. Telepon" />
-            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $user->phone)" required />
+            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $user->phone)" />
             <x-input-error class="mt-2" :messages="$errors->get('phone')" />
         </div>
 

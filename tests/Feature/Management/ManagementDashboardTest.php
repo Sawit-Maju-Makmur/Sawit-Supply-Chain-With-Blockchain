@@ -3,7 +3,10 @@
 namespace Tests\Feature\Management;
 
 use App\Models\Document;
+use App\Models\Harvest;
 use App\Models\Lahan;
+use App\Models\PengirimanTbs;
+use App\Models\Plot;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use App\Models\User;
@@ -15,7 +18,9 @@ class ManagementDashboardTest extends TestCase
     use RefreshDatabase;
 
     protected User $managementUser;
+
     protected User $pemasokUser;
+
     protected User $officerUser;
 
     protected function setUp(): void
@@ -43,22 +48,21 @@ class ManagementDashboardTest extends TestCase
      */
     public function test_only_management_can_access_dashboard(): void
     {
-        // 1. Tamu -> redirect login
-        $guestResponse = $this->get(route('management.dashboard'));
-        $guestResponse->assertRedirect(route('login'));
+        $this->get(route('management.dashboard'))
+            ->assertRedirect(route('login'));
 
-        // 2. Management -> 200 OK
-        $response = $this->actingAs($this->managementUser)->get(route('management.dashboard'));
-        $response->assertStatus(200);
-        $response->assertSee('Dashboard Management');
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertSee('Dashboard Management');
 
-        // 3. Pemasok -> 403 Forbidden
-        $pemasokResponse = $this->actingAs($this->pemasokUser)->get(route('management.dashboard'));
-        $pemasokResponse->assertStatus(403);
+        $this->actingAs($this->pemasokUser)
+            ->get(route('management.dashboard'))
+            ->assertForbidden();
 
-        // 4. Sustainability Officer -> 403 Forbidden
-        $officerResponse = $this->actingAs($this->officerUser)->get(route('management.dashboard'));
-        $officerResponse->assertStatus(403);
+        $this->actingAs($this->officerUser)
+            ->get(route('management.dashboard'))
+            ->assertForbidden();
     }
 
     /**
@@ -66,53 +70,48 @@ class ManagementDashboardTest extends TestCase
      */
     public function test_empty_state_renders_cleanly_without_zero_division(): void
     {
-        $response = $this->actingAs($this->managementUser)->get(route('management.dashboard'));
-
-        $response->assertStatus(200);
-        $response->assertSee('0%');
-        $response->assertSee('Belum ada data pemasok aktif');
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertSee('0%')
+            ->assertSee('Belum ada data pemasok aktif');
     }
 
     /**
-     * AC2 & AC3: Metrik dihitung akurat dari data asli di database.
+     * AC2 & AC3: Metrik dihitung akurat dari data asli di database sesuai skema main.
      */
     public function test_metrics_calculated_accurately_from_real_records(): void
     {
-        // Pemasok 1: Aktif
-        $supplierActive = Supplier::create([
+        $supplierActive = Supplier::factory()->create([
             'name' => 'Koperasi Sawit Makmur',
             'type' => 'plasma',
-            'status' => 'active',
+            'status' => Supplier::STATUS_ACTIVE,
             'regency' => 'Siak',
         ]);
 
-        // Pemasok 2: Nonaktif
-        $supplierInactive = Supplier::create([
+        Supplier::factory()->inactive()->create([
             'name' => 'Petani Mandiri Berkah',
             'type' => 'mandiri',
-            'status' => 'inactive',
             'deactivation_reason' => 'Pelanggaran batas kawasan lindung',
             'regency' => 'Pelalawan',
         ]);
 
-        // Lahan untuk Pemasok 1 dengan poligon
         $lahan1 = Lahan::create([
             'supplier_id' => $supplierActive->id,
             'nama_pemasok' => $supplierActive->name,
             'nama_kebun' => 'Kebun Inti 1',
             'lokasi' => 'Kec. Siak',
             'luas_ha' => 25.50,
-            'status_lahan' => 'milik_sendiri',
-            'polygon_coordinates' => json_encode([[-0.1, 101.5], [-0.1, 101.6], [-0.2, 101.6]]),
+            'status_lahan' => 'SHM',
+            'polygon_coordinates' => [[-0.1, 101.5], [-0.1, 101.6], [-0.2, 101.6]],
         ]);
 
-        // Dokumen legalitas
         Document::create([
             'lahan_id' => $lahan1->id,
             'type' => 'STDB',
             'file_path' => 'docs/stdb1.pdf',
             'status' => 'approved',
-            'expires_at' => now()->addDays(30), // Hampir kedaluwarsa
+            'expires_at' => now()->addDays(30),
         ]);
 
         Document::create([
@@ -122,13 +121,9 @@ class ManagementDashboardTest extends TestCase
             'status' => 'pending',
         ]);
 
-        // Self-Assessment
         SelfAssessment::create([
             'supplier_id' => $supplierActive->id,
-            'nama_petani' => $supplierActive->name,
-            'nama_kebun' => 'Kebun Inti 1',
-            'lokasi' => 'Siak',
-            'luas_lahan' => 25.50,
+            'lahan_id' => $lahan1->id,
             'answers' => ['tanpa_bakar' => 'ya'],
             'total_score' => 28,
             'max_score' => 30,
@@ -136,14 +131,15 @@ class ManagementDashboardTest extends TestCase
             'level' => 'Tinggi',
         ]);
 
-        $response = $this->actingAs($this->managementUser)->get(route('management.dashboard'));
-
-        $response->assertStatus(200);
-        $response->assertSee('Koperasi Sawit Makmur');
-        $response->assertSee('Petani Mandiri Berkah');
-        $response->assertSee('25.5'); // Total luas ha
-        $response->assertSee('100%'); // 1 dari 1 lahan terpetakan
-        $response->assertSee('93.33%'); // Self-assessment persentase
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertSee('Koperasi Sawit Makmur')
+            ->assertSee('Petani Mandiri Berkah')
+            ->assertSee('25.5')
+            ->assertSee('100%')
+            ->assertSee('93.33%')
+            ->assertSee('STDB');
     }
 
     /**
@@ -151,18 +147,94 @@ class ManagementDashboardTest extends TestCase
      */
     public function test_filter_type_and_period_applies_correctly(): void
     {
-        // 2 Pemasok Mandiri, 1 Perusahaan
-        Supplier::create(['name' => 'Mandiri A', 'type' => 'mandiri', 'status' => 'active', 'regency' => 'Siak']);
-        Supplier::create(['name' => 'Mandiri B', 'type' => 'mandiri', 'status' => 'active', 'regency' => 'Siak']);
-        Supplier::create(['name' => 'PT Sawit Raya', 'type' => 'perusahaan', 'status' => 'active', 'regency' => 'Kampar']);
+        Supplier::factory()->create(['name' => 'Mandiri A', 'type' => 'mandiri', 'status' => Supplier::STATUS_ACTIVE, 'regency' => 'Siak']);
+        Supplier::factory()->create(['name' => 'Mandiri B', 'type' => 'mandiri', 'status' => Supplier::STATUS_ACTIVE, 'regency' => 'Siak']);
+        Supplier::factory()->create(['name' => 'PT Sawit Raya', 'type' => 'perusahaan', 'status' => Supplier::STATUS_ACTIVE, 'regency' => 'Kampar']);
 
-        // Filter: type = perusahaan
-        $response = $this->actingAs($this->managementUser)->get(route('management.dashboard', ['type' => 'perusahaan']));
+        $oldSupplier = Supplier::factory()->create([
+            'name' => 'Koperasi Lama',
+            'type' => 'perusahaan',
+            'status' => Supplier::STATUS_ACTIVE,
+            'regency' => 'Rokan Hulu',
+        ]);
+        $oldSupplier->forceFill(['created_at' => now()->subDays(45)])->saveQuietly();
 
-        $response->assertStatus(200);
-        $response->assertSee('PT Sawit Raya');
-        $response->assertDontSee('Mandiri A');
-        $response->assertDontSee('Mandiri B');
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard', ['type' => 'perusahaan', 'period' => '7d']))
+            ->assertOk()
+            ->assertSee('PT Sawit Raya')
+            ->assertDontSee('Mandiri A')
+            ->assertDontSee('Mandiri B')
+            ->assertDontSee('Koperasi Lama');
+    }
+
+    /**
+     * Dokumen terkait Plot serta metrik panen & ketertelusuran ikut teragregasi.
+     */
+    public function test_plot_documents_and_harvest_traceability_metrics_are_aggregated(): void
+    {
+        $supplier = Supplier::factory()->create([
+            'name' => 'Pemasok Plot Terpadu',
+            'status' => Supplier::STATUS_ACTIVE,
+        ]);
+
+        $plot = Plot::create([
+            'supplier_id' => $supplier->id,
+            'name' => 'Plot Lama 1',
+            'regency' => 'Kampar',
+            'area_ha' => 5.0,
+            'ownership_status' => 'owned',
+        ]);
+
+        Document::create([
+            'plot_id' => $plot->id,
+            'type' => 'ISPO',
+            'file_path' => 'docs/ispo-plot.pdf',
+            'status' => 'approved',
+            'expires_at' => now()->addDays(15),
+        ]);
+
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Panen 1',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 10.0,
+            'status_lahan' => 'SHM',
+            'polygon_coordinates' => [[-0.2, 101.2], [-0.2, 101.3], [-0.3, 101.3]],
+        ]);
+
+        $harvest = Harvest::create([
+            'supplier_id' => $supplier->id,
+            'lahan_id' => $lahan->id,
+            'jumlah_kg' => 2500,
+            'tanggal_panen' => today(),
+            'blockchain_status' => 'confirmed',
+        ]);
+
+        PengirimanTbs::create([
+            'kode_batch' => 'TBS-MGMT-001',
+            'harvest_id' => $harvest->id,
+            'lahan_id' => $lahan->id,
+            'supplier_id' => $supplier->id,
+            'tanggal_panen' => today(),
+            'berat_tbs_kg' => 2500,
+            'status_pengiriman' => 'terverifikasi',
+        ]);
+
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertViewHas('kpi', fn (array $kpi): bool => $kpi['total_docs'] === 1
+                && $kpi['approved_docs'] === 1
+                && $kpi['expiring_soon_docs'] === 1
+                && $kpi['total_harvest_ton'] === 2.5
+                && $kpi['blockchain_confirmed'] === 1
+                && $kpi['verified_batches'] === 1
+                && $kpi['total_batches'] === 1)
+            ->assertSee('ISPO')
+            ->assertSee('2.5 ton')
+            ->assertSee('1 dari 1 batch terlacak penuh sampai mill');
     }
 
     /**
@@ -170,17 +242,17 @@ class ManagementDashboardTest extends TestCase
      */
     public function test_soft_deleted_suppliers_excluded(): void
     {
-        $supplier = Supplier::create([
+        $supplier = Supplier::factory()->create([
             'name' => 'Pemasok Terhapus',
             'type' => 'mandiri',
-            'status' => 'active',
+            'status' => Supplier::STATUS_ACTIVE,
         ]);
 
-        $supplier->delete(); // Soft delete
+        $supplier->delete();
 
-        $response = $this->actingAs($this->managementUser)->get(route('management.dashboard'));
-
-        $response->assertStatus(200);
-        $response->assertDontSee('Pemasok Terhapus');
+        $this->actingAs($this->managementUser)
+            ->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Pemasok Terhapus');
     }
 }

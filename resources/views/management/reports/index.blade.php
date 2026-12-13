@@ -1,216 +1,205 @@
-<x-app-layout>
-    <div class="mb-4">
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight" dusk="reports-title">
-            Laporan Audit &amp; Sustainability
-        </h1>
-        <p class="text-xs sm:text-sm text-gray-500 mt-1">
-            Generate dan unduh dokumen laporan resmi kepatuhan pemasok kelapa sawit siap audit dalam format PDF dan Excel.
-        </p>
+@extends('layouts.management')
+
+@section('title', 'Laporan Audit')
+
+@section('content')
+    <div class="hd">
+        <div>
+            <h1>Laporan audit</h1>
+            <p class="mut">Ringkasan pemasok, keberlanjutan, traceability, dan dokumen untuk kebutuhan audit.</p>
+        </div>
+        <span class="pbi">PBI 17 · Sprint 2</span>
     </div>
 
-    <div class="py-4 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+        <article class="card">
+            <div class="mut">Total pemasok</div>
+            <strong style="font-size:24px;">{{ $metrics['total_suppliers'] }}</strong>
+        </article>
+        <article class="card">
+            <div class="mut">Pemasok kategori hijau</div>
+            <strong style="font-size:24px;">{{ $metrics['green_percent'] }}%</strong>
+        </article>
+        <article class="card">
+            <div class="mut">Batch terlacak penuh</div>
+            <strong style="font-size:24px;">{{ $metrics['full_trace'] }}</strong>
+        </article>
+        <article class="card">
+            <div class="mut">Dokumen kedaluwarsa ≤ 90 hari</div>
+            <strong style="font-size:24px;">{{ $metrics['expiring_documents'] }}</strong>
+        </article>
+    </section>
 
-            <!-- Alert Notifikasi / Validasi Error -->
-            @if ($errors->any())
-                <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-3" dusk="report-errors">
-                    <span class="material-symbols-outlined text-red-600 text-lg shrink-0">error</span>
+    <form method="GET" action="{{ route('management.reports.index') }}" class="bar" style="margin-top:16px;">
+        <label>
+            <span class="mut">Dari tanggal</span>
+            <input id="date_from" type="date" name="date_from" value="{{ $filters['date_from'] }}">
+        </label>
+        <label>
+            <span class="mut">Sampai tanggal</span>
+            <input id="date_to" type="date" name="date_to" value="{{ $filters['date_to'] }}">
+        </label>
+        <label>
+            <span class="mut">Kategori assessment</span>
+            <select id="category" name="category">
+                @foreach (['Semua', 'Hijau', 'Kuning', 'Merah'] as $option)
+                    <option value="{{ $option }}" @selected($filters['category'] === $option)>{{ $option }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label>
+            <span class="mut">Tipe pemasok</span>
+            <select id="supplier_type" name="supplier_type">
+                <option value="Semua" @selected($filters['supplier_type'] === 'Semua')>Semua tipe</option>
+                @foreach (\App\Models\Supplier::TYPES as $value => $label)
+                    <option value="{{ $value }}" @selected($filters['supplier_type'] === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
+        <button class="btn" type="submit">Terapkan filter</button>
+        @if ($filters['date_from'] || $filters['date_to'] || $filters['category'] !== 'Semua' || $filters['supplier_type'] !== 'Semua')
+            <a class="btn l" href="{{ route('management.reports.index') }}">Reset</a>
+        @endif
+    </form>
+
+    @php
+        $cards = [
+            'suppliers' => ['Laporan pemasok', 'Identitas, lahan, status dokumen, dan riwayat perubahan status.'],
+            'sustainability' => ['Laporan sustainability', 'Skor dan level self-assessment pemasok.'],
+            'traceability' => ['Laporan traceability', 'Batch TBS, status pengiriman, hash transaksi, dan integritas blockchain.'],
+            'expiry' => ['Laporan kedaluwarsa', 'Dokumen pemasok yang sudah atau akan kedaluwarsa dalam 90 hari.'],
+        ];
+    @endphp
+
+    <section class="grid2">
+        @foreach ($cards as $key => [$title, $description])
+            <article class="card">
+                <div class="hd">
                     <div>
-                        <strong class="font-bold">Gagal membuat laporan:</strong>
-                        <ul class="list-disc pl-4 mt-1 space-y-0.5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                        <h3>{{ $title }}</h3>
+                        <p class="mut">{{ $description }}</p>
                     </div>
+                    <span class="chip ok">{{ count($reportData[$key]) }} data</span>
                 </div>
-            @endif
+                <div class="bar">
+                    <a class="btn l" href="{{ route('management.reports.preview', array_merge(['report' => $key], $filters)) }}">Pratinjau</a>
+                    <a class="btn" href="{{ route('management.reports.pdf', array_merge(['report' => $key], $filters)) }}">PDF</a>
+                    <a class="btn l" href="{{ route('management.reports.excel', array_merge(['report' => $key], $filters)) }}">Excel</a>
+                    <a class="btn l" href="{{ route('management.reports.print', array_merge(['report' => $key], $filters)) }}">Cetak</a>
+                </div>
+            </article>
+        @endforeach
+    </section>
 
-            <!-- 1. Generator Panel: Pilihan Laporan & Filter -->
-            <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs">
-                <h2 class="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-container text-xl">description</span>
-                    Pusat Pembuatan Laporan Audit
-                </h2>
-                <p class="text-xs text-gray-500 mb-6">
-                    Pilih tipe laporan, terapkan parameter filter, lalu pilih format berkas (PDF resmi berstempel digital atau lembar kerja Excel).
-                </p>
-
-                <form method="POST" action="{{ route('management.reports.generate') }}" dusk="report-generate-form">
-                    @csrf
-
-                    <!-- Kartu Pemilihan Jenis Laporan -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <!-- Tipe 1: Laporan Pemasok -->
-                        <label class="cursor-pointer relative p-4 rounded-xl border-2 transition-all hover:border-primary-container flex flex-col justify-between"
-                               :class="selectedType === 'supplier_report' ? 'border-primary-container bg-green-50/40' : 'border-gray-200 bg-white'"
-                               x-data="{ selectedType: 'supplier_report' }">
-                            <div class="flex items-start justify-between">
-                                <div class="w-10 h-10 rounded-lg bg-green-100 text-green-800 flex items-center justify-center font-bold mb-3">
-                                    <span class="material-symbols-outlined">badge</span>
-                                </div>
-                                <input type="radio" name="report_type" value="supplier_report" class="text-primary-container focus:ring-primary-container" checked dusk="radio-supplier-report">
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-gray-900">Laporan Profil Pemasok</h3>
-                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                                    Data lengkap identitas pemasok, kepemilikan lahan kebun, koordinat GPS, dan status kelengkapan berkas legalitas.
-                                </p>
-                            </div>
-                        </label>
-
-                        <!-- Tipe 2: Laporan Sustainability -->
-                        <label class="cursor-pointer relative p-4 rounded-xl border-2 border-gray-200 bg-white transition-all hover:border-primary-container flex flex-col justify-between">
-                            <div class="flex items-start justify-between">
-                                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold mb-3">
-                                    <span class="material-symbols-outlined">nature_people</span>
-                                </div>
-                                <input type="radio" name="report_type" value="sustainability_report" class="text-primary-container focus:ring-primary-container" dusk="radio-sustainability-report">
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-gray-900">Laporan Kepatuhan NDPE</h3>
-                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                                    Skor self-assessment, kategori kepatuhan (Tinggi/Sedang/Rendah), dan kesiapan sertifikasi ISPO &amp; RSPO.
-                                </p>
-                            </div>
-                        </label>
-
-                        <!-- Tipe 3: Laporan Dokumen Kedaluwarsa -->
-                        <label class="cursor-pointer relative p-4 rounded-xl border-2 border-gray-200 bg-white transition-all hover:border-primary-container flex flex-col justify-between">
-                            <div class="flex items-start justify-between">
-                                <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold mb-3">
-                                    <span class="material-symbols-outlined">warning</span>
-                                </div>
-                                <input type="radio" name="report_type" value="compliance_report" class="text-primary-container focus:ring-primary-container" dusk="radio-compliance-report">
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-gray-900">Laporan Kedaluwarsa Dokumen</h3>
-                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                                    Pemantauan masa berlaku berkas STDB/SHM dalam 90 hari mendatang untuk mitigasi risiko audit rantai pasok.
-                                </p>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Filter Parameter Laporan -->
-                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                        <!-- Tipe Pemasok -->
-                        <div>
-                            <label for="type" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Tipe Pemasok:</label>
-                            <select id="type" name="type" dusk="report-filter-type" class="w-full text-xs rounded-xl border-gray-300 focus:border-primary-container focus:ring-primary-container/20">
-                                <option value="all">Semua Tipe</option>
-                                <option value="mandiri">Mandiri</option>
-                                <option value="plasma">Plasma</option>
-                                <option value="perusahaan">Perusahaan</option>
-                            </select>
-                        </div>
-
-                        <!-- Status Pemasok -->
-                        <div>
-                            <label for="status" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Status Keaktifan:</label>
-                            <select id="status" name="status" dusk="report-filter-status" class="w-full text-xs rounded-xl border-gray-300 focus:border-primary-container focus:ring-primary-container/20">
-                                <option value="all">Semua Status</option>
-                                <option value="active">Aktif</option>
-                                <option value="inactive">Nonaktif</option>
-                                <option value="draft">Draft</option>
-                            </select>
-                        </div>
-
-                        <!-- Tanggal Mulai -->
-                        <div>
-                            <label for="start_date" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Tanggal Mulai:</label>
-                            <input type="date" id="start_date" name="start_date" dusk="report-filter-start" max="{{ date('Y-m-d') }}"
-                                   class="w-full text-xs rounded-xl border-gray-300 focus:border-primary-container focus:ring-primary-container/20">
-                        </div>
-
-                        <!-- Tanggal Selesai -->
-                        <div>
-                            <label for="end_date" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Tanggal Selesai:</label>
-                            <input type="date" id="end_date" name="end_date" dusk="report-filter-end" max="{{ date('Y-m-d') }}"
-                                   class="w-full text-xs rounded-xl border-gray-300 focus:border-primary-container focus:ring-primary-container/20">
-                        </div>
-                    </div>
-
-                    <!-- Tombol Aksi Unduh Format -->
-                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                        <span class="text-xs text-gray-400 flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">lock</span>
-                            Data sensitif NIK &amp; NPWP disamarkan demi kepatuhan privasi audit.
-                        </span>
-
-                        <div class="flex items-center gap-3">
-                            <button type="submit" name="format" value="pdf" dusk="btn-generate-pdf"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
-                                <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
-                                <span>Unduh PDF Resmi</span>
-                            </button>
-
-                            <button type="submit" name="format" value="xlsx" dusk="btn-generate-excel"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-700 hover:bg-green-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
-                                <span class="material-symbols-outlined text-lg">table_view</span>
-                                <span>Unduh Lembar Kerja Excel (.xlsx)</span>
-                            </button>
-                        </div>
-                    </div>
-                </form>
+    @if ($preview)
+        <section class="card" id="preview">
+            <div class="hd">
+                <div>
+                    <h2>{{ $cards[$preview][0] }}</h2>
+                    <p class="mut">Pratinjau berdasarkan filter aktif.</p>
+                </div>
+                <span class="chip ok">{{ count($previewRows) }} data</span>
             </div>
 
-            <!-- 2. Tabel Riwayat Pembuatan Laporan (Audit Trail Log) -->
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden" dusk="table-report-logs">
-                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-900">Riwayat Pembuatan Laporan (Audit Trail)</h3>
-                        <p class="text-xs text-gray-500">Catatan waktu, jenis dokumen, dan parameter filter yang pernah digenerate oleh tim Management.</p>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700">Tercatat</span>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 text-gray-600 uppercase font-semibold border-b border-gray-100">
-                            <tr>
-                                <th class="px-5 py-3">Nomor Laporan</th>
-                                <th class="px-5 py-3">Jenis Laporan</th>
-                                <th class="px-5 py-3">Format</th>
-                                <th class="px-5 py-3">Pemasok Masuk</th>
-                                <th class="px-5 py-3">Dibuat Oleh</th>
-                                <th class="px-5 py-3">Waktu Pembuatan</th>
-                            </tr>
+            <div class="tw">
+                <table>
+                    @if ($preview === 'suppliers')
+                        <thead>
+                            <tr><th>Pemasok</th><th>Tipe</th><th>Kabupaten</th><th>Lahan / Luas</th><th>Status</th><th>Dokumen</th><th>Perubahan status terakhir</th><th>Diubah oleh</th></tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse($logs as $log)
-                                <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-5 py-3 font-bold text-gray-900">{{ $log->report_number }}</td>
-                                    <td class="px-5 py-3 font-medium text-gray-800 capitalize">
-                                        {{ str_replace('_', ' ', $log->report_type) }}
-                                    </td>
-                                    <td class="px-5 py-3">
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase {{ $log->format === 'pdf' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' }}">
-                                            {{ $log->format }}
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-3 text-gray-700">{{ $log->record_count }} Data</td>
-                                    <td class="px-5 py-3 text-gray-600">{{ $log->user->name ?? 'Management' }}</td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $log->created_at->translatedFormat('d/m/Y H:i') }} WIB</td>
+                        <tbody>
+                            @forelse ($previewRows as $row)
+                                @php
+                                    $statusClass = match ($row['status_key']) {
+                                        'active' => 'ok',
+                                        'inactive' => 'er',
+                                        default => 'wa',
+                                    };
+                                    $documentClass = match ($row['documents']) {
+                                        'Lengkap' => 'ok',
+                                        'Sebagian' => 'wa',
+                                        default => 'er',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td><strong>{{ $row['name'] }}</strong></td>
+                                    <td>{{ $row['type'] }}</td>
+                                    <td>{{ $row['regency'] }}</td>
+                                    <td>{{ $row['lands'] }} / {{ number_format($row['area'], 2, ',', '.') }} ha</td>
+                                    <td><span class="chip {{ $statusClass }}">{{ $row['status'] }}</span></td>
+                                    <td><span class="chip {{ $documentClass }}">{{ $row['documents'] }}</span></td>
+                                    <td>{{ $row['status_change'] }}</td>
+                                    <td>{{ $row['status_changed_by'] }}</td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="6" class="px-5 py-8 text-center text-gray-400">
-                                        Belum ada riwayat pembuatan laporan audit. Silakan pilih jenis laporan di atas.
-                                    </td>
-                                </tr>
+                                <tr><td colspan="8" class="mut">Tidak ada pemasok yang cocok dengan filter.</td></tr>
                             @endforelse
                         </tbody>
-                    </table>
-                </div>
-
-                @if($logs->hasPages())
-                    <div class="px-6 py-4 border-t border-gray-100">
-                        {{ $logs->links() }}
-                    </div>
-                @endif
+                    @elseif ($preview === 'sustainability')
+                        <thead>
+                            <tr><th>Pemasok</th><th>Tipe</th><th>Level</th><th>Skor</th><th>Kategori</th><th>Kelayakan</th><th>Tanggal assessment</th></tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($previewRows as $row)
+                                @php $categoryClass = ['Hijau' => 'ok', 'Kuning' => 'wa', 'Merah' => 'er'][$row['category']]; @endphp
+                                <tr>
+                                    <td>{{ $row['name'] }}</td>
+                                    <td>{{ $row['type'] }}</td>
+                                    <td>{{ $row['level'] }}</td>
+                                    <td>{{ number_format($row['score'], 2, ',', '.') }}%</td>
+                                    <td><span class="chip {{ $categoryClass }}">{{ $row['category'] }}</span></td>
+                                    <td>{{ $row['eligibility'] }}</td>
+                                    <td>{{ $row['verified_at'] }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="mut">Tidak ada assessment yang cocok dengan filter.</td></tr>
+                            @endforelse
+                        </tbody>
+                    @elseif ($preview === 'traceability')
+                        <thead>
+                            <tr><th>Batch</th><th>Pemasok</th><th>Tipe</th><th>Lahan / Kabupaten</th><th>Komoditas / Berat</th><th>Status</th><th>Hash transaksi</th><th>Integritas</th></tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($previewRows as $row)
+                                @php $integrityClass = ['Valid' => 'ok', 'Menunggu' => 'wa', 'Rusak' => 'er'][$row['integrity']]; @endphp
+                                <tr>
+                                    <td><strong>{{ $row['batch'] }}</strong></td>
+                                    <td>{{ $row['supplier'] }}</td>
+                                    <td>{{ $row['type'] }}</td>
+                                    <td>{{ $row['land'] }}<br><span class="mut">{{ $row['regency'] }}</span></td>
+                                    <td>{{ $row['commodity'] }} / {{ number_format($row['weight'], 2, ',', '.') }} kg</td>
+                                    <td>{{ $row['shipment_status'] }}<br><span class="mut">{{ $row['mill_status'] }}</span></td>
+                                    <td style="max-width:180px;word-break:break-all;">{{ $row['hash'] }}</td>
+                                    <td><span class="chip {{ $integrityClass }}">{{ $row['integrity'] }}</span></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="8" class="mut">Belum ada batch yang cocok dengan filter.</td></tr>
+                            @endforelse
+                        </tbody>
+                    @else
+                        <thead>
+                            <tr><th>Pemasok</th><th>Dokumen</th><th>Status dokumen</th><th>Nomor</th><th>Lahan</th><th>Kedaluwarsa</th><th>Sisa hari</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($previewRows as $row)
+                                @php $expiryClass = $row['status'] === 'Kedaluwarsa' ? 'er' : 'wa'; @endphp
+                                <tr>
+                                    <td>{{ $row['name'] }}</td>
+                                    <td>{{ $row['document_type'] }}</td>
+                                    <td>{{ $row['document_status'] }}</td>
+                                    <td>{{ $row['document_number'] }}</td>
+                                    <td>{{ $row['land'] }}</td>
+                                    <td>{{ $row['expiry_date'] }}</td>
+                                    <td>{{ $row['remaining_days'] }}</td>
+                                    <td><span class="chip {{ $expiryClass }}">{{ $row['status'] }}</span></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="8" class="mut">Tidak ada dokumen yang kedaluwarsa dalam rentang ini.</td></tr>
+                            @endforelse
+                        </tbody>
+                    @endif
+                </table>
             </div>
-
-        </div>
-    </div>
-</x-app-layout>
+        </section>
+    @endif
+@endsection

@@ -5,7 +5,6 @@ namespace Tests\Feature\Supplier;
 use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\SelfAssessment;
-use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -43,6 +42,9 @@ class EndToEndSprintTest extends TestCase
         $supplier = $user->supplier;
         $this->assertNotNull($supplier);
         $this->assertSame('Pak Joko Widodo', $supplier->name);
+
+        // User perlu terverifikasi sebelum mengakses fitur pemasok (middleware verified)
+        $user->markEmailAsVerified();
 
         // 2. Pemasok Update Profil Usaha (PBI 4)
         $this->actingAs($user)
@@ -103,7 +105,23 @@ class EndToEndSprintTest extends TestCase
         $this->assertSame('pending', $doc->status);
         $this->assertSame('shm_kebun_sentosa.pdf', $doc->original_filename);
 
-        // 5. Pemasok Mengisi Self-Assessment Sustainability & Traceability (PBI 8)
+        // 5. Legalitas disetujui dan pemasok diaktifkan sebelum transaksi operasional.
+        $officer = User::factory()->create(['role' => 'sustainability_officer']);
+        $this->actingAs($officer)
+            ->patch(route('officer.documents.review', $doc), [
+                'status' => 'approved',
+                'review_notes' => 'Legalitas valid.',
+            ])
+            ->assertSessionHas('success');
+
+        $manager = User::factory()->create(['role' => 'management']);
+        $manager->assignRole('management');
+        $this->actingAs($manager)
+            ->patch(route('management.suppliers.status', $supplier), ['status' => 'active'])
+            ->assertSessionHas('success');
+        $user->unsetRelation('supplier');
+
+        // 6. Pemasok Mengisi Self-Assessment Sustainability & Traceability (PBI 8)
         $answers = [
             'legalitas_lahan' => 'ya',
             'koordinat_kebun' => 'ya',
@@ -124,6 +142,7 @@ class EndToEndSprintTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('assessments.store'), [
+                'lahan_id' => $lahan->id,
                 'nama_petani' => 'Pak Joko Widodo',
                 'nama_kebun' => 'Kebun Sentosa 1',
                 'lokasi' => 'Desa Makmur, Kampar',
@@ -139,7 +158,7 @@ class EndToEndSprintTest extends TestCase
         $this->assertSame('Tinggi', $assessment->level);
         $this->assertEquals(100.0, (float) $assessment->percentage);
 
-        // 6. Management Melihat Detail Pemasok (PBI 9)
+        // 7. Management Melihat Detail Pemasok (PBI 9)
         $mgmtUser = User::factory()->create(['role' => 'management', 'name' => 'Manager Sawit']);
         $mgmtUser->assignRole('management');
 
@@ -150,7 +169,7 @@ class EndToEndSprintTest extends TestCase
             ->assertSee('9876543210123') // NIB
             ->assertSee('Kebun Sentosa 1') // Lahan
             ->assertSee('Ada (3 titik)') // Poligon
-            ->assertSee('Menunggu 1') // Status dokumen
+            ->assertSee('Disetujui 1') // Status dokumen
             ->assertSee('Level: Tinggi') // Self-assessment
             ->assertSee('100%');
     }

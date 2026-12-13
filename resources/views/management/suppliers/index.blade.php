@@ -2,11 +2,13 @@
 
 @section('title', 'Data pemasok')
 
-@section('management-content')
+@section('content')
     <div class="hd">
         <div>
-            {{-- Header title removed per user request --}}
+            <h1>Data pemasok</h1>
+            <p class="mut">Kelola seluruh pemasok: cari, filter, lihat detail, dan atur status.</p>
         </div>
+        <span class="pbi">PBI 9</span>
     </div>
 
     <form method="GET" action="{{ route('management.suppliers.index') }}" class="bar">
@@ -44,7 +46,7 @@
                         <td><strong>{{ $s->name }}</strong></td>
                         <td>{{ $s->type_label }}</td>
                         <td>{{ $s->regency ?? '-' }}</td>
-                        <td>{{ $s->lahans_count ?? 0 }}</td>
+                        <td>{{ ($s->lahans_count ?? 0) > 0 ? $s->lahans_count : ($s->plots_count ?? 0) }}</td>
                         <td>
                             <span class="chip {{ $s->status === 'active' ? 'ok' : ($s->status === 'inactive' ? 'er' : 'wa') }}">{{ $s->status_label }}</span>
                         </td>

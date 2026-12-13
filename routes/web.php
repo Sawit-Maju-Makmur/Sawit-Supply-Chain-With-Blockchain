@@ -1,9 +1,17 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Exporter\ExporterController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
+use App\Http\Controllers\Management\DashboardController as ManagementDashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SelfAssessmentController;
+use App\Http\Controllers\Supplier\HarvestController;
+use App\Http\Controllers\Supplier\SupplierDocumentController;
+use App\Http\Controllers\Supplier\SupplierProfileController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
@@ -11,11 +19,9 @@ Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
+
     return view('landing');
 })->name('home');
-
-Route::resource('assessments', SelfAssessmentController::class)
-    ->only(['index', 'create', 'store', 'show', 'destroy']);
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -23,50 +29,80 @@ Route::get('/dashboard', function () {
 
     return match (true) {
         $user->hasRole('sustainability_officer') || $role === 'sustainability_officer' => redirect()->route('officer.dashboard'),
-        $user->hasRole('management') || $role === 'management'                         => redirect()->route('management.dashboard'),
-        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir'         => redirect()->route('eksportir.dashboard'),
-        $user->hasRole('pemasok') || $role === 'pemasok'                               => redirect()->route('pemasok.dashboard'),
-        default                                                                        => abort(403, 'Akun belum memiliki role.'),
+        $user->hasRole('management') || $role === 'management' => redirect()->route('management.dashboard'),
+        $user->hasRole('eksportir_importir') || $role === 'eksportir_importir' => redirect()->route('eksportir.dashboard'),
+        $user->hasRole('pemasok') || $role === 'pemasok' => redirect()->route('pemasok.dashboard'),
+        default => abort(403, 'Akun belum memiliki role.'),
     };
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware('auth')->name('dashboard');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/pemasok/dashboard', [\App\Http\Controllers\DashboardController::class, 'supplier'])
-        ->middleware('role:pemasok')->name('pemasok.dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/pemasok/dashboard', [DashboardController::class, 'supplier'])
+        ->middleware(['verified', 'role:pemasok'])->name('pemasok.dashboard');
 
-    Route::get('/officer/dashboard', [\App\Http\Controllers\DashboardController::class, 'officer'])
+    Route::get('/officer/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('officer.dashboard');
 
-    Route::get('/management/dashboard', [\App\Http\Controllers\Management\DashboardController::class, 'index'])
+    Route::get('/sustainability/dashboard', [SustainabilityDashboardController::class, 'index'])
+        ->middleware('role:sustainability_officer')->name('sustainability.dashboard');
+
+    Route::get('/management/dashboard', [ManagementDashboardController::class, 'index'])
         ->middleware('role:management')->name('management.dashboard');
 
-    Route::get('/eksportir/dashboard', [\App\Http\Controllers\DashboardController::class, 'exporter'])
+    Route::get('/eksportir/dashboard', [DashboardController::class, 'exporter'])
         ->middleware('role:eksportir_importir')->name('eksportir.dashboard');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':eksportir_importir'])
+        ->prefix('eksportir')
+        ->name('eksportir.')
+        ->group(function () {
+            Route::get('scan-qr', [ExporterController::class, 'scanForm'])->name('scan.form');
+            Route::get('traceability', [ExporterController::class, 'traceability'])->name('traceability.index');
+            Route::get('traceability/{pengirimanTbs}', [ExporterController::class, 'show'])->name('traceability.show');
+            Route::patch('traceability/{pengirimanTbs}/terima', [ExporterController::class, 'receive'])->name('traceability.receive');
+            Route::patch('traceability/{pengirimanTbs}/verifikasi', [ExporterController::class, 'verify'])->name('traceability.verify');
+            Route::get('verifikasi-panen/{token}', [ExporterController::class, 'scanQr'])->name('scan.qr');
+        });
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // ── Notifikasi ────────────────────────────────────────────────────────────
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::delete('/notifikasi/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 });
 
-Route::middleware(['auth', 'role:pemasok'])->group(function () {
-    Route::get('/pemasok/profil-usaha', [\App\Http\Controllers\Supplier\SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
-    Route::put('/pemasok/profil-usaha', [\App\Http\Controllers\Supplier\SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
-    Route::get('/pemasok/documents', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'index'])->name('pemasok.documents.index');
-    Route::post('/pemasok/documents/{lahan}', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'store'])->name('pemasok.documents.store');
-    Route::get('/pemasok/documents/{document}/file', [\App\Http\Controllers\Supplier\SupplierDocumentController::class, 'download'])->name('pemasok.documents.download');
+Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
+    Route::get('/pemasok/profil-usaha', [SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
+    Route::put('/pemasok/profil-usaha', [SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
+    Route::resource('lahan', LahanController::class);
+    Route::get('/pemasok/documents', [SupplierDocumentController::class, 'index'])->name('pemasok.documents.index');
+    Route::post('/pemasok/documents/{lahan}', [SupplierDocumentController::class, 'store'])->name('pemasok.documents.store');
+    Route::get('/pemasok/documents/{document}/file', [SupplierDocumentController::class, 'download'])->name('pemasok.documents.download');
     Route::get('/pemasok/self-assessment', [SelfAssessmentController::class, 'index'])->name('assessments.index');
     Route::get('/pemasok/self-assessment/create', [SelfAssessmentController::class, 'create'])->name('assessments.create');
     Route::post('/pemasok/self-assessment', [SelfAssessmentController::class, 'store'])->name('assessments.store');
     Route::get('/pemasok/self-assessment/{assessment}', [SelfAssessmentController::class, 'show'])->name('assessments.show');
     Route::delete('/pemasok/self-assessment/{assessment}', [SelfAssessmentController::class, 'destroy'])->name('assessments.destroy');
+
+    // ── Hasil Panen & QR Code Blockchain ────────────────────────────────────
+    Route::get('/pemasok/panen', [HarvestController::class, 'index'])->name('pemasok.harvests.index');
+    Route::get('/pemasok/panen/baru', [HarvestController::class, 'create'])->name('pemasok.harvests.create');
+    Route::post('/pemasok/panen', [HarvestController::class, 'store'])->name('pemasok.harvests.store');
+    Route::get('/pemasok/panen/{harvest}', [HarvestController::class, 'show'])->name('pemasok.harvests.show');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-require __DIR__.'/auth.php';
+// ── Verifikasi QR Code (publik, tanpa login) ─────────────────────────────────
+Route::get('/verifikasi-panen/{token}', [HarvestController::class, 'verify'])->name('harvest.verify');
+Route::patch('/verifikasi-panen/{token}/mulai-pengiriman', [HarvestController::class, 'startShipment'])
+    ->middleware(['auth', EnsureUserHasRole::class.':pemasok,sustainability_officer'])
+    ->name('harvest.dispatch');
 
 Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
-Route::resource('land_areas', LandAreaController::class)->only(['create', 'store']);
-Route::resource('lahan', LahanController::class);
+
+require __DIR__.'/auth.php';
 
 require __DIR__.'/management.php';

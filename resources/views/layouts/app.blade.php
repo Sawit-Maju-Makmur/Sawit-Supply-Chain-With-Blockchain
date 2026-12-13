@@ -4,11 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'SIPS Sawit') - Sawit Maju Makmur</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
             --sips-bg: #e8ffef;
@@ -35,7 +31,7 @@
 
         body {
             margin: 0;
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             background: linear-gradient(180deg, #edfdf1 0%, #f8fffb 100%);
             color: var(--sips-text);
         }
@@ -175,37 +171,88 @@
             text-transform: uppercase;
             letter-spacing: 0.12em;
             font-size: 0.72rem;
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .dashboard-title {
             margin: 0;
-            font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-            font-weight: 800;
-            letter-spacing: -0.03em;
+            font-size: clamp(1.8rem, 2vw, 2.5rem);
+            line-height: 1.2;
+            letter-spacing: -0.04em;
             color: var(--sips-text);
         }
 
         .status-badge {
             display: inline-flex;
             align-items: center;
-            padding: 0.45rem 0.9rem;
+            gap: 0.5rem;
+            background: var(--sips-primary-soft);
+            color: var(--sips-primary);
+            border: 1px solid rgba(0, 96, 58, 0.12);
             border-radius: 999px;
-            background: var(--sips-success);
-            color: var(--sips-success-text);
-            font-size: 0.82rem;
+            padding: 0.5rem 0.85rem;
+            font-size: 0.8rem;
             font-weight: 700;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+        }
+
+        .record-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid #dfeae3;
+            border-radius: 999px;
+            padding: 0.35rem 0.65rem;
+            color: #475c53;
+            background: #f1f5f2;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .record-badge::before {
+            content: "";
+            width: 0.42rem;
+            height: 0.42rem;
+            border-radius: 999px;
+            background: #64748b;
+        }
+
+        .record-badge[data-status="active"]::before,
+        .record-badge[data-status="approved"]::before { background: #16a34a; }
+
+        .record-badge[data-status="pending"]::before,
+        .record-badge[data-status="draft"]::before { background: #d97706; }
+
+        .record-badge[data-status="inactive"]::before,
+        .record-badge[data-status="rejected"]::before { background: #dc2626; }
+
+        .banner {
+            background: #fff7d6;
+            color: var(--sips-warning-text);
+            border: 1px solid #f3d9a5;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
 
-        .stat-card,
-        .action-card {
+        .stat-card, .action-card {
             background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 100%);
             border: 1px solid var(--sips-border);
             border-radius: 1.2rem;
@@ -335,19 +382,47 @@
                         <a class="nav-link" href="{{ route('lahan.index') }}">Lahan</a>
                         <a class="nav-link" href="{{ route('pemasok.documents.index') }}">Dokumen</a>
                         <a class="nav-link" href="{{ route('assessments.index') }}">Self-Assessment</a>
+                        <a class="nav-link" href="{{ route('pemasok.harvests.index') }}">Hasil Panen 🌾</a>
                     @endif
-                    @if (auth()->user()->role === 'management' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('management')))
-                        <a class="nav-link" href="{{ route('management.dashboard') }}">Dashboard Manajemen</a>
+                    @if (auth()->user()->role === 'management' || auth()->user()->role === 'sustainability_officer' || (method_exists(auth()->user(), 'hasRole') && (auth()->user()->hasRole('management') || auth()->user()->hasRole('sustainability_officer'))))
                         <a class="nav-link" href="{{ route('management.suppliers.index') }}">Data Pemasok</a>
-                        <a class="nav-link" href="{{ route('management.reports.index') }}">Laporan Audit</a>
                     @endif
                     @if (auth()->user()->role === 'sustainability_officer' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('sustainability_officer')))
-                        <a class="nav-link" href="{{ route('officer.dashboard') }}">Dashboard Officer</a>
-                        <a class="nav-link" href="{{ route('officer.criteria.index') }}">Kriteria</a>
-                        <a class="nav-link" href="{{ route('officer.documents.index') }}">Review Dokumen</a>
-                        <a class="nav-link" href="{{ route('management.suppliers.index') }}">Data Pemasok</a>
+                        <a class="nav-link" href="{{ route('officer.traceability.index') }}">Traceability TBS</a>
+                    @endif
+                    @if (auth()->user()->role === 'eksportir_importir' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('eksportir_importir')))
+                        <a class="nav-link" href="{{ route('eksportir.traceability.index') }}">Traceability TBS</a>
+                        <a class="nav-link" href="{{ route('eksportir.scan.form') }}">Pindai QR</a>
                     @endif
                     <a class="nav-link" href="{{ route('profile.edit') }}">Profil</a>
+
+                    {{-- ── Ikon Lonceng Notifikasi ─────────────────────────── --}}
+                    @php $unreadCount = auth()->user()->unreadNotifications()->count(); @endphp
+                    <a href="{{ route('notifications.index') }}" class="nav-link" style="position:relative; padding: 0.55rem 0.75rem;" title="Notifikasi">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round"
+                             style="vertical-align: middle;">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        @if ($unreadCount > 0)
+                            <span style="
+                                position: absolute;
+                                top: 2px; right: 2px;
+                                background: #ef4444;
+                                color: #fff;
+                                font-size: 0.65rem;
+                                font-weight: 800;
+                                min-width: 1.1rem;
+                                height: 1.1rem;
+                                border-radius: 999px;
+                                display: flex; align-items: center; justify-content: center;
+                                line-height: 1;
+                            ">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                        @endif
+                    </a>
+
                     <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                         @csrf
                         <button type="submit" class="nav-button">Keluar</button>
@@ -359,25 +434,21 @@
         </div>
     </nav>
 
-    @if (View::hasSection('full-width'))
-        <main class="w-full">
+    <main class="page-shell">
+        <div class="page-card">
             @if (session('success'))
                 <div class="alert alert-success">{{ session('success') }}</div>
             @endif
+            @if (session('error'))
+                <div class="alert alert-error">{{ session('error') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="alert alert-error">{{ session('error') }}</div>
+            @endif
             @yield('content')
             {{ $slot ?? '' }}
-        </main>
-    @else
-        <main class="page-shell">
-            <div class="page-card">
-                @if (session('success'))
-                    <div class="alert alert-success">{{ session('success') }}</div>
-                @endif
-                @yield('content')
-                {{ $slot ?? '' }}
-            </div>
-        </main>
-    @endif
+        </div>
+    </main>
 
     @stack('scripts')
 </body>
