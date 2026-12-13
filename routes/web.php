@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Exporter\ExporterController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
@@ -46,6 +46,18 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/eksportir/dashboard', [DashboardController::class, 'exporter'])
         ->middleware('role:eksportir_importir')->name('eksportir.dashboard');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':eksportir_importir'])
+        ->prefix('eksportir')
+        ->name('eksportir.')
+        ->group(function () {
+            Route::get('scan-qr', [ExporterController::class, 'scanForm'])->name('scan.form');
+            Route::get('traceability', [ExporterController::class, 'traceability'])->name('traceability.index');
+            Route::get('traceability/{pengirimanTbs}', [ExporterController::class, 'show'])->name('traceability.show');
+            Route::patch('traceability/{pengirimanTbs}/terima', [ExporterController::class, 'receive'])->name('traceability.receive');
+            Route::patch('traceability/{pengirimanTbs}/verifikasi', [ExporterController::class, 'verify'])->name('traceability.verify');
+            Route::get('verifikasi-panen/{token}', [ExporterController::class, 'scanQr'])->name('scan.qr');
+        });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
