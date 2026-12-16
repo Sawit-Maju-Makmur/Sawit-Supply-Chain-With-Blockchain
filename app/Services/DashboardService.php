@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Document;
+use App\Models\BatchIssue;
 use App\Models\Lahan;
 use App\Models\LandArea;
 use App\Models\PengirimanTbs;
@@ -54,6 +55,7 @@ class DashboardService
             'landAreaCount' => LandArea::query()->where('user_id', $user->id)->count(),
             'documentCount' => (clone $documents)->count(),
             'pendingDocumentCount' => (clone $documents)->where('status', 'pending')->count(),
+            'openBatchIssueCount' => $supplier->batchIssues()->where('status', 'open')->count(),
             'recentDocuments' => (clone $documents)->with(['lahan', 'plot'])->latest()->take(5)->get(),
             'recentLahans' => $lahanQuery->latest()->take(3)->get(),
             'recentPlots' => $lahanQuery->latest()->take(3)->get(),
@@ -61,7 +63,7 @@ class DashboardService
         ];
     }
 
-    public function exporterSummary(): array
+    public function exporterSummary(User $user): array
     {
         $statusCounts = PengirimanTbs::query()
             ->selectRaw('status_pengiriman, COUNT(*) as aggregate')
@@ -104,6 +106,7 @@ class DashboardService
             'readyForExportWeightKg' => (float) PengirimanTbs::query()
                 ->where('status_pengiriman', 'terverifikasi')
                 ->sum('berat_tbs_kg'),
+            'myBatchIssueCount' => BatchIssue::query()->where('reported_by', $user->id)->count(),
             'shipmentsNeedingAttention' => $shipmentsNeedingAttention,
             'readyShipments' => PengirimanTbs::query()
                 ->where('status_pengiriman', 'terverifikasi')

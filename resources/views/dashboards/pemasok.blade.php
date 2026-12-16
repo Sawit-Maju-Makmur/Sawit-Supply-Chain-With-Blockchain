@@ -32,6 +32,11 @@
             <p class="stat-value">{{ $pendingDocumentCount }}</p>
             <div class="stat-meta">Dokumen yang masih menunggu</div>
         </article>
+        <article class="stat-card">
+            <p class="stat-label">Laporan Masalah Terbuka</p>
+            <p class="stat-value">{{ $openBatchIssueCount }}</p>
+            <div class="stat-meta"><a href="{{ route('pemasok.issues.index') }}">Lihat laporan batch</a></div>
+        </article>
     </div>
 
     <div class="grid-panels">
@@ -79,6 +84,13 @@
                         <span class="action-sub">Catat panen & terbitkan QR Code blockchain</span>
                     </div>
                     <a href="{{ route('pemasok.harvests.index') }}" class="pill-link" style="background:#16a34a;">Buka</a>
+                </div>
+                <div class="action-item">
+                    <div>
+                        <span class="action-name">Laporan Masalah Batch</span>
+                        <span class="action-sub">Tinjau dan tanggapi masalah dari eksportir</span>
+                    </div>
+                    <a href="{{ route('pemasok.issues.index') }}" class="pill-link">Buka</a>
                 </div>
                 <div class="action-item">
                     <div>
