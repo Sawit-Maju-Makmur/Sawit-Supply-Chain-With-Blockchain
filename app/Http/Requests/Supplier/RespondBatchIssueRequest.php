@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Supplier;
 
-use App\Models\BatchIssue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
