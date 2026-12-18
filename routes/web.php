@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Exporter\BatchIssueController as ExporterBatchIssueController;
 use App\Http\Controllers\Exporter\ExporterController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
@@ -10,7 +9,6 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SelfAssessmentController;
-use App\Http\Controllers\Supplier\BatchIssueController as SupplierBatchIssueController;
 use App\Http\Controllers\Supplier\HarvestController;
 use App\Http\Controllers\Supplier\SupplierDocumentController;
 use App\Http\Controllers\Supplier\SupplierProfileController;
@@ -59,9 +57,7 @@ Route::middleware('auth')->group(function () {
         ->name('eksportir.')
         ->group(function () {
             Route::get('scan-qr', [ExporterController::class, 'scanForm'])->name('scan.form');
-            Route::get('masalah', [ExporterBatchIssueController::class, 'index'])->name('issues.index');
             Route::get('traceability', [ExporterController::class, 'traceability'])->name('traceability.index');
-            Route::post('traceability/{pengirimanTbs}/masalah', [ExporterBatchIssueController::class, 'store'])->name('traceability.issues.store');
             Route::get('traceability/{pengirimanTbs}', [ExporterController::class, 'show'])->name('traceability.show');
             Route::patch('traceability/{pengirimanTbs}/terima', [ExporterController::class, 'receive'])->name('traceability.receive');
             Route::patch('traceability/{pengirimanTbs}/verifikasi', [ExporterController::class, 'verify'])->name('traceability.verify');
@@ -97,9 +93,6 @@ Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/panen/baru', [HarvestController::class, 'create'])->name('pemasok.harvests.create');
     Route::post('/pemasok/panen', [HarvestController::class, 'store'])->name('pemasok.harvests.store');
     Route::get('/pemasok/panen/{harvest}', [HarvestController::class, 'show'])->name('pemasok.harvests.show');
-    Route::get('/pemasok/laporan-masalah', [SupplierBatchIssueController::class, 'index'])->name('pemasok.issues.index');
-    Route::get('/pemasok/laporan-masalah/{batchIssue}', [SupplierBatchIssueController::class, 'show'])->name('pemasok.issues.show');
-    Route::patch('/pemasok/laporan-masalah/{batchIssue}/tanggapi', [SupplierBatchIssueController::class, 'respond'])->name('pemasok.issues.respond');
 });
 
 // ── Verifikasi QR Code (publik, tanpa login) ─────────────────────────────────

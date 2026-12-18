@@ -221,24 +221,6 @@
     </div>
 
 </div>
-
-@if ($harvest->pengirimanTbs?->issues->isNotEmpty())
-    <section class="action-card" style="margin-top:1.25rem;">
-        <h2 class="card-title">⚠️ Laporan Masalah Batch</h2>
-        <div class="action-list">
-            @foreach ($harvest->pengirimanTbs->issues as $issue)
-                <div class="action-item">
-                    <div>
-                        <span class="action-name">{{ $issue->title }}</span>
-                        <span class="action-sub">{{ $issue->category_label }} · {{ $issue->created_at?->format('d M Y H:i') ?? '-' }}</span>
-                        <span class="action-sub">{{ $issue->description }}</span>
-                    </div>
-                    <a class="pill-link" href="{{ route('pemasok.issues.show', $issue) }}">Tinjau</a>
-                </div>
-            @endforeach
-        </div>
-    </section>
-@endif
 @endsection
 
 @push('scripts')

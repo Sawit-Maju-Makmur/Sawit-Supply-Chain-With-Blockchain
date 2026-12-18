@@ -25,7 +25,6 @@ class ExporterController extends Controller
 
         $query = PengirimanTbs::query()
             ->with(['lahan.supplier', 'supplier'])
-            ->withCount(['issues as open_issues_count' => fn ($issues) => $issues->where('status', 'open')])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('kode_batch', 'like', '%'.$search.'%')
@@ -59,7 +58,6 @@ class ExporterController extends Controller
             'supplier',
             'scanEvents.scanner',
             'harvest',
-            'issues' => fn ($issues) => $issues->with('reporter')->latest(),
         ]);
 
         $supplier = $pengirimanTbs->supplier ?? $pengirimanTbs->lahan?->supplier;

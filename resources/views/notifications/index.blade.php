@@ -46,8 +46,6 @@
                     'document_expired'       => ['⏰', '#fff7d6', '#92400e'],
                     'document_expiring_soon' => ['⚠️',  '#fff7d6', '#92400e'],
                     'supplier_status_changed'=> ['🔄', '#e0f2fe', '#0369a1'],
-                    'batch_issue_reported'   => ['⚠️', '#fff7d6', '#92400e'],
-                    'batch_issue_responded'   => ['📝', '#e0f2fe', '#0369a1'],
                 ];
                 [$icon, $bgColor, $textColor] = $iconMap[$type] ?? ['📌', '#f1faf5', '#123427'];
             @endphp
