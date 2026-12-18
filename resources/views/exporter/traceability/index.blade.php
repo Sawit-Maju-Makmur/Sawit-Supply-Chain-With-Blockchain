@@ -83,6 +83,11 @@
                                     <span style="font-weight:700; font-family:monospace; color:var(--sips-primary);">
                                         {{ $pengiriman->kode_batch }}
                                     </span>
+                                    @if ($pengiriman->open_issues_count > 0)
+                                        <span class="record-badge" style="display:block; width:max-content; margin-top:0.35rem; background:#fff7d6; color:#92400e;">
+                                            ⚠️ {{ $pengiriman->open_issues_count }} laporan terbuka
+                                        </span>
+                                    @endif
                                 </td>
                                 <td style="padding:0.75rem 1rem;">
                                     {{ $pengiriman->supplier?->name ?? $pengiriman->lahan?->supplier?->name ?? '-' }}

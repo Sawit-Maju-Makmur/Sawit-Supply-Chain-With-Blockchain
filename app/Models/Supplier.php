@@ -59,6 +59,11 @@ class Supplier extends Model
         return $this->hasMany(PengirimanTbs::class);
     }
 
+    public function batchIssues(): HasMany
+    {
+        return $this->hasMany(BatchIssue::class);
+    }
+
     /** @deprecated Gunakan lahans() */
     public function plots(): HasMany
     {

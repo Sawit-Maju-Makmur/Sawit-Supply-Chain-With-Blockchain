@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BatchIssue;
 use App\Models\Harvest;
 use App\Models\PengirimanTbs;
 use App\Models\PengirimanTbsScanEvent;
@@ -18,6 +19,23 @@ use App\Models\PengirimanTbsScanEvent;
  */
 class BlockchainService
 {
+    public function recordBatchIssue(BatchIssue $issue): void
+    {
+        $payload = implode('|', [
+            $issue->id,
+            $issue->pengirimanTbs->kode_batch,
+            $issue->category,
+            $issue->severity,
+            $issue->created_at?->toDateTimeString(),
+        ]);
+
+        $issue->update([
+            'blockchain_tx' => '0x'.hash('sha256', $payload.config('app.key')),
+            'blockchain_status' => 'confirmed',
+            'blockchain_confirmed_at' => now(),
+        ]);
+    }
+
     public function recordHarvest(Harvest $harvest): void
     {
         $payload = implode('|', [

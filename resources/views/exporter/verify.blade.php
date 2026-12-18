@@ -123,6 +123,9 @@
     <section class="action-card">
         <h2 class="card-title">🚚 Status Pengiriman TBS</h2>
         <p style="margin:0 0 0.75rem;">
+            <a class="pill-link" href="{{ route('eksportir.traceability.show', $harvest->pengirimanTbs) }}">⚠️ Laporkan Masalah</a>
+        </p>
+        <p style="margin:0 0 0.75rem;">
             Batch <strong>{{ $harvest->pengirimanTbs->kode_batch }}</strong>:
             <strong>{{ \App\Models\PengirimanTbs::STATUSES[$harvest->pengirimanTbs->status_pengiriman] ?? ucfirst($harvest->pengirimanTbs->status_pengiriman) }}</strong>
         </p>

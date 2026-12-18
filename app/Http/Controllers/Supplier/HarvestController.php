@@ -111,7 +111,7 @@ class HarvestController extends Controller
         $supplier = $request->user()->ensureSupplier();
         abort_unless($harvest->supplier_id === $supplier->id, 404);
 
-        $harvest->load('lahan', 'supplier');
+        $harvest->load('lahan', 'supplier', 'pengirimanTbs.issues.reporter');
 
         return view('supplier.harvests.show', compact('harvest'));
     }

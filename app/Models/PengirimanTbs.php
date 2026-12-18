@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\AssessmentService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,8 @@ use Illuminate\Support\Collection;
 
 class PengirimanTbs extends Model
 {
+    use HasFactory;
+
     public const STATUSES = [
         'dipanen' => 'Dipanen',
         'dalam_perjalanan' => 'Dalam Perjalanan',
@@ -70,6 +73,11 @@ class PengirimanTbs extends Model
     public function scanEvents(): HasMany
     {
         return $this->hasMany(PengirimanTbsScanEvent::class)->latest('scanned_at');
+    }
+
+    public function issues(): HasMany
+    {
+        return $this->hasMany(BatchIssue::class);
     }
 
     /**
