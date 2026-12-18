@@ -50,14 +50,6 @@
             <p class="volume-note">Total berat batch berstatus terverifikasi. Data ini belum mencakup pesanan atau manifest ekspor.</p>
         </section>
 
-        <section class="exporter-volume" style="margin-top:1rem;">
-            <div>
-                <p class="volume-label">Laporan Saya</p>
-                <p class="volume-value">{{ number_format($myBatchIssueCount) }}</p>
-            </div>
-            <a class="exporter-button exporter-button-secondary" href="{{ route('eksportir.issues.index') }}">Lihat laporan saya</a>
-        </section>
-
         <div class="exporter-panels">
             <section class="exporter-panel">
                 <div class="panel-heading">

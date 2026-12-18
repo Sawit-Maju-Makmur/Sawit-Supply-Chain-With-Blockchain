@@ -25,8 +25,8 @@ class DashboardController extends Controller
         return view('dashboards.management', (new DashboardService)->systemSummary());
     }
 
-    public function exporter(Request $request): View
+    public function exporter(): View
     {
-        return view('dashboards.eksportir', (new DashboardService)->exporterSummary($request->user()));
+        return view('dashboards.eksportir', (new DashboardService)->exporterSummary());
     }
 }
