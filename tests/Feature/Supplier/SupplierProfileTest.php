@@ -22,7 +22,7 @@ class SupplierProfileTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect('/dashboard');
+        $response->assertRedirect(route('verification.notice', absolute: false));
 
         $user = User::where('email', 'petanibaru@sawit.test')->firstOrFail();
         $this->assertDatabaseHas('suppliers', [

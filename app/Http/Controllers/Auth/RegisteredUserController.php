@@ -15,6 +15,7 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredUserController extends Controller
 {
@@ -34,21 +35,21 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'phone'    => ['nullable', 'string', 'max:20'],
-            'address'  => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['nullable', 'string', 'max:500'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         try {
             $user = DB::transaction(function () use ($request): User {
                 $user = User::create([
-                    'name'     => $request->name,
-                    'email'    => $request->email,
-                    'phone'    => $request->phone,
-                    'address'  => $request->address,
-                    'role'     => 'pemasok',
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'address' => $request->address,
+                    'role' => 'pemasok',
                     'password' => Hash::make($request->password),
                 ]);
 
@@ -69,9 +70,34 @@ class RegisteredUserController extends Controller
                 ->withErrors(['register' => 'Terjadi kesalahan saat memproses pendaftaran. Silakan coba lagi.']);
         }
 
-        event(new Registered($user));
+        try {
+            event(new Registered($user));
+        } catch (TransportExceptionInterface|\ErrorException $exception) {
+            if ($exception instanceof \ErrorException && ! $this->isSmtpStreamFailure($exception)) {
+                throw $exception;
+            }
+
+            Log::warning('Akun berhasil dibuat, tetapi email verifikasi gagal dikirim.', [
+                'user_id' => $user->id,
+                'exception_class' => $exception::class,
+            ]);
+
+            Auth::login($user);
+
+            return redirect(route('verification.notice', absolute: false))
+                ->with('status', 'verification-email-failed');
+        }
+
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('verification.notice', absolute: false));
+    }
+
+    private function isSmtpStreamFailure(\ErrorException $exception): bool
+    {
+        $file = str_replace('\\', '/', $exception->getFile());
+
+        return $exception->getMessage() === 'Trying to access array offset on value of type null'
+            && str_ends_with($file, '/vendor/symfony/mailer/Transport/Smtp/Stream/AbstractStream.php');
     }
 }

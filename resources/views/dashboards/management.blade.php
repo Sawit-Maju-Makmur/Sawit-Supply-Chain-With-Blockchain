@@ -103,6 +103,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <span class="status-badge">Role: Management</span>
         </div>
+        <span class="status-badge">Online</span>
     </div>
 
     {{-- 1. Filter Row & Quick Links --}}

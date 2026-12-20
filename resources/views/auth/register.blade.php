@@ -9,48 +9,20 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#00603a",
-                        "primary-container": "#1f7a4f",
-                        "surface": "#e8ffef",
-                        "surface-container-low": "#e1f9e9",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-variant": "#d0e8d8",
-                        "outline": "#6f7a71",
-                        "outline-variant": "#bec9bf",
-                        "on-surface": "#0b1f16",
-                        "on-surface-variant": "#3f4942",
-                        "tertiary": "#4d5551",
-                        "background": "#e8ffef",
-                        "on-primary": "#ffffff",
-                        "on-secondary": "#ffffff",
-                        "secondary-container": "#c3ecd7",
-                        "secondary": "#416656",
-                        "error": "#ba1a1a"
-                    }
-                }
-            }
-        };
-    </script>
+    @vite(['resources/css/app.css'])
     <style>
         .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             display: inline-block;
-            vertical-align: middle;
             line-height: 1;
         }
     </style>
 </head>
-<body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary selection:text-white font-sans">
-    <main class="w-full flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8 lg:p-10">
-        <div class="w-full max-w-[1400px] min-h-[750px] bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden flex flex-col lg:flex-row">
-            <section class="lg:w-1/2 relative bg-inverse-surface text-on-primary p-8 md:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
+<body class="min-h-screen bg-surface-container-low text-on-surface antialiased selection:bg-primary selection:text-white font-sans">
+    <main class="mx-auto flex min-h-screen w-full max-w-7xl items-center justify-center p-4 sm:p-6 lg:p-10">
+        <div class="grid w-full overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-lowest shadow-xl lg:grid-cols-2">
+            <section class="relative hidden flex-col justify-between overflow-hidden bg-inverse-surface p-7 text-on-primary sm:p-10 lg:flex lg:min-h-[700px] lg:p-12">
                 <div class="absolute inset-0 opacity-10 pointer-events-none">
                     <svg class="w-full h-full object-cover" height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -118,7 +90,17 @@
                 </div>
             </section>
 
-            <section class="lg:w-1/2 bg-surface-container-lowest p-8 sm:p-12 md:p-14 lg:p-16 flex flex-col justify-between">
+            <section class="flex flex-col justify-between p-6 sm:p-10 lg:min-h-[700px] lg:p-12">
+                <div class="mb-6 flex items-center gap-3 lg:hidden">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container text-white shadow-sm">
+                        <span class="material-symbols-outlined text-2xl" aria-hidden="true">eco</span>
+                    </div>
+                    <div>
+                        <p class="font-bold tracking-tight text-on-surface">SIPS Sawit</p>
+                        <p class="text-xs text-on-surface-variant">Sistem Evaluasi Pemasok</p>
+                    </div>
+                </div>
+
                 <div class="w-full flex justify-between items-center pb-4">
                     <span class="text-xs uppercase tracking-wider text-tertiary font-semibold">Portal Sistem SIPS Sawit</span>
                     <a class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-container hover:text-primary transition-colors" href="{{ route('login') }}">
@@ -140,9 +122,11 @@
                             <span class="material-symbols-outlined text-[#B83232] text-xl shrink-0 mt-0.5" data-icon="error" style="font-variation-settings: 'FILL' 1;">error</span>
                             <div class="flex-1">
                                 <h5 class="text-xs font-bold text-[#B83232] uppercase tracking-wider">Pendaftaran Gagal</h5>
-                                <p class="text-xs text-[#B83232] mt-0.5 leading-snug">
-                                    {{ $errors->first() }}
-                                </p>
+                                <ul class="mt-1 list-inside list-disc space-y-1 text-xs leading-snug">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
                         </div>
                     @endif
@@ -207,7 +191,7 @@
                                        required
                                        autocomplete="new-password"
                                        placeholder="Minimal 8 karakter"/>
-                                <button aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface focus:outline-none cursor-pointer transition-colors" id="togglePassword" type="button" tabindex="-1">
+                                <button aria-label="Tampilkan kata sandi" aria-pressed="false" class="absolute inset-y-0 right-0 px-3 flex items-center text-xs font-semibold text-primary-container hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-r-xl cursor-pointer transition-colors" id="togglePassword" type="button">
                                     <span class="material-symbols-outlined text-xl" data-icon="visibility" id="passwordIcon">visibility</span>
                                 </button>
                             </div>
@@ -223,7 +207,7 @@
                                        required
                                        autocomplete="new-password"
                                        placeholder="Ulangi kata sandi"/>
-                                <button aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi" class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface focus:outline-none cursor-pointer transition-colors" id="toggleConfirmPassword" type="button" tabindex="-1">
+                                <button aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false" class="absolute inset-y-0 right-0 px-3 flex items-center text-xs font-semibold text-primary-container hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-r-xl cursor-pointer transition-colors" id="toggleConfirmPassword" type="button">
                                     <span class="material-symbols-outlined text-xl" data-icon="visibility" id="confirmPasswordIcon">visibility</span>
                                 </button>
                             </div>
@@ -247,32 +231,30 @@
 
                 <div class="w-full text-center lg:text-left pt-6 border-t border-outline-variant/40 flex flex-col sm:flex-row justify-between items-center text-xs text-tertiary gap-2">
                     <span>&copy; {{ date('Y') }} SIPS Sawit. Hak Cipta Dilindungi.</span>
-                    <div class="flex items-center gap-4">
-                        <a class="hover:text-primary-container transition-colors" href="#">Kebijakan Privasi</a>
-                        <span>•</span>
-                        <a class="hover:text-primary-container transition-colors" href="#">Syarat &amp; Ketentuan</a>
-                    </div>
+                    <span class="text-center">Sistem Evaluasi Pemasok Kelapa Sawit</span>
                 </div>
             </section>
         </div>
     </main>
 
     <script>
-        function togglePasswordVisibility(button, inputId, iconId) {
+        function togglePasswordVisibility(button, inputId, iconId, label) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
             if (!input || !icon) return;
             const isPassword = input.type === 'password';
             input.type = isPassword ? 'text' : 'password';
             icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+            button.setAttribute('aria-pressed', String(isPassword));
+            button.setAttribute('aria-label', `${isPassword ? 'Sembunyikan' : 'Tampilkan'} ${label}`);
         }
 
         document.getElementById('togglePassword')?.addEventListener('click', function () {
-            togglePasswordVisibility(this, 'password', 'passwordIcon');
+            togglePasswordVisibility(this, 'password', 'passwordIcon', 'kata sandi');
         });
 
         document.getElementById('toggleConfirmPassword')?.addEventListener('click', function () {
-            togglePasswordVisibility(this, 'password_confirmation', 'confirmPasswordIcon');
+            togglePasswordVisibility(this, 'password_confirmation', 'confirmPasswordIcon', 'konfirmasi kata sandi');
         });
     </script>
 </body>

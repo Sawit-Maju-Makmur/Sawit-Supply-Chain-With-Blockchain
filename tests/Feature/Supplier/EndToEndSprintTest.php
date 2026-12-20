@@ -33,7 +33,7 @@ class EndToEndSprintTest extends TestCase
             'role' => 'pemasok',
         ]);
 
-        $registerResponse->assertRedirect(route('dashboard'));
+        $registerResponse->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'joko@sawit.test')->firstOrFail();
         $this->assertTrue($user->hasRole('pemasok'));
