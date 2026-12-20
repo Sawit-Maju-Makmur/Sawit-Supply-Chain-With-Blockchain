@@ -193,6 +193,30 @@ class SupplierManagementTest extends TestCase
         $this->assertStringNotContainsString('PT Sawit Lestari', $csv);
     }
 
+    public function test_filter_gabungan_pencarian_tipe_dan_status(): void
+    {
+        Supplier::factory()->create(['name' => 'Koperasi Makmur Satu', 'type' => 'plasma', 'status' => 'active']);
+        Supplier::factory()->create(['name' => 'Koperasi Makmur Dua', 'type' => 'mandiri', 'status' => 'active']);
+        Supplier::factory()->create(['name' => 'PT Makmur Tiga', 'type' => 'plasma', 'status' => 'inactive']);
+
+        $this->actingAs($this->userWithRole('management'))
+            ->get(route('management.suppliers.index', [
+                'q' => 'Makmur',
+                'type' => 'plasma',
+                'status' => 'active',
+            ]))
+            ->assertSee('Koperasi Makmur Satu')
+            ->assertDontSee('Koperasi Makmur Dua')
+            ->assertDontSee('PT Makmur Tiga');
+    }
+
+    public function test_management_tidak_memiliki_hak_membuat_data_baru_route_create_tidak_tersedia(): void
+    {
+        $this->actingAs($this->userWithRole('management'))
+            ->get('/management/suppliers/create')
+            ->assertNotFound();
+    }
+
     public function test_detail_menampilkan_self_assessment_dan_nib(): void
     {
         $s = Supplier::factory()->create([

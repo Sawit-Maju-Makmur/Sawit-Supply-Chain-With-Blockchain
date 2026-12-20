@@ -138,122 +138,164 @@ class SustainabilityDashboardService
             ])
             ->withCount(['lahans', 'plots']);
 
-        // 1. Filter Pencarian Nama Pemasok, Kabupaten, atau Email
-        if (! empty($filters['search'])) {
-            $search = trim((string) $filters['search']);
-            $query->where(function (Builder $q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('regency', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('nik', 'like', "%{$search}%")
-                    ->orWhere('nib', 'like', "%{$search}%");
-            });
-        }
-
-        // 2. Filter Status Dokumen
-        if (! empty($filters['document_status'])) {
-            $status = (string) $filters['document_status'];
-
-            if ($status === 'expired') {
-                $query->where(function (Builder $q) {
-                    $q->whereHas('lahans.documents', fn ($d) => $d->whereNotNull('expires_at')->whereDate('expires_at', '<', today()))
-                        ->orWhereHas('plots.documents', fn ($d) => $d->whereNotNull('expires_at')->whereDate('expires_at', '<', today()));
-                });
-            } elseif ($status === 'no_document') {
-                $query->whereDoesntHave('lahans.documents')
-                    ->whereDoesntHave('plots.documents');
-            } elseif (in_array($status, ['pending', 'approved', 'rejected'], true)) {
-                $query->where(function (Builder $q) use ($status) {
-                    $q->whereHas('lahans.documents', fn ($d) => $d->where('status', $status))
-                        ->orWhereHas('plots.documents', fn ($d) => $d->where('status', $status));
-                });
-            }
-        }
-
-        // 3. Filter Kategori Skor Sustainability
-        if (! empty($filters['score_category'])) {
-            $cat = (string) $filters['score_category'];
-
-            if ($cat === 'layak') {
-                $query->whereHas('latestSelfAssessment', fn ($s) => $s->where('percentage', '>=', 80));
-            } elseif ($cat === 'perlu_perbaikan') {
-                $query->whereHas('latestSelfAssessment', fn ($s) => $s->where('percentage', '>=', 60)->where('percentage', '<', 80));
-            } elseif ($cat === 'belum_memenuhi') {
-                $query->whereHas('latestSelfAssessment', fn ($s) => $s->where('percentage', '<', 60));
-            } elseif ($cat === 'belum_dinilai') {
-                $query->whereDoesntHave('latestSelfAssessment');
-            }
-        }
+        $this->applySearchFilter($query, $filters);
+        $this->applyDocumentStatusFilter($query, $filters);
+        $this->applyScoreCategoryFilter($query, $filters);
 
         $paginator = $query->orderByDesc('created_at')->paginate($perPage)->withQueryString();
 
-        // Siapkan atribut kalkulasi untuk tiap supplier agar blade view bersih dan null-safe
-        $paginator->getCollection()->transform(function (Supplier $supplier) {
-            $lahanItems = $supplier->lahans->isNotEmpty() ? $supplier->lahans : $supplier->plots;
-            $allDocs = $lahanItems->flatMap(fn ($l) => $l->documents);
-
-            $pendingCount = $allDocs->where('status', 'pending')->count();
-            $approvedCount = $allDocs->where('status', 'approved')->count();
-            $rejectedCount = $allDocs->where('status', 'rejected')->count();
-            $expiredCount = $allDocs->filter(fn ($d) => $d->expires_at && $d->expires_at->isPast())->count();
-
-            // Status dokumen utama
-            if ($allDocs->isEmpty()) {
-                $docStatusLabel = 'Belum Ada';
-                $docStatusBadge = 'bg-gray-100 text-gray-700 border-gray-300';
-            } elseif ($pendingCount > 0) {
-                $docStatusLabel = "Menunggu ({$pendingCount})";
-                $docStatusBadge = 'bg-amber-100 text-amber-800 border-amber-300';
-            } elseif ($rejectedCount > 0) {
-                $docStatusLabel = "Ditolak ({$rejectedCount})";
-                $docStatusBadge = 'bg-red-100 text-red-800 border-red-300';
-            } else {
-                $docStatusLabel = "Disetujui ({$approvedCount})";
-                $docStatusBadge = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-            }
-
-            // Skor sustainability
-            $assessment = $supplier->latestSelfAssessment;
-            $scoreValue = $assessment ? (float) $assessment->percentage : null;
-
-            if ($scoreValue === null) {
-                $complianceLabel = 'Belum Dinilai';
-                $complianceBadge = 'bg-gray-100 text-gray-700 border-gray-300';
-                $scoreFormatted = '-';
-            } elseif ($scoreValue >= 80) {
-                $complianceLabel = 'Layak / Tersertifikasi';
-                $complianceBadge = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-                $scoreFormatted = number_format($scoreValue, 1) . '%';
-            } elseif ($scoreValue >= 60) {
-                $complianceLabel = 'Perlu Perbaikan';
-                $complianceBadge = 'bg-amber-100 text-amber-800 border-amber-300';
-                $scoreFormatted = number_format($scoreValue, 1) . '%';
-            } else {
-                $complianceLabel = 'Belum Memenuhi';
-                $complianceBadge = 'bg-red-100 text-red-800 border-red-300';
-                $scoreFormatted = number_format($scoreValue, 1) . '%';
-            }
-
-            $totalArea = $lahanItems->sum(fn ($l) => (float) ($l->luas_ha ?? $l->area_ha ?? 0));
-
-            $supplier->setAttribute('calculated_total_area', round($totalArea, 2));
-            $supplier->setAttribute('calculated_lahan_count', $lahanItems->count());
-            $supplier->setAttribute('calculated_doc_counts', [
-                'total' => $allDocs->count(),
-                'pending' => $pendingCount,
-                'approved' => $approvedCount,
-                'rejected' => $rejectedCount,
-                'expired' => $expiredCount,
-            ]);
-            $supplier->setAttribute('calculated_doc_status_label', $docStatusLabel);
-            $supplier->setAttribute('calculated_doc_status_badge', $docStatusBadge);
-            $supplier->setAttribute('calculated_score_formatted', $scoreFormatted);
-            $supplier->setAttribute('calculated_compliance_label', $complianceLabel);
-            $supplier->setAttribute('calculated_compliance_badge', $complianceBadge);
-
-            return $supplier;
-        });
+        $paginator->getCollection()->transform(
+            fn (Supplier $supplier): Supplier => $this->addCalculatedAttributes($supplier)
+        );
 
         return $paginator;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applySearchFilter(Builder $query, array $filters): void
+    {
+        if (empty($filters['search'])) {
+            return;
+        }
+
+        $search = trim((string) $filters['search']);
+        $query->where(function (Builder $q) use ($search): void {
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhere('regency', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('nik', 'like', "%{$search}%")
+                ->orWhere('nib', 'like', "%{$search}%");
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyDocumentStatusFilter(Builder $query, array $filters): void
+    {
+        $status = (string) ($filters['document_status'] ?? '');
+        if ($status === '') {
+            return;
+        }
+
+        if ($status === 'expired') {
+            $query->where(function (Builder $q): void {
+                $q->whereHas('lahans.documents', fn ($documents) => $documents
+                    ->whereNotNull('expires_at')
+                    ->whereDate('expires_at', '<', today()))
+                    ->orWhereHas('plots.documents', fn ($documents) => $documents
+                        ->whereNotNull('expires_at')
+                        ->whereDate('expires_at', '<', today()));
+            });
+
+            return;
+        }
+
+        if ($status === 'no_document') {
+            $query->whereDoesntHave('lahans.documents')
+                ->whereDoesntHave('plots.documents');
+
+            return;
+        }
+
+        if (in_array($status, ['pending', 'approved', 'rejected'], true)) {
+            $query->where(function (Builder $q) use ($status): void {
+                $q->whereHas('lahans.documents', fn ($documents) => $documents->where('status', $status))
+                    ->orWhereHas('plots.documents', fn ($documents) => $documents->where('status', $status));
+            });
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyScoreCategoryFilter(Builder $query, array $filters): void
+    {
+        $category = (string) ($filters['score_category'] ?? '');
+
+        match ($category) {
+            'layak' => $query->whereHas('latestSelfAssessment', fn ($assessment) => $assessment->where('percentage', '>=', 80)),
+            'perlu_perbaikan' => $query->whereHas('latestSelfAssessment', fn ($assessment) => $assessment
+                ->where('percentage', '>=', 60)
+                ->where('percentage', '<', 80)),
+            'belum_memenuhi' => $query->whereHas('latestSelfAssessment', fn ($assessment) => $assessment->where('percentage', '<', 60)),
+            'belum_dinilai' => $query->whereDoesntHave('latestSelfAssessment'),
+            default => null,
+        };
+    }
+
+    private function addCalculatedAttributes(Supplier $supplier): Supplier
+    {
+        $lahanItems = $supplier->lahans->isNotEmpty() ? $supplier->lahans : $supplier->plots;
+        $allDocuments = $lahanItems->flatMap(fn ($lahan) => $lahan->documents);
+        $documentCounts = [
+            'total' => $allDocuments->count(),
+            'pending' => $allDocuments->where('status', 'pending')->count(),
+            'approved' => $allDocuments->where('status', 'approved')->count(),
+            'rejected' => $allDocuments->where('status', 'rejected')->count(),
+            'expired' => $allDocuments->filter(fn ($document) => $document->expires_at && $document->expires_at->isPast())->count(),
+        ];
+        [$documentStatusLabel, $documentStatusBadge] = $this->documentStatusPresentation($documentCounts);
+        [$scoreFormatted, $complianceLabel, $complianceBadge] = $this->scorePresentation(
+            $supplier->latestSelfAssessment?->percentage
+        );
+        $totalArea = $lahanItems->sum(fn ($lahan) => (float) ($lahan->luas_ha ?? $lahan->area_ha ?? 0));
+
+        $supplier->setAttribute('calculated_total_area', round($totalArea, 2));
+        $supplier->setAttribute('calculated_lahan_count', $lahanItems->count());
+        $supplier->setAttribute('calculated_doc_counts', $documentCounts);
+        $supplier->setAttribute('calculated_doc_status_label', $documentStatusLabel);
+        $supplier->setAttribute('calculated_doc_status_badge', $documentStatusBadge);
+        $supplier->setAttribute('calculated_score_formatted', $scoreFormatted);
+        $supplier->setAttribute('calculated_compliance_label', $complianceLabel);
+        $supplier->setAttribute('calculated_compliance_badge', $complianceBadge);
+
+        return $supplier;
+    }
+
+    /**
+     * @param  array{total: int, pending: int, approved: int, rejected: int, expired: int}  $counts
+     * @return array{string, string}
+     */
+    private function documentStatusPresentation(array $counts): array
+    {
+        if ($counts['total'] === 0) {
+            return ['Belum Ada', 'bg-gray-100 text-gray-700 border-gray-300'];
+        }
+
+        if ($counts['pending'] > 0) {
+            return ["Menunggu ({$counts['pending']})", 'bg-amber-100 text-amber-800 border-amber-300'];
+        }
+
+        if ($counts['rejected'] > 0) {
+            return ["Ditolak ({$counts['rejected']})", 'bg-red-100 text-red-800 border-red-300'];
+        }
+
+        return ["Disetujui ({$counts['approved']})", 'bg-emerald-100 text-emerald-800 border-emerald-300'];
+    }
+
+    /**
+     * @return array{string, string, string}
+     */
+    private function scorePresentation(mixed $percentage): array
+    {
+        if ($percentage === null) {
+            return ['-', 'Belum Dinilai', 'bg-gray-100 text-gray-700 border-gray-300'];
+        }
+
+        $score = (float) $percentage;
+        $formatted = number_format($score, 1).'%';
+
+        if ($score >= 80) {
+            return [$formatted, 'Layak / Tersertifikasi', 'bg-emerald-100 text-emerald-800 border-emerald-300'];
+        }
+
+        if ($score >= 60) {
+            return [$formatted, 'Perlu Perbaikan', 'bg-amber-100 text-amber-800 border-amber-300'];
+        }
+
+        return [$formatted, 'Belum Memenuhi', 'bg-red-100 text-red-800 border-red-300'];
     }
 }

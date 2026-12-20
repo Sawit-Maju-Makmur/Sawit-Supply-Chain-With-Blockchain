@@ -65,3 +65,21 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Konfigurasi Email Verifikasi
+
+Konfigurasi bawaan `MAIL_MAILER=log` hanya menulis email ke `storage/logs/laravel.log`; email tidak masuk ke inbox. Untuk mengirim email verifikasi, atur kredensial SMTP dari penyedia email Anda di file `.env` lokal:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=akun-smtp-anda
+MAIL_PASSWORD=password-atau-app-password
+MAIL_FROM_ADDRESS=alamat-pengirim-anda@example.com
+MAIL_FROM_NAME="${APP_NAME}"
+APP_URL=http://127.0.0.1:8000
+```
+
+Gunakan host, port, dan kredensial yang diberikan penyedia SMTP. Untuk Gmail, gunakan App Password, bukan password akun. Jangan membagikan atau meng-commit nilai rahasia dari `.env`. `APP_URL` harus sama dengan alamat yang digunakan membuka aplikasi karena tautan verifikasi ditandatangani. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` dan mulai ulang server Laravel.

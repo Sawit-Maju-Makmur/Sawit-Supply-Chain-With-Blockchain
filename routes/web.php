@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Exporter\ExporterController;
 use App\Http\Controllers\LahanController;
 use App\Http\Controllers\LandAreaController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Management\DashboardController as ManagementDashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Officer\SustainabilityDashboardController;
 use App\Http\Controllers\ProfileController;
@@ -15,8 +16,12 @@ use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('landing');
+})->name('home');
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -41,11 +46,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/sustainability/dashboard', [SustainabilityDashboardController::class, 'index'])
         ->middleware('role:sustainability_officer')->name('sustainability.dashboard');
 
-    Route::get('/management/dashboard', [DashboardController::class, 'management'])
+    Route::get('/management/dashboard', [ManagementDashboardController::class, 'index'])
         ->middleware('role:management')->name('management.dashboard');
 
     Route::get('/eksportir/dashboard', [DashboardController::class, 'exporter'])
         ->middleware('role:eksportir_importir')->name('eksportir.dashboard');
+
+    Route::middleware(['verified', EnsureUserHasRole::class.':eksportir_importir'])
+        ->prefix('eksportir')
+        ->name('eksportir.')
+        ->group(function () {
+            Route::get('scan-qr', [ExporterController::class, 'scanForm'])->name('scan.form');
+            Route::get('traceability', [ExporterController::class, 'traceability'])->name('traceability.index');
+            Route::get('traceability/{pengirimanTbs}', [ExporterController::class, 'show'])->name('traceability.show');
+            Route::patch('traceability/{pengirimanTbs}/terima', [ExporterController::class, 'receive'])->name('traceability.receive');
+            Route::patch('traceability/{pengirimanTbs}/verifikasi', [ExporterController::class, 'verify'])->name('traceability.verify');
+            Route::get('verifikasi-panen/{token}', [ExporterController::class, 'scanQr'])->name('scan.qr');
+        });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -62,6 +79,7 @@ Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/profil-usaha', [SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
     Route::put('/pemasok/profil-usaha', [SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
     Route::resource('lahan', LahanController::class);
+    Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
     Route::get('/pemasok/documents', [SupplierDocumentController::class, 'index'])->name('pemasok.documents.index');
     Route::post('/pemasok/documents/{lahan}', [SupplierDocumentController::class, 'store'])->name('pemasok.documents.store');
     Route::get('/pemasok/documents/{document}/file', [SupplierDocumentController::class, 'download'])->name('pemasok.documents.download');
@@ -83,8 +101,6 @@ Route::get('/verifikasi-panen/{token}', [HarvestController::class, 'verify'])->n
 Route::patch('/verifikasi-panen/{token}/mulai-pengiriman', [HarvestController::class, 'startShipment'])
     ->middleware(['auth', EnsureUserHasRole::class.':pemasok,sustainability_officer'])
     ->name('harvest.dispatch');
-
-Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
 
 require __DIR__.'/auth.php';
 

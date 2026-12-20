@@ -5,17 +5,15 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\LandArea;
 use App\Models\Lahan;
+use App\Models\PengirimanTbs;
 use App\Models\Plot;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Centralised dashboard statistics.
- *
- * Previously each dashboard method (supplier/officer/management/exporter)
- * built its own ad-hoc queries. This service provides shared, cached stats
- * so all role dashboards are consistent and performant.
+ * Shared dashboard summaries. System-wide summaries are cached; operational
+ * shipment data is loaded fresh so exporters can act on current statuses.
  */
 class DashboardService
 {
@@ -60,6 +58,59 @@ class DashboardService
             'recentLahans' => $lahanQuery->latest()->take(3)->get(),
             'recentPlots' => $lahanQuery->latest()->take(3)->get(),
             'recentLandAreas' => LandArea::query()->where('user_id', $user->id)->latest()->take(3)->get(),
+        ];
+    }
+
+    public function exporterSummary(): array
+    {
+        $statusCounts = PengirimanTbs::query()
+            ->selectRaw('status_pengiriman, COUNT(*) as aggregate')
+            ->groupBy('status_pengiriman')
+            ->pluck('aggregate', 'status_pengiriman');
+
+        $shipmentsNeedingAttention = PengirimanTbs::query()
+            ->whereIn('status_pengiriman', ['dalam_perjalanan', 'tiba_di_mill'])
+            ->with(['supplier', 'lahan.supplier'])
+            ->latest('updated_at')
+            ->take(8)
+            ->get();
+
+        $supplierIds = $shipmentsNeedingAttention
+            ->map(fn (PengirimanTbs $shipment) => $shipment->supplier_id ?? $shipment->lahan?->supplier_id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $operableSupplierIds = Supplier::query()
+            ->whereKey($supplierIds->all())
+            ->operable()
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        $shipmentsNeedingAttention->each(function (PengirimanTbs $shipment) use ($operableSupplierIds): void {
+            $supplierId = $shipment->supplier_id ?? $shipment->lahan?->supplier_id;
+            $shipment->setAttribute(
+                'supplier_operable',
+                $supplierId !== null && in_array((int) $supplierId, $operableSupplierIds, true)
+            );
+        });
+
+        return [
+            'waitingDepartureCount' => (int) ($statusCounts['dipanen'] ?? 0),
+            'inTransitCount' => (int) ($statusCounts['dalam_perjalanan'] ?? 0),
+            'awaitingVerificationCount' => (int) ($statusCounts['tiba_di_mill'] ?? 0),
+            'readyForExportCount' => (int) ($statusCounts['terverifikasi'] ?? 0),
+            'readyForExportWeightKg' => (float) PengirimanTbs::query()
+                ->where('status_pengiriman', 'terverifikasi')
+                ->sum('berat_tbs_kg'),
+            'shipmentsNeedingAttention' => $shipmentsNeedingAttention,
+            'readyShipments' => PengirimanTbs::query()
+                ->where('status_pengiriman', 'terverifikasi')
+                ->with(['supplier', 'lahan.supplier'])
+                ->latest('updated_at')
+                ->take(5)
+                ->get(),
         ];
     }
 

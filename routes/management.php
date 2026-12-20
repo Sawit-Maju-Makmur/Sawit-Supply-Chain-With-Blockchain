@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Management\AuditReportController;
 use App\Http\Controllers\Management\SupplierController;
+use App\Http\Controllers\Officer\AssessmentCriteriaVersionController;
 use App\Http\Controllers\Officer\AssessmentCriterionController;
 use App\Http\Controllers\Officer\AssessmentReviewController;
 use App\Http\Controllers\Officer\DocumentReviewController;
@@ -11,14 +12,11 @@ use App\Models\AssessmentCriterion;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('management')->name('management.')->group(function () {
-
-    // Hanya Management: export dan ubah status (AC4, AC6, AC7)
     Route::middleware(EnsureUserHasRole::class.':management')->group(function () {
         Route::get('suppliers/export', [SupplierController::class, 'export'])->name('suppliers.export');
         Route::patch('suppliers/{supplier}/status', [SupplierController::class, 'updateStatus'])->name('suppliers.status');
     });
 
-    // Management dan Sustainability Officer (SO hanya melihat)
     Route::middleware(EnsureUserHasRole::class.':management,sustainability_officer')->group(function () {
         Route::get('suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->name('suppliers.show');
@@ -35,6 +33,10 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::class.':sustainability
     ->prefix('officer')
     ->name('officer.')
     ->group(function () {
+        Route::get('assessment-criteria/versions', [AssessmentCriteriaVersionController::class, 'index'])
+            ->name('criteria.versions.index');
+        Route::post('assessment-criteria/versions', [AssessmentCriteriaVersionController::class, 'store'])
+            ->name('criteria.versions.store');
         Route::get('assessment-criteria', [AssessmentCriterionController::class, 'index'])
             ->name('criteria.index');
         Route::put('assessment-criteria/{category}', [AssessmentCriterionController::class, 'updateCategory'])

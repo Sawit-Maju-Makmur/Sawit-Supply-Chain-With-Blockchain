@@ -23,6 +23,7 @@ class SelfAssessment extends Model
     ];
 
     protected $casts = [
+        'answers' => 'array',
         'percentage' => 'decimal:2',
     ];
 
