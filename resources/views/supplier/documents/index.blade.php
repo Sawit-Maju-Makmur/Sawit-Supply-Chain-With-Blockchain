@@ -77,7 +77,12 @@
                                 <div data-document-entry class="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2">
                                     <label class="text-sm font-medium">
                                         Jenis dokumen
-                                        <input name="documents[{{ $index }}][type]" value="{{ $oldDocument['type'] ?? '' }}" required maxlength="100" placeholder="Contoh: ISPO, RSPO, SHM" class="mt-1 w-full rounded-xl border-slate-300">
+                                        <select name="documents[{{ $index }}][type]" required class="mt-1 w-full rounded-xl border-slate-300">
+                                            <option value="" disabled @selected(empty($oldDocument['type']))>Pilih jenis dokumen</option>
+                                            @foreach (\App\Models\Document::TYPES as $type => $label)
+                                                <option value="{{ $type }}" @selected(($oldDocument['type'] ?? '') === $type)>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
                                     </label>
                                     <label class="text-sm font-medium">
                                         Tanggal kedaluwarsa (opsional)
@@ -95,7 +100,12 @@
                             <div data-document-entry class="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2">
                                 <label class="text-sm font-medium">
                                     Jenis dokumen
-                                    <input name="documents[__INDEX__][type]" required maxlength="100" placeholder="Contoh: ISPO, RSPO, SHM" class="mt-1 w-full rounded-xl border-slate-300">
+                                    <select name="documents[__INDEX__][type]" required class="mt-1 w-full rounded-xl border-slate-300">
+                                        <option value="" disabled selected>Pilih jenis dokumen</option>
+                                        @foreach (\App\Models\Document::TYPES as $type => $label)
+                                            <option value="{{ $type }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
                                 </label>
                                 <label class="text-sm font-medium">
                                     Tanggal kedaluwarsa (opsional)
