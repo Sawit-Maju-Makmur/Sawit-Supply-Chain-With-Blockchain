@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Supplier;
-use App\Models\SupplierStatusLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -19,7 +18,7 @@ use Illuminate\Http\Request;
  */
 class SupplierStatusService
 {
-    public function activate(Supplier $supplier, Request $request, string $reason = null): void
+    public function activate(Supplier $supplier, Request $request, ?string $reason = null): void
     {
         if ($supplier->status === Supplier::STATUS_ACTIVE) {
             return;
@@ -31,7 +30,12 @@ class SupplierStatusService
             );
         }
 
-        $this->transition($supplier, Supplier::STATUS_ACTIVE, $request, null);
+        $context = new SupplierStatusTransition(
+            actorId: $request->user()->id,
+            reason: null,
+        );
+
+        $this->transition($supplier, Supplier::STATUS_ACTIVE, $context);
     }
 
     public function deactivate(Supplier $supplier, Request $request, string $reason): void
@@ -40,24 +44,32 @@ class SupplierStatusService
             return;
         }
 
-        $this->transition($supplier, Supplier::STATUS_INACTIVE, $request, $reason);
+        $context = new SupplierStatusTransition(
+            actorId: $request->user()->id,
+            reason: $reason,
+        );
+
+        $this->transition($supplier, Supplier::STATUS_INACTIVE, $context);
     }
 
-    private function transition(Supplier $supplier, string $newStatus, Request $request, ?string $reason): void
-    {
+    private function transition(
+        Supplier $supplier,
+        string $newStatus,
+        SupplierStatusTransition $context,
+    ): void {
         $from = $supplier->status;
 
         $supplier->update([
             'status' => $newStatus,
-            'deactivation_reason' => $newStatus === Supplier::STATUS_INACTIVE ? $reason : null,
+            'deactivation_reason' => $newStatus === Supplier::STATUS_INACTIVE ? $context->reason : null,
             'deactivated_at' => $newStatus === Supplier::STATUS_INACTIVE ? now() : null,
         ]);
 
         $supplier->statusLogs()->create([
-            'user_id' => $request->user()->id,
+            'user_id' => $context->actorId,
             'from_status' => $from,
             'to_status' => $newStatus,
-            'reason' => $reason,
+            'reason' => $context->reason,
         ]);
     }
 
