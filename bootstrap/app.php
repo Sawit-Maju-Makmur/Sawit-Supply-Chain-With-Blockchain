@@ -12,6 +12,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $trimmed = trim($trustedProxies);
+            $proxies = $trimmed === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trimmed))));
+
+            if ($proxies !== []) {
+                $middleware->trustProxies(at: $proxies);
+            }
+        }
+
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
