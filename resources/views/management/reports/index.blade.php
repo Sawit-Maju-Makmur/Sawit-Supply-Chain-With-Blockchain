@@ -1,205 +1,233 @@
-@extends('layouts.management')
+@extends('layouts.app')
 
-@section('title', 'Laporan Audit')
+@section('title', 'Laporan Interaktif')
+@section('topbar_subtitle', 'Ringkasan pemasok, keberlanjutan, traceability, dan dokumen untuk kebutuhan audit.')
 
 @section('content')
-    <div class="hd">
-        <div>
-            <h1>Laporan audit</h1>
-            <p class="mut">Ringkasan pemasok, keberlanjutan, traceability, dan dokumen untuk kebutuhan audit.</p>
-        </div>
-        <span class="pbi">PBI 17 · Sprint 2</span>
-    </div>
-
-    <section class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
-        <article class="card">
-            <div class="mut">Total pemasok</div>
-            <strong style="font-size:24px;">{{ $metrics['total_suppliers'] }}</strong>
-        </article>
-        <article class="card">
-            <div class="mut">Pemasok kategori hijau</div>
-            <strong style="font-size:24px;">{{ $metrics['green_percent'] }}%</strong>
-        </article>
-        <article class="card">
-            <div class="mut">Batch terlacak penuh</div>
-            <strong style="font-size:24px;">{{ $metrics['full_trace'] }}</strong>
-        </article>
-        <article class="card">
-            <div class="mut">Dokumen kedaluwarsa ≤ 90 hari</div>
-            <strong style="font-size:24px;">{{ $metrics['expiring_documents'] }}</strong>
-        </article>
-    </section>
-
-    <form method="GET" action="{{ route('management.reports.index') }}" class="bar" style="margin-top:16px;">
-        <label>
-            <span class="mut">Dari tanggal</span>
-            <input id="date_from" type="date" name="date_from" value="{{ $filters['date_from'] }}">
-        </label>
-        <label>
-            <span class="mut">Sampai tanggal</span>
-            <input id="date_to" type="date" name="date_to" value="{{ $filters['date_to'] }}">
-        </label>
-        <label>
-            <span class="mut">Kategori assessment</span>
-            <select id="category" name="category">
-                @foreach (['Semua', 'Hijau', 'Kuning', 'Merah'] as $option)
-                    <option value="{{ $option }}" @selected($filters['category'] === $option)>{{ $option }}</option>
-                @endforeach
-            </select>
-        </label>
-        <label>
-            <span class="mut">Tipe pemasok</span>
-            <select id="supplier_type" name="supplier_type">
-                <option value="Semua" @selected($filters['supplier_type'] === 'Semua')>Semua tipe</option>
-                @foreach (\App\Models\Supplier::TYPES as $value => $label)
-                    <option value="{{ $value }}" @selected($filters['supplier_type'] === $value)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </label>
-        <button class="btn" type="submit">Terapkan filter</button>
-        @if ($filters['date_from'] || $filters['date_to'] || $filters['category'] !== 'Semua' || $filters['supplier_type'] !== 'Semua')
-            <a class="btn l" href="{{ route('management.reports.index') }}">Reset</a>
-        @endif
-    </form>
-
     @php
+        $viewerRole = \App\Http\Middleware\EnsureUserHasRole::roleOf(auth()->user());
+        $portalLabel = $viewerRole === 'sustainability_officer' ? 'Portal Sustainability Officer' : 'Portal Management';
         $cards = [
-            'suppliers' => ['Laporan pemasok', 'Identitas, lahan, status dokumen, dan riwayat perubahan status.'],
-            'sustainability' => ['Laporan sustainability', 'Skor dan level self-assessment pemasok.'],
-            'traceability' => ['Laporan traceability', 'Batch TBS, status pengiriman, hash transaksi, dan integritas blockchain.'],
-            'expiry' => ['Laporan kedaluwarsa', 'Dokumen pemasok yang sudah atau akan kedaluwarsa dalam 90 hari.'],
+            'suppliers' => ['Laporan pemasok', 'Identitas, lahan, status dokumen, dan riwayat perubahan status.', 'inventory_2'],
+            'sustainability' => ['Laporan sustainability', 'Skor dan level self-assessment pemasok.', 'eco'],
+            'traceability' => ['Laporan traceability', 'Batch TBS, status pengiriman, hash transaksi, dan integritas blockchain.', 'qr_code_scanner'],
+            'expiry' => ['Laporan kedaluwarsa', 'Dokumen pemasok yang sudah atau akan kedaluwarsa dalam 90 hari.', 'event_busy'],
         ];
     @endphp
 
-    <section class="grid2">
-        @foreach ($cards as $key => [$title, $description])
-            <article class="card">
-                <div class="hd">
-                    <div>
-                        <h3>{{ $title }}</h3>
-                        <p class="mut">{{ $description }}</p>
-                    </div>
-                    <span class="chip ok">{{ count($reportData[$key]) }} data</span>
+    <x-ui.page-header
+        :eyebrow="$portalLabel"
+        title="Laporan Interaktif"
+        description="Ringkasan pemasok, keberlanjutan, traceability, dan dokumen untuk kebutuhan audit."
+    />
+
+    {{-- Summary KPI --}}
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <x-ui.stat-card label="Total pemasok" :value="$metrics['total_suppliers']" icon="groups" iconTone="primary" />
+        <x-ui.stat-card label="Pemasok kategori hijau" :value="$metrics['green_percent'] . '%'" icon="eco" iconTone="primary" />
+        <x-ui.stat-card label="Batch terlacak penuh" :value="$metrics['full_trace']" icon="verified" iconTone="primary" />
+        <x-ui.stat-card label="Dokumen kedaluwarsa ≤ 90 hari" :value="$metrics['expiring_documents']" icon="event_busy" :iconTone="$metrics['expiring_documents'] > 0 ? 'warning' : 'primary'" />
+    </section>
+
+    {{-- Filter Bar --}}
+    <x-ui.card class="mb-6">
+        <form method="GET" action="{{ route('management.reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-2">
+                <label class="block text-label-md text-ink-muted mb-1">
+                    Dari tanggal
+                    <input id="date_from" type="date" name="date_from" value="{{ $filters['date_from'] }}" class="sips-input mt-1">
+                </label>
+            </div>
+            <div class="lg:col-span-2">
+                <label class="block text-label-md text-ink-muted mb-1">
+                    Sampai tanggal
+                    <input id="date_to" type="date" name="date_to" value="{{ $filters['date_to'] }}" class="sips-input mt-1">
+                </label>
+            </div>
+            <div class="lg:col-span-3">
+                <label class="block text-label-md text-ink-muted mb-1">
+                    Kategori assessment
+                    <select id="category" name="category" class="sips-select mt-1">
+                        @foreach (['Semua', 'Hijau', 'Kuning', 'Merah'] as $option)
+                            <option value="{{ $option }}" @selected($filters['category'] === $option)>{{ $option }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+            <div class="lg:col-span-3">
+                <label class="block text-label-md text-ink-muted mb-1">
+                    Tipe pemasok
+                    <select id="supplier_type" name="supplier_type" class="sips-select mt-1">
+                        <option value="Semua" @selected($filters['supplier_type'] === 'Semua')>Semua tipe</option>
+                        @foreach (\App\Models\Supplier::TYPES as $value => $label)
+                            <option value="{{ $value }}" @selected($filters['supplier_type'] === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+            <div class="lg:col-span-2 flex items-center gap-2 pb-1">
+                <x-ui.button variant="primary" type="submit" icon="filter_list" class="flex-1">Terapkan filter</x-ui.button>
+                @if ($filters['date_from'] || $filters['date_to'] || $filters['category'] !== 'Semua' || $filters['supplier_type'] !== 'Semua')
+                    <x-ui.button variant="secondary" :href="route('management.reports.index')">Reset</x-ui.button>
+                @endif
+            </div>
+        </form>
+    </x-ui.card>
+
+    {{-- Report Type Cards --}}
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+        @foreach ($cards as $key => [$title, $description, $icon])
+            <x-ui.card :title="$title" :subtitle="$description">
+                <x-slot:actions>
+                    <x-ui.status-chip tone="success">{{ count($reportData[$key]) }} data</x-ui.status-chip>
+                </x-slot:actions>
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-ui.button variant="secondary" size="sm" icon="visibility" :href="route('management.reports.preview', array_merge(['report' => $key], $filters))">Pratinjau</x-ui.button>
+                    <x-ui.button variant="primary" size="sm" icon="picture_as_pdf" :href="route('management.reports.pdf', array_merge(['report' => $key], $filters))">PDF</x-ui.button>
+                    <x-ui.button variant="secondary" size="sm" icon="table_view" :href="route('management.reports.excel', array_merge(['report' => $key], $filters))">Excel</x-ui.button>
+                    <x-ui.button variant="secondary" size="sm" icon="print" :href="route('management.reports.print', array_merge(['report' => $key], $filters))">Cetak</x-ui.button>
                 </div>
-                <div class="bar">
-                    <a class="btn l" href="{{ route('management.reports.preview', array_merge(['report' => $key], $filters)) }}">Pratinjau</a>
-                    <a class="btn" href="{{ route('management.reports.pdf', array_merge(['report' => $key], $filters)) }}">PDF</a>
-                    <a class="btn l" href="{{ route('management.reports.excel', array_merge(['report' => $key], $filters)) }}">Excel</a>
-                    <a class="btn l" href="{{ route('management.reports.print', array_merge(['report' => $key], $filters)) }}">Cetak</a>
-                </div>
-            </article>
+            </x-ui.card>
         @endforeach
     </section>
 
+    {{-- Preview Table --}}
     @if ($preview)
-        <section class="card" id="preview">
-            <div class="hd">
-                <div>
-                    <h2>{{ $cards[$preview][0] }}</h2>
-                    <p class="mut">Pratinjau berdasarkan filter aktif.</p>
-                </div>
-                <span class="chip ok">{{ count($previewRows) }} data</span>
-            </div>
+        <section id="preview">
+            <x-ui.table minWidth="min-w-[840px]">
+                <x-slot:toolbar>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-headline-sm text-deep m-0">{{ $cards[$preview][0] }}</h2>
+                            <p class="text-body-sm text-ink-muted mt-0.5 mb-0">Pratinjau berdasarkan filter aktif.</p>
+                        </div>
+                        <x-ui.status-chip tone="success">{{ count($previewRows) }} data</x-ui.status-chip>
+                    </div>
+                </x-slot:toolbar>
 
-            <div class="tw">
-                <table>
-                    @if ($preview === 'suppliers')
-                        <thead>
-                            <tr><th>Pemasok</th><th>Tipe</th><th>Kabupaten</th><th>Lahan / Luas</th><th>Status</th><th>Dokumen</th><th>Perubahan status terakhir</th><th>Diubah oleh</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($previewRows as $row)
-                                @php
-                                    $statusClass = match ($row['status_key']) {
-                                        'active' => 'ok',
-                                        'inactive' => 'er',
-                                        default => 'wa',
-                                    };
-                                    $documentClass = match ($row['documents']) {
-                                        'Lengkap' => 'ok',
-                                        'Sebagian' => 'wa',
-                                        default => 'er',
-                                    };
-                                @endphp
-                                <tr>
-                                    <td><strong>{{ $row['name'] }}</strong></td>
-                                    <td>{{ $row['type'] }}</td>
-                                    <td>{{ $row['regency'] }}</td>
-                                    <td>{{ $row['lands'] }} / {{ number_format($row['area'], 2, ',', '.') }} ha</td>
-                                    <td><span class="chip {{ $statusClass }}">{{ $row['status'] }}</span></td>
-                                    <td><span class="chip {{ $documentClass }}">{{ $row['documents'] }}</span></td>
-                                    <td>{{ $row['status_change'] }}</td>
-                                    <td>{{ $row['status_changed_by'] }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="8" class="mut">Tidak ada pemasok yang cocok dengan filter.</td></tr>
-                            @endforelse
-                        </tbody>
-                    @elseif ($preview === 'sustainability')
-                        <thead>
-                            <tr><th>Pemasok</th><th>Tipe</th><th>Level</th><th>Skor</th><th>Kategori</th><th>Kelayakan</th><th>Tanggal assessment</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($previewRows as $row)
-                                @php $categoryClass = ['Hijau' => 'ok', 'Kuning' => 'wa', 'Merah' => 'er'][$row['category']]; @endphp
-                                <tr>
-                                    <td>{{ $row['name'] }}</td>
-                                    <td>{{ $row['type'] }}</td>
-                                    <td>{{ $row['level'] }}</td>
-                                    <td>{{ number_format($row['score'], 2, ',', '.') }}%</td>
-                                    <td><span class="chip {{ $categoryClass }}">{{ $row['category'] }}</span></td>
-                                    <td>{{ $row['eligibility'] }}</td>
-                                    <td>{{ $row['verified_at'] }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="7" class="mut">Tidak ada assessment yang cocok dengan filter.</td></tr>
-                            @endforelse
-                        </tbody>
-                    @elseif ($preview === 'traceability')
-                        <thead>
-                            <tr><th>Batch</th><th>Pemasok</th><th>Tipe</th><th>Lahan / Kabupaten</th><th>Komoditas / Berat</th><th>Status</th><th>Hash transaksi</th><th>Integritas</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($previewRows as $row)
-                                @php $integrityClass = ['Valid' => 'ok', 'Menunggu' => 'wa', 'Rusak' => 'er'][$row['integrity']]; @endphp
-                                <tr>
-                                    <td><strong>{{ $row['batch'] }}</strong></td>
-                                    <td>{{ $row['supplier'] }}</td>
-                                    <td>{{ $row['type'] }}</td>
-                                    <td>{{ $row['land'] }}<br><span class="mut">{{ $row['regency'] }}</span></td>
-                                    <td>{{ $row['commodity'] }} / {{ number_format($row['weight'], 2, ',', '.') }} kg</td>
-                                    <td>{{ $row['shipment_status'] }}<br><span class="mut">{{ $row['mill_status'] }}</span></td>
-                                    <td style="max-width:180px;word-break:break-all;">{{ $row['hash'] }}</td>
-                                    <td><span class="chip {{ $integrityClass }}">{{ $row['integrity'] }}</span></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="8" class="mut">Belum ada batch yang cocok dengan filter.</td></tr>
-                            @endforelse
-                        </tbody>
-                    @else
-                        <thead>
-                            <tr><th>Pemasok</th><th>Dokumen</th><th>Status dokumen</th><th>Nomor</th><th>Lahan</th><th>Kedaluwarsa</th><th>Sisa hari</th><th>Status</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($previewRows as $row)
-                                @php $expiryClass = $row['status'] === 'Kedaluwarsa' ? 'er' : 'wa'; @endphp
-                                <tr>
-                                    <td>{{ $row['name'] }}</td>
-                                    <td>{{ $row['document_type'] }}</td>
-                                    <td>{{ $row['document_status'] }}</td>
-                                    <td>{{ $row['document_number'] }}</td>
-                                    <td>{{ $row['land'] }}</td>
-                                    <td>{{ $row['expiry_date'] }}</td>
-                                    <td>{{ $row['remaining_days'] }}</td>
-                                    <td><span class="chip {{ $expiryClass }}">{{ $row['status'] }}</span></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="8" class="mut">Tidak ada dokumen yang kedaluwarsa dalam rentang ini.</td></tr>
-                            @endforelse
-                        </tbody>
-                    @endif
-                </table>
-            </div>
+                @if ($preview === 'suppliers')
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Pemasok</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Tipe</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Kabupaten</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Lahan / Luas</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Status</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Dokumen</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Perubahan status terakhir</th>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Diubah oleh</th>
+                        </tr>
+                    </x-slot:head>
+                    @forelse ($previewRows as $row)
+                        @php
+                            $statusTone = match ($row['status_key']) {
+                                'active' => 'success',
+                                'inactive' => 'danger',
+                                default => 'warning',
+                            };
+                            $documentTone = match ($row['documents']) {
+                                'Lengkap' => 'success',
+                                'Sebagian' => 'warning',
+                                default => 'danger',
+                            };
+                        @endphp
+                        <tr class="hover:bg-row-hover">
+                            <td class="px-5 py-3.5 min-h-[48px] text-label-lg text-ink">{{ $row['name'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['type'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['regency'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink tabular-nums">{{ $row['lands'] }} / {{ number_format($row['area'], 2, ',', '.') }} ha</td>
+                            <td class="px-4 py-3.5"><x-ui.status-chip :tone="$statusTone">{{ $row['status'] }}</x-ui.status-chip></td>
+                            <td class="px-4 py-3.5"><x-ui.status-chip :tone="$documentTone">{{ $row['documents'] }}</x-ui.status-chip></td>
+                            <td class="px-4 py-3.5 text-body-sm text-ink-muted">{{ $row['status_change'] }}</td>
+                            <td class="px-5 py-3.5 text-body-sm text-ink-muted">{{ $row['status_changed_by'] }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="8" class="px-5 py-8 text-center text-body-md text-ink-muted">Tidak ada pemasok yang cocok dengan filter.</td></tr>
+                    @endforelse
+                @elseif ($preview === 'sustainability')
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Pemasok</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Tipe</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Level</th>
+                            <th class="px-4 py-3 text-right text-label-md uppercase text-ink-muted">Skor</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Kategori</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Kelayakan</th>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Tanggal assessment</th>
+                        </tr>
+                    </x-slot:head>
+                    @forelse ($previewRows as $row)
+                        @php $categoryTone = ['Hijau' => 'success', 'Kuning' => 'warning', 'Merah' => 'danger'][$row['category']] ?? 'neutral'; @endphp
+                        <tr class="hover:bg-row-hover">
+                            <td class="px-5 py-3.5 min-h-[48px] text-label-lg text-ink">{{ $row['name'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['type'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink">{{ $row['level'] }}</td>
+                            <td class="px-4 py-3.5 text-right text-label-lg text-deep tabular-nums">{{ number_format($row['score'], 2, ',', '.') }}%</td>
+                            <td class="px-4 py-3.5"><x-ui.status-chip :tone="$categoryTone">{{ $row['category'] }}</x-ui.status-chip></td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['eligibility'] }}</td>
+                            <td class="px-5 py-3.5 text-body-md text-ink-muted tabular-nums">{{ $row['verified_at'] }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="px-5 py-8 text-center text-body-md text-ink-muted">Tidak ada assessment yang cocok dengan filter.</td></tr>
+                    @endforelse
+                @elseif ($preview === 'traceability')
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Batch</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Pemasok</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Tipe</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Lahan / Kabupaten</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Komoditas / Berat</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Status</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Hash transaksi</th>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Integritas</th>
+                        </tr>
+                    </x-slot:head>
+                    @forelse ($previewRows as $row)
+                        @php $integrityTone = ['Valid' => 'success', 'Menunggu' => 'warning', 'Rusak' => 'danger'][$row['integrity']] ?? 'neutral'; @endphp
+                        <tr class="hover:bg-row-hover">
+                            <td class="px-5 py-3.5 min-h-[48px] text-label-lg text-deep tabular-nums">{{ $row['batch'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink">{{ $row['supplier'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['type'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink">{{ $row['land'] }}<div class="text-body-sm text-ink-muted">{{ $row['regency'] }}</div></td>
+                            <td class="px-4 py-3.5 text-body-md text-ink tabular-nums">{{ $row['commodity'] }} / {{ number_format($row['weight'], 2, ',', '.') }} kg</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink">{{ $row['shipment_status'] }}<div class="text-body-sm text-ink-muted">{{ $row['mill_status'] }}</div></td>
+                            <td class="px-4 py-3.5 text-body-sm font-mono text-ink-muted max-w-[180px] break-all">{{ $row['hash'] }}</td>
+                            <td class="px-5 py-3.5"><x-ui.status-chip :tone="$integrityTone">{{ $row['integrity'] }}</x-ui.status-chip></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="8" class="px-5 py-8 text-center text-body-md text-ink-muted">Belum ada batch yang cocok dengan filter.</td></tr>
+                    @endforelse
+                @else
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Pemasok</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Dokumen</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Status dokumen</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Nomor</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Lahan</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Kedaluwarsa</th>
+                            <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Sisa hari</th>
+                            <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Status</th>
+                        </tr>
+                    </x-slot:head>
+                    @forelse ($previewRows as $row)
+                        @php $expiryTone = $row['status'] === 'Kedaluwarsa' ? 'danger' : 'warning'; @endphp
+                        <tr class="hover:bg-row-hover">
+                            <td class="px-5 py-3.5 min-h-[48px] text-label-lg text-ink">{{ $row['name'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink">{{ $row['document_type'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['document_status'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted tabular-nums">{{ $row['document_number'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted">{{ $row['land'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink-muted tabular-nums">{{ $row['expiry_date'] }}</td>
+                            <td class="px-4 py-3.5 text-body-md text-ink tabular-nums">{{ $row['remaining_days'] }}</td>
+                            <td class="px-5 py-3.5"><x-ui.status-chip :tone="$expiryTone">{{ $row['status'] }}</x-ui.status-chip></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="8" class="px-5 py-8 text-center text-body-md text-ink-muted">Tidak ada dokumen yang kedaluwarsa dalam rentang ini.</td></tr>
+                    @endforelse
+                @endif
+            </x-ui.table>
         </section>
     @endif
 @endsection

@@ -1,9 +1,18 @@
 @extends('layouts.app')
 
+@section('title', 'Tambah Data Lahan')
+@section('topbar_subtitle', 'Pendaftaran lokasi, batas poligon, dan legalitas kebun pemasok.')
+
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Tambah Data Lahan</h1>
-<form action="{{ route('lahan.store') }}" method="POST" class="bg-white p-6 rounded shadow">
-    @csrf
-    @include('lahan._form', ['lahan' => null])
-</form>
+    <x-ui.page-header
+        title="Tambah Data Lahan"
+        description="Lengkapi identitas kebun, koordinat atau batas poligon lahan, serta dokumen kepemilikan."
+    />
+
+    <x-ui.card>
+        <form action="{{ route('lahan.store') }}" method="POST">
+            @csrf
+            @include('lahan._form', ['lahan' => null])
+        </form>
+    </x-ui.card>
 @endsection

@@ -24,7 +24,7 @@ class ReportController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('management.reports.index', compact('logs'));
+        return view('management.reports-mine.index', compact('logs'));
     }
 
     /**

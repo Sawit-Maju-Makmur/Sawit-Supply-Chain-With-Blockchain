@@ -45,27 +45,27 @@ class ReportManagementTest extends TestCase
     public function test_only_management_can_access_and_generate_reports(): void
     {
         // 1. Tamu -> redirect login
-        $this->get(route('management.reports.index'))->assertRedirect(route('login'));
-        $this->post(route('management.reports.generate'), [
+        $this->get(route('management.reports-mine.index'))->assertRedirect(route('login'));
+        $this->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
         ])->assertRedirect(route('login'));
 
         // 2. Management -> 200 OK
-        $response = $this->actingAs($this->managementUser)->get(route('management.reports.index'));
+        $response = $this->actingAs($this->managementUser)->get(route('management.reports-mine.index'));
         $response->assertStatus(200);
-        $response->assertSee('Laporan Audit &amp; Sustainability', false);
+        $response->assertSee('Dokumen Audit Tercatat', false);
 
         // 3. Pemasok -> 403 Forbidden
-        $this->actingAs($this->pemasokUser)->get(route('management.reports.index'))->assertStatus(403);
-        $this->actingAs($this->pemasokUser)->post(route('management.reports.generate'), [
+        $this->actingAs($this->pemasokUser)->get(route('management.reports-mine.index'))->assertStatus(403);
+        $this->actingAs($this->pemasokUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
         ])->assertStatus(403);
 
         // 4. Sustainability Officer -> 403 Forbidden
-        $this->actingAs($this->officerUser)->get(route('management.reports.index'))->assertStatus(403);
-        $this->actingAs($this->officerUser)->post(route('management.reports.generate'), [
+        $this->actingAs($this->officerUser)->get(route('management.reports-mine.index'))->assertStatus(403);
+        $this->actingAs($this->officerUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
         ])->assertStatus(403);
@@ -99,7 +99,7 @@ class ReportManagementTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $response = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $response = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
             'type' => 'all',
@@ -144,7 +144,7 @@ class ReportManagementTest extends TestCase
             'level' => 'Tinggi',
         ]);
 
-        $response = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $response = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'sustainability_report',
             'format' => 'xlsx',
         ]);
@@ -169,7 +169,7 @@ class ReportManagementTest extends TestCase
     public function test_validation_date_range_rejects_invalid_inputs(): void
     {
         // 1. Tanggal di masa depan
-        $responseFuture = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $responseFuture = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
             'start_date' => now()->addDays(5)->format('Y-m-d'),
@@ -177,7 +177,7 @@ class ReportManagementTest extends TestCase
         $responseFuture->assertSessionHasErrors('start_date');
 
         // 2. Tanggal akhir sebelum tanggal mulai
-        $responseEndBeforeStart = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $responseEndBeforeStart = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
             'start_date' => now()->subDays(5)->format('Y-m-d'),
@@ -191,7 +191,7 @@ class ReportManagementTest extends TestCase
      */
     public function test_empty_state_generates_valid_pdf_without_error(): void
     {
-        $response = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $response = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
             'type' => 'perusahaan', // Tidak ada data
@@ -218,7 +218,7 @@ class ReportManagementTest extends TestCase
 
         $supplier->delete(); // Soft delete
 
-        $response = $this->actingAs($this->managementUser)->post(route('management.reports.generate'), [
+        $response = $this->actingAs($this->managementUser)->post(route('management.reports-mine.generate'), [
             'report_type' => 'supplier_report',
             'format' => 'pdf',
         ]);

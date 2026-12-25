@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <title>@yield('title', 'SIPS Sawit - Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan')</title>
     <meta name="description" content="Platform evaluasi kepatuhan pemasok kelapa sawit, ketertelusuran TBS terpadu, dan verifikasi NDPE selaras standar ISPO, RSPO, dan EUDR.">

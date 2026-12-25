@@ -142,7 +142,7 @@ class ReportService
     {
         $reportData['creator'] = $creator;
 
-        $pdf = Pdf::loadView('management.reports.pdf', $reportData)
+        $pdf = Pdf::loadView('management.reports-mine.pdf', $reportData)
             ->setPaper('a4', 'landscape')
             ->setOption('isHtml5ParserEnabled', true)
             ->setOption('isRemoteEnabled', false);

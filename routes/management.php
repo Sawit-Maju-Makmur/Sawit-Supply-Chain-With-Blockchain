@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Management\AuditReportController;
+use App\Http\Controllers\Management\AuditReportSelectorController;
+use App\Http\Controllers\Management\ReportController;
 use App\Http\Controllers\Management\SupplierController;
 use App\Http\Controllers\Officer\AssessmentCriteriaVersionController;
 use App\Http\Controllers\Officer\AssessmentCriterionController;
@@ -17,6 +19,13 @@ Route::middleware(['auth', 'verified'])->prefix('management')->name('management.
     Route::middleware(EnsureUserHasRole::class.':management')->group(function () {
         Route::get('suppliers/export', [SupplierController::class, 'export'])->name('suppliers.export');
         Route::patch('suppliers/{supplier}/status', [SupplierController::class, 'updateStatus'])->name('suppliers.status');
+
+        // Halaman pemilih dua versi Laporan Audit (PBI 17)
+        Route::get('laporan-audit', [AuditReportSelectorController::class, 'index'])->name('reports.selector');
+
+        // PBI 17 Versi Saya (rename pengenal route agar tidak bentrok dengan versi tim)
+        Route::get('reports-mine', [ReportController::class, 'index'])->name('reports-mine.index');
+        Route::post('reports-mine/generate', [ReportController::class, 'generate'])->name('reports-mine.generate');
     });
 
     // Management dan Sustainability Officer (SO hanya melihat)

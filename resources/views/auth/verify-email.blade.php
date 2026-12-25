@@ -4,6 +4,9 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Verifikasi Email - SIPS Sawit</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -42,15 +45,13 @@
 </head>
 <body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex items-center justify-center p-4 font-sans">
     <div class="w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden">
-        <div class="bg-gradient-to-r from-primary to-primary-container p-6 text-white">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shadow-inner">
-                    <span class="material-symbols-outlined text-2xl" data-icon="mark_email_read">mark_email_read</span>
-                </div>
-                <div>
-                    <p class="text-xs uppercase tracking-wider font-semibold opacity-80">SIPS Sawit</p>
-                    <h1 class="text-2xl font-bold tracking-tight">Verifikasi Email</h1>
-                </div>
+        <div class="bg-gradient-to-r from-primary to-primary-container p-6 text-white space-y-3">
+            <a href="{{ url('/') }}" class="inline-flex items-center">
+                <x-brand.logo variant="white" class="h-12" />
+            </a>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-semibold opacity-80">SIPS Sawit</p>
+                <h1 class="text-2xl font-bold tracking-tight">Verifikasi Email</h1>
             </div>
         </div>
 

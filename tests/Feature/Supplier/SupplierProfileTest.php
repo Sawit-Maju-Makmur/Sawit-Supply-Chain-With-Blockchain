@@ -22,7 +22,11 @@ class SupplierProfileTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect('/dashboard');
+        $response->assertRedirect(route('register.otp.show'));
+
+        $this->post(route('register.otp.verify'), [
+            'code' => config('otp.demo_code'),
+        ])->assertRedirect('/dashboard');
 
         $user = User::where('email', 'petanibaru@sawit.test')->firstOrFail();
         $this->assertDatabaseHas('suppliers', [

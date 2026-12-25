@@ -235,8 +235,9 @@
 
 {{-- ── Footer watermark ─────────────────────────────────────────── --}}
 <div style="text-align:center; padding:1.5rem 1rem; color:var(--sips-muted); font-size:0.82rem; border-top:1px solid var(--sips-border);">
-    <p style="margin:0;">
-        🌴 <strong>Sawit Maju Makmur Supply Chain</strong> — Data ini diverifikasi secara kriptografis di blockchain.
+    <p style="margin:0; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; flex-wrap:wrap;">
+        <x-brand.logo variant="mark" class="h-6" />
+        <span><strong>Sawit Maju Makmur Supply Chain</strong> — Data ini diverifikasi secara kriptografis di blockchain.</span>
     </p>
     <p style="margin:0.3rem 0 0;">
         Diterbitkan pada {{ $harvest->created_at->copy()->timezone(config('app.timezone'))->format('d M Y H:i') }}

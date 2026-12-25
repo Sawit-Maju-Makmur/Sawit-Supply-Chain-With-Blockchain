@@ -3,453 +3,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'SIPS Sawit') - Sawit Maju Makmur</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            --sips-bg: #e8ffef;
-            --sips-surface: #ffffff;
-            --sips-surface-soft: #f1faf5;
-            --sips-primary: #00603a;
-            --sips-primary-strong: #0b4f35;
-            --sips-primary-soft: #dff8e8;
-            --sips-border: #dfeae3;
-            --sips-text: #123427;
-            --sips-muted: #5a6f65;
-            --sips-warning: #fef3c7;
-            --sips-warning-text: #92400e;
-            --sips-success: #dcfce7;
-            --sips-success-text: #166534;
-            --sips-error: #fee2e2;
-            --sips-error-text: #991b1b;
-            --shadow-soft: 0 18px 40px rgba(15, 53, 36, 0.08);
-        }
-
-        * { box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(180deg, #edfdf1 0%, #f8fffb 100%);
-            color: var(--sips-text);
-        }
-
-        a { text-decoration: none; }
-
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: linear-gradient(135deg, var(--sips-primary) 0%, var(--sips-primary-strong) 100%);
-            box-shadow: 0 10px 30px rgba(0, 96, 58, 0.2);
-        }
-
-        .topbar-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 1rem 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: #fff;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-
-        .brand-mark {
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: 0.85rem;
-            background: rgba(255,255,255,0.18);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-        }
-
-        .brand small {
-            display: block;
-            opacity: 0.8;
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 0.75rem;
-        }
-
-        .nav-link,
-        .nav-button {
-            border-radius: 9999px;
-            padding: 0.55rem 0.9rem;
-            font-size: 0.875rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-
-        .nav-link {
-            color: rgba(255,255,255,0.9);
-            background: rgba(255,255,255,0.08);
-        }
-
-        .nav-link:hover,
-        .nav-button:hover {
-            background: rgba(255,255,255,0.16);
-            transform: translateY(-1px);
-        }
-
-        .nav-button {
-            border: 0;
-            cursor: pointer;
-            color: white;
-            background: rgba(255,255,255,0.08);
-        }
-
-        .page-shell {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 2rem 1.25rem 3rem;
-        }
-
-        .page-card {
-            background: rgba(255,255,255,0.86);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--sips-border);
-            border-radius: 1.5rem;
-            box-shadow: var(--shadow-soft);
-            padding: 1.5rem;
-        }
-
-        .alert {
-            border-radius: 1rem;
-            padding: 0.9rem 1rem;
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
-            border: 1px solid transparent;
-        }
-
-        .alert-success {
-            background: var(--sips-success);
-            color: var(--sips-success-text);
-            border-color: #bbf7d0;
-        }
-
-        .alert-error {
-            background: var(--sips-error);
-            color: var(--sips-error-text);
-            border-color: #fecaca;
-        }
-
-        .dashboard-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding-bottom: 1rem;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--sips-border);
-        }
-
-        .eyebrow {
-            margin: 0 0 0.35rem;
-            color: var(--sips-primary);
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
-        .dashboard-title {
-            margin: 0;
-            font-size: clamp(1.8rem, 2vw, 2.5rem);
-            line-height: 1.2;
-            letter-spacing: -0.04em;
-            color: var(--sips-text);
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: var(--sips-primary-soft);
-            color: var(--sips-primary);
-            border: 1px solid rgba(0, 96, 58, 0.12);
-            border-radius: 999px;
-            padding: 0.5rem 0.85rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .status-badge::before {
-            content: "";
-            width: 0.5rem;
-            height: 0.5rem;
-            border-radius: 999px;
-            background: #22c55e;
-            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
-        }
-
-        .record-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            border: 1px solid #dfeae3;
-            border-radius: 999px;
-            padding: 0.35rem 0.65rem;
-            color: #475c53;
-            background: #f1f5f2;
-            font-size: 0.75rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .record-badge::before {
-            content: "";
-            width: 0.42rem;
-            height: 0.42rem;
-            border-radius: 999px;
-            background: #64748b;
-        }
-
-        .record-badge[data-status="active"]::before,
-        .record-badge[data-status="approved"]::before { background: #16a34a; }
-
-        .record-badge[data-status="pending"]::before,
-        .record-badge[data-status="draft"]::before { background: #d97706; }
-
-        .record-badge[data-status="inactive"]::before,
-        .record-badge[data-status="rejected"]::before { background: #dc2626; }
-
-        .banner {
-            background: #fff7d6;
-            color: var(--sips-warning-text);
-            border: 1px solid #f3d9a5;
-            border-radius: 1rem;
-            padding: 0.9rem 1rem;
-            margin-bottom: 1.5rem;
-            font-size: 0.95rem;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .stat-card, .action-card {
-            background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 100%);
-            border: 1px solid var(--sips-border);
-            border-radius: 1.2rem;
-            box-shadow: 0 8px 25px rgba(10, 42, 31, 0.04);
-        }
-
-        .stat-card {
-            padding: 1.2rem 1.1rem;
-        }
-
-        .stat-label {
-            color: var(--sips-muted);
-            font-size: 0.76rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin: 0 0 0.6rem;
-        }
-
-        .stat-value {
-            font-size: clamp(1.6rem, 2vw, 2.2rem);
-            font-weight: 800;
-            letter-spacing: -0.05em;
-            margin: 0;
-            color: var(--sips-primary-strong);
-        }
-
-        .stat-meta {
-            font-size: 0.82rem;
-            color: var(--sips-muted);
-            margin-top: 0.5rem;
-        }
-
-        .grid-panels {
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: 1.25rem;
-        }
-
-        .action-card {
-            padding: 1.2rem;
-        }
-
-        .card-title {
-            margin: 0 0 0.9rem;
-            font-size: 1.15rem;
-            font-weight: 800;
-        }
-
-        .action-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .action-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 0.8rem 0.9rem;
-            border-radius: 0.9rem;
-            border: 1px solid var(--sips-border);
-            background: #f9fdfb;
-        }
-
-        .action-name {
-            font-weight: 700;
-            color: var(--sips-text);
-        }
-
-        .action-sub {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--sips-muted);
-            margin-top: 0.2rem;
-        }
-
-        .pill-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.6rem 0.9rem;
-            border-radius: 999px;
-            background: var(--sips-primary);
-            color: white;
-            font-size: 0.8rem;
-            font-weight: 700;
-            transition: opacity 0.2s ease;
-        }
-
-        .pill-link:hover { opacity: 0.92; }
-
-        @media (max-width: 768px) {
-            .topbar-inner {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .nav-actions {
-                width: 100%;
-                justify-content: flex-start;
-            }
-
-            .grid-panels {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <title>@yield('title', 'SIPS Sawit') - SIPS Sawit</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body>
-    <nav class="topbar">
-        <div class="topbar-inner">
-            <a href="{{ route('dashboard') }}" class="brand">
-                <span class="brand-mark">🌴</span>
-                <span>
-                    Sawit Maju Makmur
-                    <small>Supply Chain</small>
-                </span>
-            </a>
+<body class="bg-canvas text-ink font-sans antialiased">
+@auth
+    @php
+        $authUser = auth()->user();
+        $resolvedRole = \App\Http\Middleware\EnsureUserHasRole::roleOf($authUser) ?? ($authUser->role ?? 'user');
+        $role = $resolvedRole instanceof \BackedEnum ? $resolvedRole->value : (string) $resolvedRole;
+        $unreadCount = method_exists($authUser, 'unreadNotifications') ? $authUser->unreadNotifications()->count() : 0;
 
-            <div class="nav-actions">
-                @auth
-                    <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
-                    @if (auth()->user()->role === 'pemasok' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('pemasok')))
-                        <a class="nav-link" href="{{ route('pemasok.profile.edit') }}">Profil Usaha</a>
-                        <a class="nav-link" href="{{ route('lahan.index') }}">Lahan</a>
-                        <a class="nav-link" href="{{ route('pemasok.documents.index') }}">Dokumen</a>
-                        <a class="nav-link" href="{{ route('assessments.index') }}">Self-Assessment</a>
-                        <a class="nav-link" href="{{ route('pemasok.harvests.index') }}">Hasil Panen 🌾</a>
-                    @endif
-                    @if (auth()->user()->role === 'management' || auth()->user()->role === 'sustainability_officer' || (method_exists(auth()->user(), 'hasRole') && (auth()->user()->hasRole('management') || auth()->user()->hasRole('sustainability_officer'))))
-                        <a class="nav-link" href="{{ route('management.suppliers.index') }}">Data Pemasok</a>
-                    @endif
-                    @if (auth()->user()->role === 'sustainability_officer' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('sustainability_officer')))
-                        <a class="nav-link" href="{{ route('officer.traceability.index') }}">Traceability TBS</a>
-                    @endif
-                    @if (auth()->user()->role === 'eksportir_importir' || (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('eksportir_importir')))
-                        <a class="nav-link" href="{{ route('eksportir.traceability.index') }}">Traceability TBS</a>
-                        <a class="nav-link" href="{{ route('eksportir.scan.form') }}">Pindai QR</a>
-                    @endif
-                    <a class="nav-link" href="{{ route('profile.edit') }}">Profil</a>
+        $roleLabel = match ($role) {
+            'management' => 'Management',
+            'sustainability_officer' => 'Sustainability Officer',
+            'pemasok' => 'Pemasok',
+            'eksportir_importir' => 'Eksportir / Importir',
+            default => ucfirst(str_replace('_', ' ', $role)),
+        };
 
-                    {{-- ── Ikon Lonceng Notifikasi ─────────────────────────── --}}
-                    @php $unreadCount = auth()->user()->unreadNotifications()->count(); @endphp
-                    <a href="{{ route('notifications.index') }}" class="nav-link" style="position:relative; padding: 0.55rem 0.75rem;" title="Notifikasi">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             style="vertical-align: middle;">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                        </svg>
-                        @if ($unreadCount > 0)
-                            <span style="
-                                position: absolute;
-                                top: 2px; right: 2px;
-                                background: #ef4444;
-                                color: #fff;
-                                font-size: 0.65rem;
-                                font-weight: 800;
-                                min-width: 1.1rem;
-                                height: 1.1rem;
-                                border-radius: 999px;
-                                display: flex; align-items: center; justify-content: center;
-                                line-height: 1;
-                            ">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
-                        @endif
+        $nameParts = preg_split('/\s+/', trim((string) $authUser->name));
+        $initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? ($nameParts[0] ?? 'S'), isset($nameParts[1]) ? 0 : 1, 1));
+
+        $navItems = [
+            [
+                'label' => 'Dashboard',
+                'href' => route('dashboard'),
+                'icon' => 'dashboard',
+                'active' => request()->routeIs('dashboard', 'management.dashboard', 'pemasok.dashboard', 'officer.dashboard', 'sustainability.dashboard', 'eksportir.dashboard'),
+                'dusk' => 'nav-dashboard',
+            ],
+        ];
+
+        if ($role === 'pemasok') {
+            $navItems[] = ['label' => 'Profil usaha', 'href' => route('pemasok.profile.edit'), 'icon' => 'storefront', 'active' => request()->routeIs('pemasok.profile.*')];
+            $navItems[] = ['label' => 'Data lahan', 'href' => route('lahan.index'), 'icon' => 'landscape', 'active' => request()->routeIs('lahan.*')];
+            $navItems[] = ['label' => 'Dokumen legalitas', 'href' => route('pemasok.documents.index'), 'icon' => 'description', 'active' => request()->routeIs('pemasok.documents.*')];
+            $navItems[] = ['label' => 'Self-assessment', 'href' => route('assessments.index'), 'icon' => 'checklist', 'active' => request()->routeIs('assessments.*')];
+            $navItems[] = ['label' => 'Hasil panen & QR', 'href' => route('pemasok.harvests.index'), 'icon' => 'agriculture', 'active' => request()->routeIs('pemasok.harvests.*')];
+        } elseif ($role === 'management') {
+            $navItems[] = ['label' => 'Data pemasok', 'href' => route('management.suppliers.index'), 'icon' => 'inventory_2', 'active' => request()->routeIs('management.suppliers.*'), 'dusk' => 'nav-data-pemasok'];
+            $navItems[] = [
+                'label' => 'Laporan audit',
+                'href' => Route::has('management.reports.selector') ? route('management.reports.selector') : route('management.reports.index'),
+                'icon' => 'assignment',
+                'active' => request()->routeIs('management.reports.*', 'management.reports-mine.*'),
+                'dusk' => 'nav-laporan-audit',
+            ];
+        } elseif ($role === 'sustainability_officer') {
+            $navItems[] = ['label' => 'Data pemasok', 'href' => route('management.suppliers.index'), 'icon' => 'inventory_2', 'active' => request()->routeIs('management.suppliers.*')];
+            $navItems[] = ['label' => 'Review dokumen', 'href' => route('officer.documents.index'), 'icon' => 'fact_check', 'active' => request()->routeIs('officer.documents.*')];
+            $navItems[] = ['label' => 'Self-assessment', 'href' => route('officer.self-assessments.index'), 'icon' => 'grading', 'active' => request()->routeIs('officer.self-assessments.*')];
+            $navItems[] = ['label' => 'Kriteria asesmen', 'href' => route('officer.criteria.index'), 'icon' => 'tune', 'active' => request()->routeIs('officer.criteria.*')];
+            $navItems[] = ['label' => 'Traceability TBS', 'href' => route('officer.traceability.index'), 'icon' => 'qr_code_scanner', 'active' => request()->routeIs('officer.traceability.*')];
+            $navItems[] = ['label' => 'Laporan audit', 'href' => route('management.reports.index'), 'icon' => 'assignment', 'active' => request()->routeIs('management.reports.*')];
+        } elseif ($role === 'eksportir_importir') {
+            $navItems[] = ['label' => 'Traceability TBS', 'href' => route('eksportir.traceability.index'), 'icon' => 'local_shipping', 'active' => request()->routeIs('eksportir.traceability.*')];
+            $navItems[] = ['label' => 'Pindai QR', 'href' => route('eksportir.scan.form'), 'icon' => 'qr_code_scanner', 'active' => request()->routeIs('eksportir.scan.*')];
+        }
+
+        $navItems[] = ['label' => 'Notifikasi', 'href' => route('notifications.index'), 'icon' => 'notifications', 'active' => request()->routeIs('notifications.*'), 'badge' => $unreadCount];
+        $navItems[] = ['label' => 'Profil akun', 'href' => route('profile.edit'), 'icon' => 'person', 'active' => request()->routeIs('profile.*')];
+    @endphp
+
+    <div x-data="{ sidebarOpen: false }" x-on:keydown.escape.window="sidebarOpen = false" class="min-h-screen flex bg-canvas">
+        {{-- Mobile / Tablet Backdrop --}}
+        <div
+            x-show="sidebarOpen"
+            x-transition.opacity
+            x-cloak
+            @click="sidebarOpen = false"
+            class="fixed inset-0 z-40 lg:hidden"
+            style="background-color: rgba(18, 38, 28, 0.45);"
+            aria-hidden="true"
+        ></div>
+
+        {{-- Persistent Sidebar (260px Desktop, Drawer Tablet/Mobile) --}}
+        <aside
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+            class="fixed inset-y-0 left-0 z-50 w-[260px] bg-deep text-white flex flex-col justify-between transition-transform duration-200 ease-out"
+            aria-label="Navigasi utama"
+        >
+            <div class="flex flex-col min-h-0 flex-1">
+                {{-- Brand --}}
+                <div class="px-5 pt-6 pb-5 flex items-start justify-between gap-2">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 text-white hover:opacity-95 transition-opacity min-w-0">
+                        <x-brand.logo variant="mark" class="h-9" />
+                        <div class="min-w-0">
+                            <span class="block text-headline-sm text-white leading-tight">SIPS Sawit</span>
+                            <span class="block text-label-md text-white/65 font-normal truncate">oleh Sawit Maju Makmur</span>
+                        </div>
                     </a>
+                    <button
+                        type="button"
+                        @click="sidebarOpen = false"
+                        class="lg:hidden p-1.5 rounded-control text-white/75 hover:bg-white/10 hover:text-white"
+                        aria-label="Tutup menu"
+                    >
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
 
-                    <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-                        @csrf
-                        <button type="submit" class="nav-button">Keluar</button>
-                    </form>
-                @else
-                    <a class="nav-link" href="{{ route('login') }}">Login</a>
-                @endauth
+                {{-- Navigation Links --}}
+                <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+                    @foreach ($navItems as $item)
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if (! empty($item['dusk'])) dusk="{{ $item['dusk'] }}" @endif
+                            @if ($item['active']) aria-current="page" @endif
+                            class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-control text-label-lg transition-colors {{ $item['active'] ? 'bg-primary text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                        >
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">{{ $item['icon'] }}</span>
+                                <span class="truncate">{{ $item['label'] }}</span>
+                            </span>
+                            @if (! empty($item['badge']) && $item['badge'] > 0)
+                                <span class="px-2 py-0.5 rounded-full bg-status-danger text-white text-label-sm tabular-nums">
+                                    {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endforeach
+                </nav>
             </div>
-        </div>
-    </nav>
 
-    <main class="page-shell">
-        <div class="page-card">
+            {{-- User Footer & Logout --}}
+            <div class="p-4 border-t border-white/10 space-y-2.5">
+                <div class="flex items-center gap-3 p-2.5 rounded-control bg-white/10">
+                    <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-label-md text-white shrink-0">
+                        {{ $initials }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-label-lg text-white truncate m-0">{{ $authUser->name }}</p>
+                        <p class="text-label-md text-white/70 font-normal truncate m-0">{{ $roleLabel }}</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button
+                        type="submit"
+                        dusk="sidebar-logout"
+                        class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-control text-label-md text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                    >
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- Right Shell (Header + Main + Footer) --}}
+        <div class="flex-1 flex flex-col min-w-0 lg:pl-[260px]">
+            <header class="sticky top-0 z-30 h-16 bg-surface/95 backdrop-blur border-b border-border">
+                <div class="h-full max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button
+                            type="button"
+                            @click="sidebarOpen = true"
+                            class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-control border border-border bg-surface text-deep hover:bg-canvas shrink-0"
+                            aria-label="Buka menu navigasi"
+                        >
+                            <span class="material-symbols-outlined text-[20px]">menu</span>
+                        </button>
+                        <a href="{{ route('dashboard') }}" class="lg:hidden inline-flex items-center shrink-0" aria-label="SIPS Sawit">
+                            <x-brand.logo variant="mark" class="h-8" alt="SIPS Sawit" />
+                        </a>
+                        <p class="text-body-sm text-ink-muted truncate m-0">
+                            @yield('topbar_subtitle', 'Portal Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan')
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a
+                            href="{{ route('notifications.index') }}"
+                            title="Notifikasi"
+                            aria-label="Notifikasi"
+                            class="relative inline-flex items-center justify-center w-9 h-9 rounded-control text-ink-muted hover:bg-canvas hover:text-deep transition-colors"
+                        >
+                            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+                            @if ($unreadCount > 0)
+                                <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-status-danger text-white text-label-sm tabular-nums flex items-center justify-center">
+                                    {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                                </span>
+                            @endif
+                        </a>
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            title="Profil akun"
+                            aria-label="Profil akun"
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-white text-label-md hover:bg-primary-hover transition-colors"
+                        >
+                            {{ $initials }}
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 w-full max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                @if (session('success'))
+                    <x-ui.alert tone="success" class="mb-5" dusk="flash-success">
+                        {{ session('success') }}
+                    </x-ui.alert>
+                @endif
+
+                @if (session('error'))
+                    <x-ui.alert tone="danger" class="mb-5" dusk="flash-error">
+                        {{ session('error') }}
+                    </x-ui.alert>
+                @endif
+
+                @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent'], true))
+                    <x-ui.alert tone="neutral" class="mb-5">
+                        {{ session('status') }}
+                    </x-ui.alert>
+                @endif
+
+                @yield('content')
+                {{ $slot ?? '' }}
+            </main>
+
+            <footer class="border-t border-border bg-surface/60">
+                <div class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-body-sm text-ink-muted">
+                    <span>&copy; {{ date('Y') }} SIPS Sawit</span>
+                    <span>Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+@else
+    {{-- Public Shell (e.g. /verifikasi-panen/{token} accessed without login) --}}
+    <div class="min-h-screen flex flex-col bg-canvas">
+        <header class="sticky top-0 z-30 h-16 bg-surface border-b border-border">
+            <div class="h-full max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+                <a href="{{ route('home') }}" class="inline-flex items-center shrink-0">
+                    <x-brand.logo variant="full" class="h-12" />
+                </a>
+                <div class="flex items-center gap-2">
+                    <x-ui.button variant="secondary" size="sm" :href="route('login')">Masuk</x-ui.button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-6">
             @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <x-ui.alert tone="success" class="mb-5">{{ session('success') }}</x-ui.alert>
             @endif
             @if (session('error'))
-                <div class="alert alert-error">{{ session('error') }}</div>
+                <x-ui.alert tone="danger" class="mb-5">{{ session('error') }}</x-ui.alert>
             @endif
-            @if (session('error'))
-                <div class="alert alert-error">{{ session('error') }}</div>
-            @endif
+
             @yield('content')
             {{ $slot ?? '' }}
-        </div>
-    </main>
+        </main>
 
-    @stack('scripts')
+        <footer class="border-t border-border bg-surface/60">
+            <div class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-4 text-body-sm text-ink-muted">
+                &copy; {{ date('Y') }} SIPS Sawit · Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan
+            </div>
+        </footer>
+    </div>
+@endauth
+
+@stack('scripts')
 </body>
 </html>

@@ -26,12 +26,19 @@ class RegistrationSecurityAndVerificationTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('register.otp.show'));
+
+        $verifyResponse = $this->post(route('register.otp.verify'), [
+            'code' => config('otp.demo_code'),
+        ]);
+
+        $verifyResponse->assertRedirect(route('dashboard', absolute: false));
 
         $user = User::where('email', 'koperasibaru@sawit.test')->firstOrFail();
         $this->assertSame('pemasok', $user->role);
         $this->assertTrue($user->hasRole('pemasok'));
-        $this->assertNull($user->email_verified_at);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertNotNull($user->phone_verified_at);
         $this->assertSame(1, Supplier::where('user_id', $user->id)->count());
     }
 
@@ -65,19 +72,24 @@ class RegistrationSecurityAndVerificationTest extends TestCase
             throw new \RuntimeException('Simulasi gagal membuat supplier');
         });
 
+        $this->post('/register', [
+            'name' => 'Pemasok Gagal',
+            'email' => 'gagal@sawit.test',
+            'phone' => '081234567891',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('register.otp.show'));
+
         try {
-            $response = $this->from('/register')->post('/register', [
-                'name' => 'Pemasok Gagal',
-                'email' => 'gagal@sawit.test',
-                'password' => 'password123',
-                'password_confirmation' => 'password123',
+            $response = $this->from(route('register.otp.show'))->post(route('register.otp.verify'), [
+                'code' => config('otp.demo_code'),
             ]);
         } finally {
             Supplier::flushEventListeners();
         }
 
-        $response->assertRedirect('/register')
-            ->assertSessionHasErrors('register');
+        $response->assertRedirect(route('register.otp.show'))
+            ->assertSessionHasErrors('code');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'gagal@sawit.test']);

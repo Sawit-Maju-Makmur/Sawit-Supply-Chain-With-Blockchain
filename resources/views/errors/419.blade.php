@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Sesi Berakhir</title>
     <style>
         body {
@@ -40,6 +43,9 @@
 </head>
 <body>
     <main>
+        <div style="margin-bottom: 1.25rem; display: flex; justify-content: center;">
+            <img src="{{ asset('images/brand/logo.png') }}" alt="Sawit Maju Makmur" width="847" height="240" style="height: 48px; width: auto; object-fit: contain;">
+        </div>
         <h1>Sesi Anda telah berakhir</h1>
         <p>Halaman terlalu lama terbuka atau sesi login sudah kedaluwarsa. Permintaan ini tidak diproses.</p>
         <p>Buka halaman login kembali untuk mendapatkan sesi dan token keamanan yang baru.</p>

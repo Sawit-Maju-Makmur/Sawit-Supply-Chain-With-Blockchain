@@ -300,7 +300,9 @@
             </head>
             <body>
                 <div class="card">
-                    <h2>🌴 Sawit Maju Makmur</h2>
+                    <div style="margin-bottom:0.5rem;">
+                        <img src="{{ asset('images/brand/logo.png') }}" alt="Sawit Maju Makmur" width="847" height="240" style="height:44px;width:auto;object-fit:contain;margin:0 auto;">
+                    </div>
                     <p style="margin:0; font-size:0.78rem; color:#5a6f65;">QR Code Verifikasi Hasil Panen</p>
                     <img src="${imgSrc}" width="200" height="200" alt="QR Code"/>
                     <table>

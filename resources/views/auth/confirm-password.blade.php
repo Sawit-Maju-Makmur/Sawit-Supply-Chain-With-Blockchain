@@ -4,6 +4,9 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Konfirmasi Kata Sandi - SIPS Sawit</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -63,16 +66,13 @@
             <div class="absolute inset-0 bg-gradient-to-br from-inverse-surface via-[#12382A] to-[#0A241A] opacity-95 pointer-events-none"></div>
 
             <div class="relative z-10 space-y-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-white text-2xl" data-icon="eco">eco</span>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl font-bold text-white tracking-tight">SIPS Sawit</span>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-semibold">NDPE v2.4</span>
-                        </div>
-                        <p class="text-xs text-outline-variant">Sistem Evaluasi Pemasok Kelapa Sawit</p>
+                <div class="space-y-2">
+                    <a href="{{ url('/') }}" class="inline-flex items-center">
+                        <x-brand.logo variant="white" class="h-12" />
+                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-outline-variant">SIPS Sawit — Sistem Evaluasi Pemasok Kelapa Sawit</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-semibold">NDPE v2.4</span>
                     </div>
                 </div>
 
