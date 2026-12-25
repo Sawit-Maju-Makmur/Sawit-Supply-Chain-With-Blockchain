@@ -10,6 +10,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
             <x-ui.status-chip tone="success" icon="verified_user">Role: Management</x-ui.status-chip>
+            <x-ui.status-chip tone="success">Online</x-ui.status-chip>
         </div>
     </header>
 

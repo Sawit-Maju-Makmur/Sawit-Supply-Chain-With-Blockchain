@@ -23,8 +23,7 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 ## Learning Laravel
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the 
-framework.
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
 You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
@@ -65,3 +64,65 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Cara Menjalankan
+
+Prasyarat: PHP 8.2+ (dengan ekstensi `pdo_mysql`, `gd`, `zip`, `mbstring`, `xml`, `fileinfo`), Composer, Node.js & npm, serta MySQL.
+
+1. Pasang dependensi backend dan frontend:
+   ```bash
+   composer install
+   npm install
+   ```
+2. Salin berkas lingkungan dan buat application key:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Atur koneksi database pada `.env` (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) dan pastikan database sudah dibuat di MySQL.
+4. Jalankan migrasi beserta seeder data demo:
+   ```bash
+   php artisan migrate --seed
+   ```
+5. Buat symbolic link storage:
+   ```bash
+   php artisan storage:link
+   ```
+6. Bangun aset frontend (atau jalankan dev server):
+   ```bash
+   npm run build
+   # atau untuk pengembangan: npm run dev
+   ```
+7. Jalankan server lokal Laravel:
+   ```bash
+   php artisan serve
+   ```
+
+### Akun Demo Bawaan Seeder (`RoleSeeder`)
+
+Setelah `php artisan migrate --seed`, tersedia 4 akun demo (seluruhnya ber-password `password123` dan sudah terverifikasi):
+
+| Role | Nama | Email | Password |
+|---|---|---|---|
+| `pemasok` | Pemasok Demo | `pemasok@sawit.test` | `password123` |
+| `sustainability_officer` | Officer Demo | `officer@sawit.test` | `password123` |
+| `management` | Management Demo | `management@sawit.test` | `password123` |
+| `eksportir_importir` | Eksportir Demo | `eksportir@sawit.test` | `password123` |
+
+## Konfigurasi Email Verifikasi
+
+Konfigurasi bawaan `MAIL_MAILER=log` hanya menulis email ke `storage/logs/laravel.log`; email tidak masuk ke inbox. Untuk mengirim email verifikasi, atur kredensial SMTP dari penyedia email Anda di file `.env` lokal:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=akun-smtp-anda
+MAIL_PASSWORD=password-atau-app-password
+MAIL_FROM_ADDRESS=alamat-pengirim-anda@example.com
+MAIL_FROM_NAME="${APP_NAME}"
+APP_URL=http://127.0.0.1:8000
+```
+
+Gunakan host, port, dan kredensial yang diberikan penyedia SMTP. Untuk Gmail, gunakan App Password, bukan password akun. Jangan membagikan atau meng-commit nilai rahasia dari `.env`. `APP_URL` harus sama dengan alamat yang digunakan membuka aplikasi karena tautan verifikasi ditandatangani. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` dan mulai ulang server Laravel.

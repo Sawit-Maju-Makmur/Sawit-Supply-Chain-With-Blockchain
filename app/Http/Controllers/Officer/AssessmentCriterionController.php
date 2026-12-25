@@ -110,7 +110,6 @@ class AssessmentCriterionController extends Controller
 
                 if (($row['delete'] ?? false) && $criterion) {
                     $criterion->delete();
-
                     continue;
                 }
 
@@ -124,7 +123,6 @@ class AssessmentCriterionController extends Controller
                     'updated_by' => $request->user()->id,
                 ])->save();
             }
-
             $activeVersion = AssessmentVersion::query()->where('is_active', true)->first();
             if ($activeVersion) {
                 $activeVersion->criteria()->where('category', $category)->delete();

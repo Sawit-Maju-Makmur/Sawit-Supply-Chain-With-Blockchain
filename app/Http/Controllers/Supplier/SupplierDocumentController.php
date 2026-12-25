@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -46,7 +47,7 @@ class SupplierDocumentController extends Controller
             ['documents' => $documents],
             [
                 'documents' => ['required', 'array', 'min:1'],
-                'documents.*.type' => ['required', 'string', 'max:100'],
+                'documents.*.type' => ['required', 'string', Rule::in(array_keys(Document::TYPES))],
                 'documents.*.expires_at' => ['nullable', 'date'],
                 'documents.*.file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
             ],

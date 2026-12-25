@@ -81,6 +81,7 @@ Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/profil-usaha', [SupplierProfileController::class, 'edit'])->name('pemasok.profile.edit');
     Route::put('/pemasok/profil-usaha', [SupplierProfileController::class, 'update'])->name('pemasok.profile.update');
     Route::resource('lahan', LahanController::class);
+    Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
     Route::get('/pemasok/documents', [SupplierDocumentController::class, 'index'])->name('pemasok.documents.index');
     Route::post('/pemasok/documents/{lahan}', [SupplierDocumentController::class, 'store'])->name('pemasok.documents.store');
     Route::get('/pemasok/documents/{document}/file', [SupplierDocumentController::class, 'download'])->name('pemasok.documents.download');
@@ -102,8 +103,6 @@ Route::get('/verifikasi-panen/{token}', [HarvestController::class, 'verify'])->n
 Route::patch('/verifikasi-panen/{token}/mulai-pengiriman', [HarvestController::class, 'startShipment'])
     ->middleware(['auth', EnsureUserHasRole::class.':pemasok,sustainability_officer'])
     ->name('harvest.dispatch');
-
-Route::resource('land-areas', LandAreaController::class)->only(['create', 'store']);
 
 require __DIR__.'/auth.php';
 

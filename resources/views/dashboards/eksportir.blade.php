@@ -137,7 +137,7 @@
                     <span>Dipanen → Dalam perjalanan → Tiba di mill → Terverifikasi</span>
                 </div>
             </aside>
-        </div>
+            </div>
     </div>
 
     <style>

@@ -17,18 +17,6 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    Route::get('register/verify', [RegisteredUserController::class, 'showOtpForm'])
-        ->name('register.otp.show');
-
-    Route::post('register/verify', [RegisteredUserController::class, 'verifyOtp'])
-        ->name('register.otp.verify');
-
-    Route::post('register/verify/resend', [RegisteredUserController::class, 'resendOtp'])
-        ->name('register.otp.resend');
-
-    Route::get('register/edit', [RegisteredUserController::class, 'editPending'])
-        ->name('register.otp.edit');
-
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 

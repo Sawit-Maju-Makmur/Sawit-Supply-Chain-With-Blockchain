@@ -8,90 +8,88 @@
     <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Verifikasi Email - SIPS Sawit</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#00603a",
-                        "primary-container": "#1f7a4f",
-                        "surface": "#e8ffef",
-                        "surface-container-low": "#e1f9e9",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-variant": "#d0e8d8",
-                        "outline": "#6f7a71",
-                        "outline-variant": "#bec9bf",
-                        "on-surface": "#0b1f16",
-                        "on-surface-variant": "#3f4942",
-                        "tertiary": "#4d5551"
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            display: inline-block;
-            vertical-align: middle;
-            line-height: 1;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex items-center justify-center p-4 font-sans">
-    <div class="w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden">
-        <div class="bg-gradient-to-r from-primary to-primary-container p-6 text-white space-y-3">
+<body class="flex min-h-screen items-center justify-center bg-canvas p-4 font-sans text-ink antialiased">
+    <main class="w-full max-w-2xl overflow-hidden rounded-card border border-border bg-surface shadow-level2">
+        <div class="bg-gradient-to-r from-deep to-primary p-6 text-white sm:p-8 space-y-4">
             <a href="{{ url('/') }}" class="inline-flex items-center">
                 <x-brand.logo variant="white" class="h-12" />
             </a>
-            <div>
-                <p class="text-xs uppercase tracking-wider font-semibold opacity-80">SIPS Sawit</p>
-                <h1 class="text-2xl font-bold tracking-tight">Verifikasi Email</h1>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shadow-inner shrink-0">
+                    <span class="material-symbols-outlined text-2xl" data-icon="mark_email_read" aria-hidden="true">mark_email_read</span>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider font-semibold opacity-80">SIPS Sawit</p>
+                    <h1 class="text-2xl font-bold tracking-tight">Verifikasi Email</h1>
+                </div>
             </div>
         </div>
 
-        <div class="p-6 sm:p-8 space-y-5">
-            <p class="text-sm text-on-surface-variant leading-relaxed">
-                Terima kasih sudah mendaftar. Sebelum melanjutkan, silakan verifikasi alamat email Anda dengan tautan yang sudah kami kirimkan.
+        <div class="space-y-5 p-6 sm:p-8">
+            <p class="text-body-md text-ink-muted leading-relaxed">
+                Sebelum mengaktifkan akun, verifikasi alamat email
+                <strong class="break-all text-ink">{{ auth()->user()->email }}</strong>.
+                Jika tautan belum diterima, kirim ulang melalui tombol di bawah.
             </p>
 
-            @if (session('status') == 'verification-link-sent')
-                <div class="p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm flex items-center gap-3">
-                    <span class="material-symbols-outlined text-green-600 text-xl shrink-0">check_circle</span>
+            @if (session('status') === 'verification-email-failed')
+                <div aria-live="assertive" class="flex items-start gap-3 rounded-control border border-status-danger/25 bg-status-danger-bg p-4 text-body-md text-status-danger" role="alert">
+                    <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">error</span>
+                    <span>Email belum dapat dikirim. Periksa konfigurasi SMTP aplikasi, lalu coba kirim ulang.</span>
+                </div>
+            @elseif (session('status') === 'verification-link-sent' && config('mail.default') !== 'log')
+                <div aria-live="polite" class="flex items-center gap-3 rounded-control border border-status-success/25 bg-status-success-bg p-4 text-body-md text-status-success" role="status">
+                    <span class="material-symbols-outlined text-xl shrink-0" aria-hidden="true">check_circle</span>
                     <span>Tautan verifikasi baru telah dikirim ke email Anda.</span>
+                </div>
+            @elseif (session('status') === 'verification-link-sent')
+                <div aria-live="polite" class="flex items-start gap-3 rounded-control border border-status-warning/25 bg-status-warning-bg p-4 text-body-md text-status-warning" role="status">
+                    <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
+                    <span>Permintaan tautan tercatat, tetapi mode email saat ini hanya menyimpan pesan ke log dan tidak mengirimkannya ke inbox.</span>
                 </div>
             @endif
 
-            <div class="rounded-xl bg-[#F4FBF6] border border-[#CFEAD8] p-4 text-sm text-[#184C35]">
-                Jika email belum sampai, Anda bisa mengirim ulang tautan verifikasi dengan menekan tombol di bawah ini.
-            </div>
+            @if ($errors->any())
+                <div aria-live="assertive" class="rounded-control border border-status-danger/25 bg-status-danger-bg p-4 text-body-md text-status-danger" role="alert">
+                    {{ $errors->first() }}
+                </div>
+            @endif
 
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            @if (config('mail.default') === 'log')
+                <div class="rounded-control border border-status-warning/25 bg-status-warning-bg p-4 text-body-md leading-relaxed text-status-warning">
+                    Email belum dikonfigurasi untuk pengiriman nyata. Untuk pengujian lokal, pesan dapat dilihat di
+                    <code class="rounded bg-white/70 px-1 py-0.5 text-ink">storage/logs/laravel.log</code>.
+                    Agar masuk ke inbox, atur kredensial SMTP di file <code class="rounded bg-white/70 px-1 py-0.5 text-ink">.env</code>.
+                </div>
+            @else
+                <div class="rounded-control border border-border bg-canvas p-4 text-body-md text-ink-muted">
+                    Jika email belum terlihat, periksa folder spam atau kirim ulang tautan verifikasi.
+                </div>
+            @endif
+
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row">
                 <form method="POST" action="{{ route('verification.send') }}" class="flex-1">
                     @csrf
-                    <button type="submit" class="w-full h-12 bg-primary-container hover:bg-[#186340] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all duration-150">
+                    <button type="submit" class="sips-btn sips-btn-primary w-full h-12">
                         <span>Kirim Ulang Email Verifikasi</span>
-                        <span class="material-symbols-outlined text-lg" data-icon="forward_to_inbox">forward_to_inbox</span>
+                        <span class="material-symbols-outlined text-lg" data-icon="forward_to_inbox" aria-hidden="true">forward_to_inbox</span>
                     </button>
                 </form>
 
                 <form method="POST" action="{{ route('logout') }}" class="flex-1">
                     @csrf
-                    <button type="submit" class="w-full h-12 border border-outline-variant bg-surface-container-low hover:bg-surface-container-lowest text-on-surface font-semibold text-sm rounded-xl transition-all duration-150">
+                    <button type="submit" class="sips-btn sips-btn-secondary w-full h-12">
                         Keluar
                     </button>
                 </form>
             </div>
 
-            <div class="pt-2 text-center">
-                <a class="text-sm font-semibold text-primary-container hover:underline" href="{{ route('login') }}">Kembali ke halaman masuk</a>
+            <div class="border-t border-border pt-4 text-center">
+                <a class="text-label-lg text-primary hover:underline" href="{{ route('login') }}">Kembali ke halaman masuk</a>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 </html>

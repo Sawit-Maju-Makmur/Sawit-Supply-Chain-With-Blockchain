@@ -24,21 +24,16 @@ class EndToEndSprintTest extends TestCase
         Role::findOrCreate('pemasok', 'web');
         Role::findOrCreate('management', 'web');
 
-        // 1. Pemasok Register (PBI 1) + Verifikasi OTP Demo
+        // 1. Pemasok Register (PBI 1)
         $registerResponse = $this->post('/register', [
             'name' => 'Pak Joko Widodo',
             'email' => 'joko@sawit.test',
-            'phone' => '081234567890',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'pemasok',
         ]);
 
-        $registerResponse->assertRedirect(route('register.otp.show'));
-
-        $this->post(route('register.otp.verify'), [
-            'code' => config('otp.demo_code'),
-        ])->assertRedirect(route('dashboard'));
+        $registerResponse->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'joko@sawit.test')->firstOrFail();
         $this->assertTrue($user->hasRole('pemasok'));

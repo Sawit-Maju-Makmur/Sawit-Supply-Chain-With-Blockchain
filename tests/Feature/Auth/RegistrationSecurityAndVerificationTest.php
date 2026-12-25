@@ -4,8 +4,12 @@ namespace Tests\Feature\Auth;
 
 use App\Models\Supplier;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -16,6 +20,7 @@ class RegistrationSecurityAndVerificationTest extends TestCase
     public function test_registration_creates_pemasok_user_and_one_supplier(): void
     {
         Role::findOrCreate('pemasok', 'web');
+        Notification::fake();
 
         $response = $this->post('/register', [
             'name' => 'Koperasi Baru',
@@ -26,20 +31,42 @@ class RegistrationSecurityAndVerificationTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('register.otp.show'));
-
-        $verifyResponse = $this->post(route('register.otp.verify'), [
-            'code' => config('otp.demo_code'),
-        ]);
-
-        $verifyResponse->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('verification.notice', absolute: false));
 
         $user = User::where('email', 'koperasibaru@sawit.test')->firstOrFail();
         $this->assertSame('pemasok', $user->role);
         $this->assertTrue($user->hasRole('pemasok'));
-        $this->assertNotNull($user->email_verified_at);
-        $this->assertNotNull($user->phone_verified_at);
+        $this->assertNull($user->email_verified_at);
         $this->assertSame(1, Supplier::where('user_id', $user->id)->count());
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_registration_handles_the_smtp_stream_null_response_without_losing_the_new_account(): void
+    {
+        Role::findOrCreate('pemasok', 'web');
+        Notification::fake();
+        Event::listen(Registered::class, function (): void {
+            throw new \ErrorException(
+                'Trying to access array offset on value of type null',
+                0,
+                E_WARNING,
+                base_path('vendor/symfony/mailer/Transport/Smtp/Stream/AbstractStream.php'),
+                91,
+            );
+        });
+
+        $response = $this->post('/register', [
+            'name' => 'Pemasok SMTP Gagal',
+            'email' => 'smtp-gagal@sawit.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('verification.notice', absolute: false))
+            ->assertSessionHas('status', 'verification-email-failed');
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'smtp-gagal@sawit.test']);
     }
 
     public function test_new_user_with_same_email_as_another_supplier_is_not_linked_to_that_supplier(): void
@@ -72,24 +99,19 @@ class RegistrationSecurityAndVerificationTest extends TestCase
             throw new \RuntimeException('Simulasi gagal membuat supplier');
         });
 
-        $this->post('/register', [
-            'name' => 'Pemasok Gagal',
-            'email' => 'gagal@sawit.test',
-            'phone' => '081234567891',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ])->assertRedirect(route('register.otp.show'));
-
         try {
-            $response = $this->from(route('register.otp.show'))->post(route('register.otp.verify'), [
-                'code' => config('otp.demo_code'),
+            $response = $this->from('/register')->post('/register', [
+                'name' => 'Pemasok Gagal',
+                'email' => 'gagal@sawit.test',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
             ]);
         } finally {
             Supplier::flushEventListeners();
         }
 
-        $response->assertRedirect(route('register.otp.show'))
-            ->assertSessionHasErrors('code');
+        $response->assertRedirect('/register')
+            ->assertSessionHasErrors('register');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'gagal@sawit.test']);

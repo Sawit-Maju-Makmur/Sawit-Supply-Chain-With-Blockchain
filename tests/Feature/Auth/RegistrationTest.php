@@ -21,19 +21,11 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'phone' => '081234567890',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
-        $response->assertRedirect(route('register.otp.show'));
-        $this->assertGuest();
-
-        $verifyResponse = $this->post(route('register.otp.verify'), [
-            'code' => config('otp.demo_code'),
-        ]);
-
         $this->assertAuthenticated();
-        $verifyResponse->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('verification.notice', absolute: false));
     }
 }

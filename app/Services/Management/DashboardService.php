@@ -26,8 +26,33 @@ class DashboardService
         $period = (string) ($filters['period'] ?? 'all');
         $type = (string) ($filters['type'] ?? 'all');
         $startDate = $this->resolveStartDate($period);
+        $applySupplierFilter = $this->buildSupplierFilter($type, $startDate);
+        $supplierQuery = Supplier::query();
+        $applySupplierFilter($supplierQuery);
 
-        $applySupplierFilter = function (Builder $query) use ($type, $startDate): void {
+        $data = [
+            'suppliers' => $this->buildSupplierMetrics($supplierQuery),
+            'land' => $this->buildLandMetrics($applySupplierFilter),
+            'documents' => $this->buildDocumentMetrics($applySupplierFilter),
+            'assessments' => $this->buildAssessmentMetrics($applySupplierFilter),
+            'harvest' => $this->buildHarvestMetrics($applySupplierFilter),
+            'traceability' => $this->buildTraceabilityMetrics($applySupplierFilter),
+            'top_suppliers' => $this->buildTopSuppliers($supplierQuery),
+            'attention_suppliers' => $this->buildAttentionSuppliers($supplierQuery),
+        ];
+
+        return $this->buildDashboardResponse([
+            'period' => $period,
+            'type' => $type,
+        ], $data);
+    }
+
+    /**
+     * Buat filter pemasok yang dapat dipakai ulang pada relasi dan query pemasok.
+     */
+    protected function buildSupplierFilter(string $type, ?Carbon $startDate): \Closure
+    {
+        return function (Builder $query) use ($type, $startDate): void {
             if ($type !== 'all' && in_array($type, array_keys(Supplier::TYPES), true)) {
                 $query->where('type', $type);
             }
@@ -35,11 +60,13 @@ class DashboardService
                 $query->where('created_at', '>=', $startDate);
             }
         };
+    }
 
-        // 1. Metrik Pemasok
-        $supplierQuery = Supplier::query();
-        $applySupplierFilter($supplierQuery);
-
+    /**
+     * @return array<string, mixed>
+     */
+    protected function buildSupplierMetrics(Builder $supplierQuery): array
+    {
         $supplierCounts = (clone $supplierQuery)
             ->selectRaw(
                 'COUNT(*) as total,
@@ -50,27 +77,32 @@ class DashboardService
             )
             ->first();
 
-        $totalSuppliers = (int) ($supplierCounts->total ?? 0);
-        $activeSuppliers = (int) ($supplierCounts->active ?? 0);
-        $inactiveSuppliers = (int) ($supplierCounts->inactive ?? 0);
-        $draftSuppliers = (int) ($supplierCounts->draft ?? 0);
-        $operableSuppliers = (clone $supplierQuery)->operable()->count();
+        return [
+            'total' => (int) ($supplierCounts->total ?? 0),
+            'active' => (int) ($supplierCounts->active ?? 0),
+            'inactive' => (int) ($supplierCounts->inactive ?? 0),
+            'draft' => (int) ($supplierCounts->draft ?? 0),
+            'operable' => (clone $supplierQuery)->operable()->count(),
+            'by_type' => (clone $supplierQuery)
+                ->selectRaw('type, COUNT(*) as aggregate')
+                ->groupBy('type')
+                ->pluck('aggregate', 'type')
+                ->toArray(),
+            'by_regency' => (clone $supplierQuery)
+                ->selectRaw("COALESCE(NULLIF(regency, ''), 'Belum ditentukan') as regency_name, COUNT(*) as aggregate")
+                ->groupBy('regency_name')
+                ->orderByDesc('aggregate')
+                ->limit(7)
+                ->pluck('aggregate', 'regency_name')
+                ->toArray(),
+        ];
+    }
 
-        $suppliersByType = (clone $supplierQuery)
-            ->selectRaw('type, COUNT(*) as aggregate')
-            ->groupBy('type')
-            ->pluck('aggregate', 'type')
-            ->toArray();
-
-        $suppliersByRegency = (clone $supplierQuery)
-            ->selectRaw("COALESCE(NULLIF(regency, ''), 'Belum ditentukan') as regency_name, COUNT(*) as aggregate")
-            ->groupBy('regency_name')
-            ->orderByDesc('aggregate')
-            ->limit(7)
-            ->pluck('aggregate', 'regency_name')
-            ->toArray();
-
-        // 2. Metrik Lahan & Plot (termasuk koordinat poligon)
+    /**
+     * @return array<string, mixed>
+     */
+    protected function buildLandMetrics(\Closure $applySupplierFilter): array
+    {
         $lahans = Lahan::query()
             ->whereHas('supplier', $applySupplierFilter)
             ->get(['id', 'luas_ha', 'polygon_coordinates']);
@@ -80,11 +112,25 @@ class DashboardService
             ->count();
 
         $totalLahan = $lahans->count();
-        $totalLuasHa = round((float) $lahans->sum('luas_ha'), 2);
         $mappedLahan = $lahans->filter(fn (Lahan $lahan): bool => $this->hasPolygon($lahan))->count();
-        $mappedPercentage = $totalLahan > 0 ? round(($mappedLahan / $totalLahan) * 100, 1) : 0;
+        $mappedPercentage = $totalLahan > 0
+            ? round(($mappedLahan / $totalLahan) * 100, 1)
+            : 0;
 
-        // 3. Metrik Dokumen Legalitas (mencakup Lahan dan Plot)
+        return [
+            'total' => $totalLahan,
+            'total_plots' => $totalPlots,
+            'total_luas_ha' => round((float) $lahans->sum('luas_ha'), 2),
+            'mapped' => $mappedLahan,
+            'mapped_percentage' => $mappedPercentage,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function buildDocumentMetrics(\Closure $applySupplierFilter): array
+    {
         $documentQuery = Document::query()
             ->where(function (Builder $query) use ($applySupplierFilter): void {
                 $query->whereHas('lahan.supplier', $applySupplierFilter)
@@ -100,24 +146,30 @@ class DashboardService
             ")
             ->first();
 
-        $approvedDocs = (int) ($docStats->approved ?? 0);
-        $pendingDocs = (int) ($docStats->pending ?? 0);
-        $rejectedDocs = (int) ($docStats->rejected ?? 0);
-        $totalDocs = (int) ($docStats->total ?? 0);
-
         $expiringQuery = (clone $documentQuery)
             ->where('status', 'approved')
             ->whereNotNull('expires_at')
             ->whereBetween('expires_at', [now()->startOfDay(), now()->addDays(90)->endOfDay()]);
 
-        $expiringSoonDocs = (clone $expiringQuery)->count();
-        $expiringDocuments = (clone $expiringQuery)
-            ->with(['lahan.supplier', 'plot.supplier'])
-            ->orderBy('expires_at')
-            ->limit(5)
-            ->get();
+        return [
+            'total' => (int) ($docStats->total ?? 0),
+            'approved' => (int) ($docStats->approved ?? 0),
+            'pending' => (int) ($docStats->pending ?? 0),
+            'rejected' => (int) ($docStats->rejected ?? 0),
+            'expiring_soon' => (clone $expiringQuery)->count(),
+            'expiring_documents' => (clone $expiringQuery)
+                ->with(['lahan.supplier', 'plot.supplier'])
+                ->orderBy('expires_at')
+                ->limit(5)
+                ->get(),
+        ];
+    }
 
-        // 4. Metrik Self-Assessment (Tinggi, Sedang, Rendah)
+    /**
+     * @return array<string, mixed>
+     */
+    protected function buildAssessmentMetrics(\Closure $applySupplierFilter): array
+    {
         $assessmentQuery = SelfAssessment::query()
             ->whereHas('supplier', $applySupplierFilter);
 
@@ -132,18 +184,23 @@ class DashboardService
 
         $totalAssessments = (int) ($assessmentCounts->total ?? 0);
         $highAssessments = (int) ($assessmentCounts->high ?? 0);
-        $mediumAssessments = (int) ($assessmentCounts->medium ?? 0);
-        $lowAssessments = (int) ($assessmentCounts->low ?? 0);
-        $highScorePercentage = $totalAssessments > 0 ? round(($highAssessments / $totalAssessments) * 100, 1) : 0;
+        return [
+            'total' => $totalAssessments,
+            'high' => $highAssessments,
+            'medium' => (int) ($assessmentCounts->medium ?? 0),
+            'low' => (int) ($assessmentCounts->low ?? 0),
+            'high_score_percentage' => $totalAssessments > 0
+                ? round(($highAssessments / $totalAssessments) * 100, 1)
+                : 0,
+        ];
+    }
 
-        // 5. Metrik Volume Panen TBS (6 bulan terakhir) & Blockchain Ledger
-        $harvestMetrics = $this->buildHarvestMetrics($applySupplierFilter);
-
-        // 6. Metrik Ketertelusuran TBS (PengirimanTbs)
-        $traceabilityMetrics = $this->buildTraceabilityMetrics($applySupplierFilter);
-
-        // 7. Pemasok Terbaik (Maks 5, berstatus aktif)
-        $topSuppliers = (clone $supplierQuery)
+    /**
+     * @return Collection<int, Supplier>
+     */
+    protected function buildTopSuppliers(Builder $supplierQuery): Collection
+    {
+        return (clone $supplierQuery)
             ->withCount(['lahans', 'plots'])
             ->with(['latestSelfAssessment.lahan'])
             ->where('status', Supplier::STATUS_ACTIVE)
@@ -157,33 +214,42 @@ class DashboardService
             })
             ->take(5)
             ->values();
+    }
 
-        // 8. Pemasok Perlu Perhatian (Maks 5)
-        $attentionSuppliers = $this->buildAttentionSuppliers($supplierQuery);
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function buildDashboardResponse(array $filters, array $data): array
+    {
+        $supplierMetrics = $data['suppliers'];
+        $landMetrics = $data['land'];
+        $documentMetrics = $data['documents'];
+        $assessmentMetrics = $data['assessments'];
+        $harvestMetrics = $data['harvest'];
+        $traceabilityMetrics = $data['traceability'];
 
         return [
-            'filters' => [
-                'period' => $period,
-                'type' => $type,
-            ],
+            'filters' => $filters,
             'kpi' => [
-                'total_suppliers' => $totalSuppliers,
-                'active_suppliers' => $activeSuppliers,
-                'operable_suppliers' => $operableSuppliers,
-                'inactive_suppliers' => $inactiveSuppliers,
-                'draft_suppliers' => $draftSuppliers,
-                'total_lahan' => $totalLahan,
-                'total_plots' => $totalPlots,
-                'total_luas_ha' => $totalLuasHa,
-                'mapped_lahan' => $mappedLahan,
-                'mapped_percentage' => $mappedPercentage,
-                'total_docs' => $totalDocs,
-                'approved_docs' => $approvedDocs,
-                'pending_docs' => $pendingDocs,
-                'rejected_docs' => $rejectedDocs,
-                'expiring_soon_docs' => $expiringSoonDocs,
-                'high_score_percentage' => $highScorePercentage,
-                'total_assessments' => $totalAssessments,
+                'total_suppliers' => $supplierMetrics['total'],
+                'active_suppliers' => $supplierMetrics['active'],
+                'operable_suppliers' => $supplierMetrics['operable'],
+                'inactive_suppliers' => $supplierMetrics['inactive'],
+                'draft_suppliers' => $supplierMetrics['draft'],
+                'total_lahan' => $landMetrics['total'],
+                'total_plots' => $landMetrics['total_plots'],
+                'total_luas_ha' => $landMetrics['total_luas_ha'],
+                'mapped_lahan' => $landMetrics['mapped'],
+                'mapped_percentage' => $landMetrics['mapped_percentage'],
+                'total_docs' => $documentMetrics['total'],
+                'approved_docs' => $documentMetrics['approved'],
+                'pending_docs' => $documentMetrics['pending'],
+                'rejected_docs' => $documentMetrics['rejected'],
+                'expiring_soon_docs' => $documentMetrics['expiring_soon'],
+                'high_score_percentage' => $assessmentMetrics['high_score_percentage'],
+                'total_assessments' => $assessmentMetrics['total'],
                 'total_harvest_ton' => $harvestMetrics['total_ton'],
                 'blockchain_total' => $harvestMetrics['blockchain_total'],
                 'blockchain_confirmed' => $harvestMetrics['blockchain_confirmed'],
@@ -196,35 +262,35 @@ class DashboardService
             'charts' => [
                 'supplier_status' => [
                     'labels' => ['Aktif', 'Nonaktif', 'Draft'],
-                    'data' => [$activeSuppliers, $inactiveSuppliers, $draftSuppliers],
+                    'data' => [$supplierMetrics['active'], $supplierMetrics['inactive'], $supplierMetrics['draft']],
                 ],
                 'document_status' => [
                     'labels' => ['Disetujui', 'Menunggu', 'Ditolak'],
-                    'data' => [$approvedDocs, $pendingDocs, $rejectedDocs],
+                    'data' => [$documentMetrics['approved'], $documentMetrics['pending'], $documentMetrics['rejected']],
                 ],
                 'supplier_type' => [
                     'labels' => ['Mandiri', 'Plasma', 'Perusahaan'],
                     'data' => [
-                        (int) ($suppliersByType['mandiri'] ?? 0),
-                        (int) ($suppliersByType['plasma'] ?? 0),
-                        (int) ($suppliersByType['perusahaan'] ?? 0),
+                        (int) ($supplierMetrics['by_type']['mandiri'] ?? 0),
+                        (int) ($supplierMetrics['by_type']['plasma'] ?? 0),
+                        (int) ($supplierMetrics['by_type']['perusahaan'] ?? 0),
                     ],
                 ],
                 'assessment_levels' => [
                     'labels' => ['Tinggi (Hijau)', 'Sedang (Kuning)', 'Rendah (Merah)'],
-                    'data' => [$highAssessments, $mediumAssessments, $lowAssessments],
+                    'data' => [$assessmentMetrics['high'], $assessmentMetrics['medium'], $assessmentMetrics['low']],
                 ],
                 'suppliers_by_regency' => [
-                    'labels' => array_keys($suppliersByRegency),
-                    'data' => array_map('intval', array_values($suppliersByRegency)),
+                    'labels' => array_keys($supplierMetrics['by_regency']),
+                    'data' => array_map('intval', array_values($supplierMetrics['by_regency'])),
                 ],
                 'harvest_volume' => $harvestMetrics['chart'],
                 'traceability_stages' => $traceabilityMetrics['stages'],
             ],
             'tables' => [
-                'top_suppliers' => $topSuppliers,
-                'attention_suppliers' => $attentionSuppliers,
-                'expiring_documents' => $expiringDocuments,
+                'top_suppliers' => $data['top_suppliers'],
+                'attention_suppliers' => $data['attention_suppliers'],
+                'expiring_documents' => $documentMetrics['expiring_documents'],
             ],
         ];
     }

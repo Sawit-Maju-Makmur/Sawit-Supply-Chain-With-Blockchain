@@ -101,8 +101,38 @@ class SupplierDocumentTest extends TestCase
             ->assertOk()
             ->assertSee('Tambah sertifikat')
             ->assertSee('document.addEventListener', false)
+            ->assertSee('<select name="documents[0][type]"', false)
+            ->assertSee('<select name="documents[__INDEX__][type]"', false)
+            ->assertDontSee('<input name="documents[0][type]"', false)
+            ->assertSee('Pilih jenis dokumen')
             ->assertSee('ispo.pdf')
             ->assertSee('rspo.pdf');
+    }
+
+    public function test_supplier_cannot_submit_an_unlisted_document_type(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['role' => 'pemasok']);
+        $supplier = Supplier::factory()->create(['user_id' => $user->id]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Saya',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 2,
+            'status_lahan' => 'SHM',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pemasok.documents.store', $lahan), [
+                'documents' => [[
+                    'type' => 'Dokumen bebas',
+                    'file' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+                ]],
+            ])
+            ->assertSessionHasErrors('documents.0.type');
+
+        $this->assertDatabaseCount('documents', 0);
     }
 
     public function test_documents_page_shows_only_the_latest_submission_for_each_certificate_type(): void

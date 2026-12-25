@@ -12,6 +12,15 @@ use Illuminate\Support\Facades\DB;
 class Document extends Model
 {
     use HasFactory;
+    public const TYPES = [
+        'SHM' => 'SHM',
+        'STDB' => 'STDB',
+        'HGU' => 'HGU',
+        'ISPO' => 'ISPO',
+        'RSPO' => 'RSPO',
+        'ISCC' => 'ISCC',
+        'SKT' => 'SKT',
+    ];
     public const STATUSES = ['approved' => 'Disetujui', 'pending' => 'Menunggu', 'rejected' => 'Ditolak'];
 
     protected $fillable = [
