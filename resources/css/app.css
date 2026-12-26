@@ -251,4 +251,56 @@
         cursor: not-allowed;
         text-decoration: none;
     }
+
+    /* ── Auth Pages Palm Plantation Backdrop (URL gambar disuntikkan via <x-auth.bg-styles />) ── */
+    .sips-auth-bg {
+        background-color: #F3F6F4;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(31, 122, 79, 0.09) 0%, transparent 46%),
+            radial-gradient(circle at 88% 86%, rgba(18, 56, 42, 0.11) 0%, transparent 50%);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .sips-auth-card {
+        border-color: #DFE7E2;
+        box-shadow: 0 24px 60px rgba(18, 56, 42, 0.18), 0 4px 16px rgba(18, 56, 42, 0.08);
+    }
+
+    /* ── Landing Hero Aerial Sawit Framing ── */
+    .sips-hero-img {
+        filter: saturate(0.86);
+    }
+
+    .sips-hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(243, 246, 244, 0.88) 0%,
+            rgba(243, 246, 244, 0.84) 55%,
+            rgba(243, 246, 244, 0.76) 100%
+        );
+    }
+
+    @media (min-width: 1024px) {
+        .sips-hero-overlay {
+            background: linear-gradient(
+                90deg,
+                rgba(243, 246, 244, 0.90) 0%,
+                rgba(243, 246, 244, 0.86) 36%,
+                rgba(243, 246, 244, 0.52) 58%,
+                rgba(243, 246, 244, 0.24) 80%,
+                rgba(243, 246, 244, 0.20) 100%
+            );
+        }
+    }
+
+    .sips-hero-bottom-fade {
+        background: linear-gradient(
+            to top,
+            #F6F7F2 0%,
+            rgba(246, 247, 242, 0.78) 6%,
+            rgba(246, 247, 242, 0) 22%
+        );
+    }
 }

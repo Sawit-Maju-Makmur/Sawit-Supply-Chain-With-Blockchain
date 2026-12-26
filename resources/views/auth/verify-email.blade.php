@@ -9,9 +9,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Verifikasi Akun - SIPS Sawit</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-auth.bg-styles />
 </head>
-<body class="flex min-h-screen items-center justify-center bg-canvas p-4 font-sans text-ink antialiased">
-    <main class="w-full max-w-2xl overflow-hidden rounded-card border border-border bg-surface shadow-level2">
+<body class="sips-auth-bg flex min-h-screen items-center justify-center p-4 sm:p-6 font-sans text-ink antialiased overflow-x-hidden">
+    <main class="sips-auth-card w-full max-w-2xl overflow-hidden rounded-card border border-[#DFE7E2] bg-surface">
         <div class="bg-gradient-to-r from-deep to-primary p-6 text-white sm:p-8 space-y-4">
             <a href="{{ url('/') }}" class="inline-flex items-center">
                 <x-brand.logo variant="white" class="h-12" />

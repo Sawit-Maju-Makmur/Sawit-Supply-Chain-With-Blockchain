@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-auth.bg-styles />
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -22,8 +23,8 @@
         }
     </style>
 </head>
-<body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex items-center justify-center p-4 font-sans">
-    <div class="w-full max-w-[1200px] min-h-[700px] bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden flex flex-col lg:flex-row">
+<body class="sips-auth-bg text-on-surface antialiased min-h-screen flex items-center justify-center p-3 sm:p-6 font-sans overflow-x-hidden">
+    <div class="sips-auth-card w-full max-w-[1200px] min-h-[700px] bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden flex flex-col lg:flex-row">
         <section class="lg:w-1/2 relative bg-inverse-surface text-on-primary p-8 md:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
             <div class="absolute inset-0 opacity-10 pointer-events-none">
                 <svg class="w-full h-full object-cover" height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +47,6 @@
                     </a>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-semibold text-outline-variant">SIPS Sawit — Sistem Evaluasi Pemasok Kelapa Sawit</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-semibold">NDPE v2.4</span>
                     </div>
                 </div>
 

@@ -11,6 +11,7 @@
 
     <!-- Build Tailwind, Font, Ikon & JS melalui Vite (tanpa CDN) -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-auth.bg-styles />
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -20,11 +21,11 @@
         }
     </style>
 </head>
-<body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed font-sans">
+<body class="sips-auth-bg text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed font-sans overflow-x-hidden">
 
 <!-- Main Canvas: Split Layout (1440px max desktop frame) -->
 <main class="w-full flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8 lg:p-10">
-    <div class="w-full max-w-[1400px] min-h-[750px] bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden flex flex-col lg:flex-row">
+    <div class="sips-auth-card w-full max-w-[1400px] min-h-[750px] bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden flex flex-col lg:flex-row">
 
         <!-- LEFT PANEL: Institutional Deep Palm Forest Motif & Identity -->
         <section class="lg:w-1/2 relative bg-inverse-surface text-on-primary p-8 md:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
@@ -54,7 +55,6 @@
                     </a>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-semibold text-outline-variant">SIPS Sawit — Sistem Evaluasi Pemasok Kelapa Sawit</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-semibold">NDPE v2.4</span>
                     </div>
                 </div>
 
