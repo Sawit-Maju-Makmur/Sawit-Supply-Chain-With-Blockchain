@@ -96,6 +96,7 @@ Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/panen/baru', [HarvestController::class, 'create'])->name('pemasok.harvests.create');
     Route::post('/pemasok/panen', [HarvestController::class, 'store'])->name('pemasok.harvests.store');
     Route::get('/pemasok/panen/{harvest}', [HarvestController::class, 'show'])->name('pemasok.harvests.show');
+    Route::get('/pemasok/panen/{harvest}/qr.pdf', [HarvestController::class, 'qrPdf'])->name('pemasok.harvests.qr-pdf');
 });
 
 // ── Verifikasi QR Code (publik, tanpa login) ─────────────────────────────────

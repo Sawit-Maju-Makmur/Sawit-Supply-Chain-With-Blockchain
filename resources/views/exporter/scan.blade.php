@@ -13,7 +13,18 @@
 
     @if ($errors->any())
         <x-ui.alert tone="danger" class="mb-5 max-w-2xl mx-auto" dusk="qr-validation-error">
-            {{ $errors->first('token') ?: $errors->first() }}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <span>{{ $errors->first('token') ?: $errors->first() }}</span>
+                <button
+                    type="button"
+                    data-qr-rescan
+                    dusk="qr-rescan-button"
+                    class="sips-btn sips-btn-secondary sips-btn-sm shrink-0"
+                >
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+                    <span>Pindai Ulang</span>
+                </button>
+            </div>
         </x-ui.alert>
     @endif
 

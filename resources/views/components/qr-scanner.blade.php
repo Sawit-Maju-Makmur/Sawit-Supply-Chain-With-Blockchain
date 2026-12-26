@@ -4,8 +4,9 @@
     'description' => 'Arahkan kamera ke QR panen untuk membuka detail batch. Setelah batch tiba di mill, Anda dapat mencatat penerimaan dan lokasi scan.',
     'tokenInputName' => 'token',
     'tokenInputId' => 'qr-token',
-    'tokenLabel' => 'Atau masukkan token QR',
-    'tokenPlaceholder' => 'Token pada QR panen',
+    'tokenLabel' => 'Atau masukkan kode verifikasi',
+    'tokenPlaceholder' => 'Contoh: 4827-1093',
+    'tokenHint' => 'Kode 8 digit tercetak di bawah QR pada label panen.',
     'submitLabel' => 'Buka Batch',
     'appUrl' => config('app.url'),
     'allowedPaths' => ['/verifikasi-panen/', '/eksportir/verifikasi-panen/'],
@@ -153,16 +154,20 @@
         dusk="qr-token-form"
         class="border-t border-border pt-5 mt-5"
     >
-        <label for="{{ $tokenInputId }}" class="block text-label-lg text-ink mb-2">
+        <label for="{{ $tokenInputId }}" class="block text-label-lg text-ink mb-1">
             {{ $tokenLabel }}
         </label>
+        @if (! empty($tokenHint))
+            <p class="text-body-sm text-ink-muted mt-0 mb-2.5">{{ $tokenHint }}</p>
+        @endif
         <div class="flex flex-col sm:flex-row gap-2.5">
             <input
                 id="{{ $tokenInputId }}"
                 name="{{ $tokenInputName }}"
                 type="text"
+                inputmode="numeric"
                 value="{{ old($tokenInputName) }}"
-                maxlength="100"
+                maxlength="300"
                 required
                 autocomplete="off"
                 spellcheck="false"

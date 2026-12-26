@@ -445,6 +445,18 @@ export function initQrScanner(root) {
         }
     });
 
+    document.querySelectorAll('[data-qr-rescan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            tokenInput.value = '';
+            const alertBox = btn.closest('[role="alert"]');
+            if (alertBox) {
+                alertBox.hidden = true;
+            }
+            setStatus('Silakan pindai ulang QR dengan kamera, unggah foto, atau masukkan kode verifikasi 8 digit.', 'info');
+            tokenInput.focus();
+        });
+    });
+
     window.addEventListener('pagehide', stopCamera);
     window.addEventListener('beforeunload', stopCamera);
 }

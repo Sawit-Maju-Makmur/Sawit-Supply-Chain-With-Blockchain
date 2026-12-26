@@ -8,8 +8,11 @@ use App\Models\Harvest;
 use App\Models\Lahan;
 use App\Models\PengirimanTbs;
 use App\Services\BlockchainService;
+use App\Services\HarvestQrLabelService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -106,14 +109,40 @@ class HarvestController extends Controller
 
     // ─── Show: detail + tampilkan QR Code ────────────────────────────────────
 
-    public function show(Request $request, Harvest $harvest): View
+    public function show(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): View
     {
         $supplier = $request->user()->ensureSupplier();
         abort_unless($harvest->supplier_id === $supplier->id, 404);
 
         $harvest->load('lahan', 'supplier');
 
-        return view('supplier.harvests.show', compact('harvest'));
+        $qrSvg = $qrLabelService->renderSvg($harvest, 320);
+        $labelData = $qrLabelService->labelData($harvest);
+
+        return view('supplier.harvests.show', compact('harvest', 'qrSvg', 'labelData'));
+    }
+
+    // ─── Unduh Label QR ukuran A6 dalam format PDF ───────────────────────────
+
+    public function qrPdf(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): Response
+    {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($harvest->supplier_id === $supplier->id, 404);
+
+        $harvest->load('lahan');
+
+        $labelData = $qrLabelService->labelData($harvest);
+        $qrSvgDataUri = $qrLabelService->renderSvgDataUri($harvest, 360);
+
+        $pdf = Pdf::loadView('supplier.harvests.qr-label-pdf', [
+            'label' => $labelData,
+            'qrSvgDataUri' => $qrSvgDataUri,
+        ])
+            ->setPaper('a6', 'portrait')
+            ->setOption('isHtml5ParserEnabled', true)
+            ->setOption('isRemoteEnabled', false);
+
+        return $pdf->download($labelData['filename_base'].'.pdf');
     }
 
     // ─── Verify (public): scan QR → lihat detail tanpa login ─────────────────

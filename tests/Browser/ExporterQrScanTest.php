@@ -135,4 +135,66 @@ class ExporterQrScanTest extends DuskTestCase
                 ->logout();
         });
     }
+
+    public function test_exporter_can_open_batch_by_entering_8_digit_verification_code(): void
+    {
+        $exporter = $this->createUserWithRole('eksportir_importir', 'dusk_exporter_8digit');
+        $harvest = $this->createHarvestBatch();
+
+        $this->browse(function (Browser $browser) use ($exporter, $harvest): void {
+            $browser->loginAs($exporter)
+                ->visit('/eksportir/scan-qr')
+                ->type('@qr-token-input', $harvest->formatted_kode_verifikasi)
+                ->click('@qr-token-submit')
+                ->assertPathIs('/eksportir/verifikasi-panen/'.$harvest->qr_token)
+                ->assertSee($harvest->kode_panen)
+                ->logout();
+        });
+    }
+
+    public function test_supplier_qr_dropdown_shows_four_options_and_png_download_has_no_console_errors(): void
+    {
+        $pemasok = $this->createUserWithRole('pemasok', 'dusk_pemasok_qr');
+        $supplier = Supplier::factory()->create([
+            'user_id' => $pemasok->id,
+            'status' => Supplier::STATUS_ACTIVE,
+        ]);
+        $lahan = Lahan::create([
+            'supplier_id' => $supplier->id,
+            'nama_pemasok' => $supplier->name,
+            'nama_kebun' => 'Kebun Dusk Label QR',
+            'lokasi' => 'Kampar',
+            'luas_ha' => 6.0,
+            'status_lahan' => 'SHM',
+        ]);
+        $harvest = Harvest::create([
+            'supplier_id' => $supplier->id,
+            'lahan_id' => $lahan->id,
+            'jenis_komoditas' => 'Tandan Buah Segar (TBS)',
+            'jumlah_kg' => 1250,
+            'tanggal_panen' => today(),
+        ]);
+
+        $this->browse(function (Browser $browser) use ($pemasok, $harvest): void {
+            $browser->loginAs($pemasok)
+                ->visit('/pemasok/panen/'.$harvest->id)
+                ->assertSee($harvest->formatted_kode_verifikasi)
+                ->assertPresent('@qr-actions-toggle')
+                ->click('@qr-actions-toggle')
+                ->waitFor('@qr-actions-menu', 5)
+                ->assertVisible('@qr-action-print')
+                ->assertVisible('@qr-action-pdf')
+                ->assertVisible('@qr-action-png')
+                ->assertVisible('@qr-action-jpg')
+                ->click('@qr-action-png')
+                ->pause(600)
+                ->assertScript("document.querySelector('[dusk=\"qr-export-error\"]')?.hidden === true", true);
+
+            $logs = $browser->driver->manage()->getLog('browser');
+            $severeErrors = array_filter($logs, fn (array $entry): bool => ($entry['level'] ?? '') === 'SEVERE');
+            $this->assertCount(0, $severeErrors, 'Ditemukan console error SEVERE: '.json_encode($severeErrors));
+
+            $browser->logout();
+        });
+    }
 }
