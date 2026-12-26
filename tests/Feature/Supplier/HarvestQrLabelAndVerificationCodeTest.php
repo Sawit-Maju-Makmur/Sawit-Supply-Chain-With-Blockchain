@@ -122,37 +122,97 @@ class HarvestQrLabelAndVerificationCodeTest extends TestCase
         $this->assertSame('Data cocok dengan catatan', $integrity['label']);
     }
 
-    public function test_owner_can_download_a6_qr_pdf_with_expected_filename_and_label_content(): void
+    private function countPdfPages(string $pdfBinary): int
+    {
+        return (int) preg_match_all('/\/Type\s*\/Page\b(?!s)/', $pdfBinary);
+    }
+
+    public function test_owner_can_download_a6_and_a4_qr_pdf_single_page_inline_and_attachment(): void
     {
         [$user, , , $harvest] = $this->createSupplierHarvest(['kode_verifikasi' => '48271093']);
 
-        $response = $this->actingAs($user)
+        // 1. Unduh PDF A6 (bawaan, attachment) -> tepat 1 halaman
+        $a6Response = $this->actingAs($user)
             ->get(route('pemasok.harvests.qr-pdf', $harvest));
 
-        $response->assertOk();
-        $response->assertHeader('content-type', 'application/pdf');
-        $disposition = (string) $response->headers->get('content-disposition');
-        $this->assertStringContainsString('QR-'.$harvest->kode_panen.'.pdf', $disposition);
-        $this->assertStringStartsWith('%PDF-', $response->getContent());
+        $a6Response->assertOk();
+        $a6Response->assertHeader('content-type', 'application/pdf');
+        $a6Disposition = (string) $a6Response->headers->get('content-disposition');
+        $this->assertStringContainsString('attachment', strtolower($a6Disposition));
+        $this->assertStringContainsString('QR-'.$harvest->kode_panen.'.pdf', $a6Disposition);
+        $this->assertStringStartsWith('%PDF-', $a6Response->getContent());
+        $this->assertSame(1, $this->countPdfPages($a6Response->getContent()), 'PDF A6 harus tepat 1 halaman');
 
-        // Verifikasi isi HTML template PDF memuat kode verifikasi & tidak membocorkan data sensitif/token
+        // 2. Mode inline (untuk tombol Cetak di tab baru)
+        $inlineResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'inline' => 1, 'paper' => 'a6']));
+
+        $inlineResponse->assertOk();
+        $inlineResponse->assertHeader('content-type', 'application/pdf');
+        $inlineDisposition = (string) $inlineResponse->headers->get('content-disposition');
+        $this->assertStringContainsString('inline', strtolower($inlineDisposition));
+        $this->assertStringContainsString('QR-'.$harvest->kode_panen.'.pdf', $inlineDisposition);
+        $this->assertSame(1, $this->countPdfPages($inlineResponse->getContent()), 'PDF inline A6 harus tepat 1 halaman');
+
+        // 3. PDF A4 (label A6 + garis potong) -> tepat 1 halaman
+        $a4Response = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'paper' => 'a4']));
+
+        $a4Response->assertOk();
+        $a4Response->assertHeader('content-type', 'application/pdf');
+        $this->assertSame(1, $this->countPdfPages($a4Response->getContent()), 'PDF A4 harus tepat 1 halaman');
+
+        // 4. Verifikasi isi HTML template PDF memuat identitas PT Sawit Maju Makmur & kode verifikasi tanpa bocor data sensitif
         $service = new HarvestQrLabelService;
         $pdfHtml = view('supplier.harvests.qr-label-pdf', [
             'label' => $service->labelData($harvest->load('lahan')),
-            'qrSvgDataUri' => $service->renderSvgDataUri($harvest),
+            'spec' => $service->spec(),
+            'paper' => 'a6',
+            'qrDataUri' => $service->renderPdfQrDataUri($harvest),
+            'logoWhiteDataUri' => $service->logoWhiteDataUri(),
         ])->render();
 
-        $this->assertStringContainsString('SIPS Sawit · Sawit Maju Makmur', $pdfHtml);
+        $this->assertStringContainsString('SIPS Sawit', $pdfHtml);
+        $this->assertStringContainsString('PT Sawit Maju Makmur', $pdfHtml);
+        $this->assertStringContainsString('LABEL VERIFIKASI HASIL PANEN', $pdfHtml);
         $this->assertStringContainsString('4827-1093', $pdfHtml);
         $this->assertStringContainsString('11.111,00 kg', $pdfHtml);
         $this->assertStringContainsString('14 Desember 2026', $pdfHtml);
         $this->assertStringContainsString('Kebun Blok Utara', $pdfHtml);
+        $this->assertStringContainsString('Dicetak:', $pdfHtml);
         $this->assertStringNotContainsString($harvest->qr_token, $pdfHtml);
         $this->assertStringNotContainsString('1401011234567890', $pdfHtml);
         $this->assertStringNotContainsString('Jl. Rahasia Pemasok No. 99', $pdfHtml);
     }
 
-    public function test_other_supplier_and_other_roles_cannot_download_qr_pdf(): void
+    public function test_owner_can_download_server_rendered_png_and_jpg_at_300_dpi(): void
+    {
+        [$user, , , $harvest] = $this->createSupplierHarvest(['kode_verifikasi' => '48271093']);
+
+        $pngResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-png', $harvest));
+
+        $pngResponse->assertOk();
+        $pngResponse->assertHeader('content-type', 'image/png');
+        $this->assertStringContainsString('QR-'.$harvest->kode_panen.'.png', (string) $pngResponse->headers->get('content-disposition'));
+        $pngInfo = getimagesizefromstring($pngResponse->getContent());
+        $this->assertIsArray($pngInfo);
+        $this->assertSame(1240, $pngInfo[0]);
+        $this->assertSame(1748, $pngInfo[1]);
+
+        $jpgResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-jpg', $harvest));
+
+        $jpgResponse->assertOk();
+        $jpgResponse->assertHeader('content-type', 'image/jpeg');
+        $this->assertStringContainsString('QR-'.$harvest->kode_panen.'.jpg', (string) $jpgResponse->headers->get('content-disposition'));
+        $jpgInfo = getimagesizefromstring($jpgResponse->getContent());
+        $this->assertIsArray($jpgInfo);
+        $this->assertSame(1240, $jpgInfo[0]);
+        $this->assertSame(1748, $jpgInfo[1]);
+    }
+
+    public function test_other_supplier_and_other_roles_cannot_download_qr_pdf_or_images(): void
     {
         [, , , $harvest] = $this->createSupplierHarvest();
 
@@ -166,27 +226,23 @@ class HarvestQrLabelAndVerificationCodeTest extends TestCase
         $officer = User::factory()->create(['role' => 'sustainability_officer', 'email_verified_at' => now()]);
         $exporter = User::factory()->create(['role' => 'eksportir_importir', 'email_verified_at' => now()]);
 
-        $this->get(route('pemasok.harvests.qr-pdf', $harvest))
-            ->assertRedirect(route('login'));
+        foreach (['pemasok.harvests.qr-pdf', 'pemasok.harvests.qr-png', 'pemasok.harvests.qr-jpg'] as $routeName) {
+            $url = route($routeName, $harvest);
 
-        $this->actingAs($otherSupplierUser)
-            ->get(route('pemasok.harvests.qr-pdf', $harvest))
-            ->assertNotFound();
+            $this->get($url)->assertRedirect(route('login'));
+        }
 
-        $this->actingAs($management)
-            ->get(route('pemasok.harvests.qr-pdf', $harvest))
-            ->assertForbidden();
+        foreach (['pemasok.harvests.qr-pdf', 'pemasok.harvests.qr-png', 'pemasok.harvests.qr-jpg'] as $routeName) {
+            $url = route($routeName, $harvest);
 
-        $this->actingAs($officer)
-            ->get(route('pemasok.harvests.qr-pdf', $harvest))
-            ->assertForbidden();
-
-        $this->actingAs($exporter)
-            ->get(route('pemasok.harvests.qr-pdf', $harvest))
-            ->assertForbidden();
+            $this->actingAs($otherSupplierUser)->get($url)->assertNotFound();
+            $this->actingAs($management)->get($url)->assertForbidden();
+            $this->actingAs($officer)->get($url)->assertForbidden();
+            $this->actingAs($exporter)->get($url)->assertForbidden();
+        }
     }
 
-    public function test_harvest_detail_page_shows_verification_code_dropdown_four_options_and_no_cdn(): void
+    public function test_harvest_detail_page_shows_verification_code_dropdown_four_options_no_print_sheet_and_no_cdn(): void
     {
         [$user, , , $harvest] = $this->createSupplierHarvest(['kode_verifikasi' => '48271093']);
 
@@ -197,17 +253,20 @@ class HarvestQrLabelAndVerificationCodeTest extends TestCase
             ->assertSee('4827-1093')
             ->assertSee('Salin kode')
             ->assertSee('Cetak / Unduh QR')
+            ->assertSee('Ukuran kertas')
             ->assertSee('Cetak')
-            ->assertSee('Langsung ke printer')
+            ->assertSee('Buka PDF di tab baru (A6, 1 halaman)')
             ->assertSee('Unduh PDF')
             ->assertSee('Siap cetak, ukuran A6')
             ->assertSee('Unduh PNG')
-            ->assertSee('Gambar resolusi tinggi')
             ->assertSee('Unduh JPG')
-            ->assertSee('Gambar ukuran lebih kecil')
             ->assertSee('Salin URL Verifikasi')
             ->assertSee('14 Desember 2026')
             ->assertSee('catatan digital berantai (hash-chain) SIPS Sawit')
+            ->assertSee('inline=1', false)
+            ->assertSee('target="_blank"', false)
+            ->assertDontSee('qr-print-sheet', false)
+            ->assertDontSee('@media print', false)
             ->assertDontSee('cdn.jsdelivr.net', false)
             ->assertDontSee('Token:');
     }

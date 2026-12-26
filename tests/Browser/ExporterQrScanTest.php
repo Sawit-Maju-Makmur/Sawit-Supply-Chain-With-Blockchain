@@ -182,13 +182,28 @@ class ExporterQrScanTest extends DuskTestCase
                 ->assertPresent('@qr-actions-toggle')
                 ->click('@qr-actions-toggle')
                 ->waitFor('@qr-actions-menu', 5)
+                ->assertVisible('@qr-paper-a6')
+                ->assertVisible('@qr-paper-a4')
                 ->assertVisible('@qr-action-print')
                 ->assertVisible('@qr-action-pdf')
                 ->assertVisible('@qr-action-png')
                 ->assertVisible('@qr-action-jpg')
-                ->click('@qr-action-png')
-                ->pause(600)
-                ->assertScript("document.querySelector('[dusk=\"qr-export-error\"]')?.hidden === true", true);
+                ->click('@qr-paper-a4')
+                ->assertAttributeContains('@qr-action-print', 'href', 'paper=a4')
+                ->assertAttributeContains('@qr-action-print', 'href', 'inline=1')
+                ->assertAttributeContains('@qr-action-pdf', 'href', 'paper=a4')
+                ->click('@qr-paper-a6')
+                ->assertAttributeContains('@qr-action-print', 'href', 'paper=a6')
+                ->click('@qr-action-print')
+                ->pause(900);
+
+            $handles = $browser->driver->getWindowHandles();
+            $this->assertGreaterThanOrEqual(2, count($handles), 'Klik Cetak harus membuka tab baru berisi PDF');
+            $browser->driver->switchTo()->window(end($handles));
+            $this->assertStringContainsString('/qr.pdf', $browser->driver->getCurrentURL());
+            $this->assertStringContainsString('inline=1', $browser->driver->getCurrentURL());
+            $browser->driver->close();
+            $browser->driver->switchTo()->window($handles[0]);
 
             $logs = $browser->driver->manage()->getLog('browser');
             $severeErrors = array_filter($logs, fn (array $entry): bool => ($entry['level'] ?? '') === 'SEVERE');

@@ -57,50 +57,6 @@
     .detail-row:last-child { border-bottom: none; }
     .detail-label { color: var(--sips-muted); font-weight: 600; white-space: nowrap; }
     .detail-value { font-weight: 700; text-align: right; color: var(--sips-text); }
-
-    .qr-print-sheet {
-        display: none;
-    }
-
-    @media print {
-        @page {
-            size: A6 portrait;
-            margin: 6mm;
-        }
-        body * {
-            visibility: hidden !important;
-        }
-        .qr-print-sheet,
-        .qr-print-sheet * {
-            visibility: visible !important;
-        }
-        .qr-print-sheet {
-            display: block !important;
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            background: #ffffff;
-            padding: 0;
-            margin: 0;
-            z-index: 99999;
-        }
-        .qr-print-card {
-            width: 100%;
-            max-width: 94mm;
-            margin: 0 auto;
-            border: 1.5px solid #DFE7E2;
-            border-radius: 10px;
-            padding: 12px 14px;
-            background: #ffffff;
-            color: #12261C;
-        }
-        .qr-print-svg svg {
-            width: 48mm !important;
-            height: 48mm !important;
-            margin: 0 auto;
-            display: block;
-        }
-    }
 </style>
 @endpush
 
@@ -254,7 +210,7 @@
         <section
             class="action-card"
             data-harvest-qr-card
-            data-qr-label='@json($labelData)'
+            data-qr-pdf-base="{{ route('pemasok.harvests.qr-pdf', $harvest) }}"
         >
             <h2 class="card-title text-center">QR Code Verifikasi</h2>
 
@@ -333,62 +289,90 @@
                         role="menu"
                         aria-label="Pilihan cetak dan unduh label QR"
                         hidden
-                        class="absolute left-0 right-0 z-30 mt-2 rounded-card border border-border bg-surface p-1.5 shadow-level2"
+                        class="absolute left-0 right-0 z-30 mt-2 rounded-card border border-border bg-surface p-2 shadow-level2"
                     >
-                        <button
-                            type="button"
+                        {{-- Pilihan ukuran kertas untuk Cetak & Unduh PDF --}}
+                        <div class="mb-2 flex items-center justify-between gap-2 rounded-control border border-border bg-canvas px-3 py-2">
+                            <span class="text-xs font-semibold text-ink-muted">Ukuran kertas</span>
+                            <div class="inline-flex rounded-control border border-border bg-surface p-0.5" role="group" aria-label="Ukuran kertas PDF dan cetak">
+                                <button
+                                    type="button"
+                                    data-qr-paper-option="a6"
+                                    dusk="qr-paper-a6"
+                                    aria-pressed="true"
+                                    class="rounded-[6px] bg-primary px-2.5 py-1 text-xs font-bold text-white transition-colors cursor-pointer"
+                                >
+                                    A6
+                                </button>
+                                <button
+                                    type="button"
+                                    data-qr-paper-option="a4"
+                                    dusk="qr-paper-a4"
+                                    aria-pressed="false"
+                                    class="rounded-[6px] bg-transparent px-2.5 py-1 text-xs font-semibold text-ink-muted hover:text-deep transition-colors cursor-pointer"
+                                >
+                                    A4
+                                </button>
+                            </div>
+                        </div>
+
+                        <a
+                            href="{{ route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'inline' => 1, 'paper' => 'a6']) }}"
+                            target="_blank"
+                            rel="noopener"
                             role="menuitem"
                             data-qr-action-print
                             dusk="qr-action-print"
-                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors cursor-pointer"
+                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink no-underline hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors"
                         >
                             <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">print</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-label-lg text-deep">Cetak</span>
-                                <span class="block text-xs text-ink-muted">Langsung ke printer</span>
+                                <span class="block text-xs text-ink-muted" data-qr-print-caption>Buka PDF di tab baru (A6, 1 halaman)</span>
                             </span>
-                        </button>
+                        </a>
 
                         <a
-                            href="{{ route('pemasok.harvests.qr-pdf', $harvest) }}"
+                            href="{{ route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'paper' => 'a6']) }}"
                             role="menuitem"
+                            data-qr-action-pdf
                             dusk="qr-action-pdf"
                             class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink no-underline hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors"
                         >
                             <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">picture_as_pdf</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-label-lg text-deep">Unduh PDF</span>
-                                <span class="block text-xs text-ink-muted">Siap cetak, ukuran A6</span>
+                                <span class="block text-xs text-ink-muted" data-qr-pdf-caption>Siap cetak, ukuran A6</span>
                             </span>
                         </a>
 
-                        <button
-                            type="button"
+                        <a
+                            href="{{ route('pemasok.harvests.qr-png', $harvest) }}"
                             role="menuitem"
                             data-qr-action-png
                             dusk="qr-action-png"
-                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors cursor-pointer"
+                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink no-underline hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors"
                         >
                             <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">image</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-label-lg text-deep">Unduh PNG</span>
-                                <span class="block text-xs text-ink-muted">Gambar resolusi tinggi</span>
+                                <span class="block text-xs text-ink-muted">Label resolusi tinggi (300 DPI)</span>
                             </span>
-                        </button>
+                        </a>
 
-                        <button
-                            type="button"
+                        <a
+                            href="{{ route('pemasok.harvests.qr-jpg', $harvest) }}"
                             role="menuitem"
                             data-qr-action-jpg
                             dusk="qr-action-jpg"
-                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors cursor-pointer"
+                            class="flex w-full min-h-[44px] items-center gap-3 rounded-control px-3 py-2 text-left text-ink no-underline hover:bg-primary-soft/60 focus:bg-primary-soft/60 focus:outline-none transition-colors"
                         >
                             <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">photo</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-label-lg text-deep">Unduh JPG</span>
-                                <span class="block text-xs text-ink-muted">Gambar ukuran lebih kecil</span>
+                                <span class="block text-xs text-ink-muted">Label ukuran file lebih kecil</span>
                             </span>
-                        </button>
+                        </a>
                     </div>
                 </div>
 
@@ -412,54 +396,5 @@
         </section>
     </div>
 
-</div>
-
-{{-- ── Area khusus cetak (@media print): HANYA label QR standar ────────── --}}
-<div class="qr-print-sheet" aria-hidden="true">
-    <div class="qr-print-card">
-        <div style="text-align:center; color:#1F7A4F; font-size:12px; font-weight:700; padding-bottom:8px; border-bottom:1px solid #DFE7E2; margin-bottom:10px;">
-            {{ $labelData['brand_header'] }}
-        </div>
-
-        <div class="qr-print-svg" style="text-align:center; padding:6px 0;">
-            {!! $qrSvg !!}
-        </div>
-
-        <div style="margin:8px 0 10px; padding:8px 10px; background:#E8F3EC; border:1.5px solid #1F7A4F; border-radius:8px; text-align:center;">
-            <div style="font-size:9px; font-weight:700; letter-spacing:1.2px; color:#1F7A4F; text-transform:uppercase;">
-                KODE VERIFIKASI
-            </div>
-            <div style="font-family:monospace; font-size:22px; font-weight:700; letter-spacing:3px; color:#12382A; margin-top:2px;">
-                {{ $labelData['kode_verifikasi'] }}
-            </div>
-        </div>
-
-        <table style="width:100%; border-collapse:collapse; font-size:11px;">
-            <tr>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#5D7066; font-weight:600;">Kode Panen</td>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#12261C; font-weight:700; text-align:right;">{{ $labelData['kode_panen'] }}</td>
-            </tr>
-            <tr>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#5D7066; font-weight:600;">Komoditas</td>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#12261C; font-weight:700; text-align:right;">{{ $labelData['jenis_komoditas'] }}</td>
-            </tr>
-            <tr>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#5D7066; font-weight:600;">Jumlah</td>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#12261C; font-weight:700; text-align:right;">{{ $labelData['jumlah_formatted'] }}</td>
-            </tr>
-            <tr>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#5D7066; font-weight:600;">Tanggal Panen</td>
-                <td style="padding:4px 2px; border-bottom:1px solid #EDF2EF; color:#12261C; font-weight:700; text-align:right;">{{ $labelData['tanggal_panen_formatted'] }}</td>
-            </tr>
-            <tr>
-                <td style="padding:4px 2px; color:#5D7066; font-weight:600;">Lahan / Kebun</td>
-                <td style="padding:4px 2px; color:#12261C; font-weight:700; text-align:right;">{{ $labelData['nama_kebun'] }}</td>
-            </tr>
-        </table>
-
-        <p style="margin:10px 0 0; padding-top:8px; border-top:1px solid #DFE7E2; font-size:9px; line-height:1.4; color:#5D7066; text-align:center;">
-            {{ $labelData['hint'] }}
-        </p>
-    </div>
 </div>
 @endsection
