@@ -45,7 +45,12 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="6" class="p-6 text-center text-gray-500">Belum ada data lahan.</td></tr>
+            <tr>
+                <td colspan="6" class="p-6 text-center text-gray-500">
+                    <p class="mb-3">Belum ada data lahan yang terdaftar pada akun Anda.</p>
+                    <a href="{{ route('lahan.create') }}" class="inline-block bg-green-700 text-white px-4 py-2 rounded font-semibold hover:bg-green-800">+ Tambah Lahan</a>
+                </td>
+            </tr>
         @endforelse
         </tbody>
     </table>

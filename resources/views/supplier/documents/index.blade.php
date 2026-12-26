@@ -104,6 +104,7 @@
                             <label class="block text-label-md text-ink md:col-span-2">
                                 Berkas legalitas (PDF/JPG/PNG, maks. 10 MB per berkas)
                                 <input type="file" name="documents[{{ $index }}][file]" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1.5 block w-full rounded-control border border-border bg-surface p-2 text-body-sm text-ink">
+                                <span class="mt-1 block text-body-sm font-normal text-ink-muted">Pilih file sertifikat dari perangkat Anda. Format yang diterima: PDF, JPG, atau PNG dengan ukuran maksimal 10 MB per berkas.</span>
                             </label>
                             <button type="button" data-remove-document style="{{ count($oldDocuments) < 2 ? 'display:none;' : '' }}" class="justify-self-start inline-flex items-center gap-1.5 rounded-control border border-status-danger/30 bg-status-danger-bg px-3 py-1.5 text-label-md text-status-danger hover:opacity-90 transition-opacity cursor-pointer">
                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
@@ -130,6 +131,7 @@
                         <label class="block text-label-md text-ink md:col-span-2">
                             Berkas legalitas (PDF/JPG/PNG, maks. 10 MB per berkas)
                             <input type="file" name="documents[__INDEX__][file]" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1.5 block w-full rounded-control border border-border bg-surface p-2 text-body-sm text-ink">
+                            <span class="mt-1 block text-body-sm font-normal text-ink-muted">Pilih file sertifikat dari perangkat Anda. Format yang diterima: PDF, JPG, atau PNG dengan ukuran maksimal 10 MB per berkas.</span>
                         </label>
                         <button type="button" data-remove-document class="justify-self-start inline-flex items-center gap-1.5 rounded-control border border-status-danger/30 bg-status-danger-bg px-3 py-1.5 text-label-md text-status-danger hover:opacity-90 transition-opacity cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>

@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AssessmentQuestion extends Model
 {
     protected $fillable = [
         'category',
+        'assessment_criterion_id',
         'question_key',
         'question',
         'sort_order',
@@ -32,6 +34,11 @@ class AssessmentQuestion extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function criterion(): BelongsTo
+    {
+        return $this->belongsTo(AssessmentCriterion::class, 'assessment_criterion_id');
     }
 
     public function answers(): HasMany

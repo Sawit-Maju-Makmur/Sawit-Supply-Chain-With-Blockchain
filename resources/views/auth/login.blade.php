@@ -9,93 +9,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Masuk - SIPS Sawit (Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan)</title>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-
-    <!-- Tailwind CSS CDN with Forms Plugin -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-
-    <!-- Tailwind Theme Configuration from SIPS Sawit Design System -->
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "on-tertiary": "#ffffff",
-                        "on-surface": "#0b1f16",
-                        "primary-fixed": "#9ef5c0",
-                        "on-primary": "#ffffff",
-                        "surface-container-low": "#e1f9e9",
-                        "surface": "#e8ffef",
-                        "surface-variant": "#d0e8d8",
-                        "on-tertiary-fixed-variant": "#414845",
-                        "secondary": "#416656",
-                        "surface-tint": "#066c43",
-                        "tertiary": "#4d5551",
-                        "tertiary-fixed-dim": "#c0c8c4",
-                        "secondary-container": "#c3ecd7",
-                        "tertiary-fixed": "#dce4df",
-                        "on-secondary": "#ffffff",
-                        "on-secondary-fixed": "#002115",
-                        "on-primary-container": "#aeffcc",
-                        "inverse-primary": "#82d8a5",
-                        "on-error-container": "#93000a",
-                        "outline": "#6f7a71",
-                        "secondary-fixed": "#c3ecd7",
-                        "on-tertiary-fixed": "#161d1a",
-                        "error-container": "#ffdad6",
-                        "on-primary-fixed-variant": "#005231",
-                        "surface-container-high": "#d6eede",
-                        "surface-container": "#dcf4e4",
-                        "on-primary-fixed": "#002111",
-                        "outline-variant": "#bec9bf",
-                        "primary-container": "#1f7a4f",
-                        "surface-dim": "#c8e0d0",
-                        "on-tertiary-container": "#e7efea",
-                        "primary-fixed-dim": "#82d8a5",
-                        "surface-container-highest": "#d0e8d8",
-                        "on-secondary-fixed-variant": "#294e3f",
-                        "surface-container-lowest": "#ffffff",
-                        "tertiary-container": "#656d69",
-                        "surface-bright": "#e8ffef",
-                        "inverse-on-surface": "#dff7e6",
-                        "primary": "#00603a",
-                        "background": "#e8ffef",
-                        "on-secondary-container": "#476c5b",
-                        "error": "#ba1a1a",
-                        "on-surface-variant": "#3f4942",
-                        "on-background": "#0b1f16",
-                        "on-error": "#ffffff",
-                        "inverse-surface": "#20352a",
-                        "secondary-fixed-dim": "#a7cfbb"
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    fontFamily: {
-                        "sans": ["'Plus Jakarta Sans'", "sans-serif"],
-                        "headline-md": ["'Plus Jakarta Sans'"],
-                        "headline-sm": ["'Plus Jakarta Sans'"],
-                        "body-sm": ["'Plus Jakarta Sans'"],
-                        "label-lg": ["'Plus Jakarta Sans'"],
-                        "label-sm": ["'Plus Jakarta Sans'"],
-                        "body-lg": ["'Plus Jakarta Sans'"],
-                        "label-md": ["'Plus Jakarta Sans'"],
-                        "headline-lg": ["'Plus Jakarta Sans'"],
-                        "display-lg": ["'Plus Jakarta Sans'"],
-                        "body-md": ["'Plus Jakarta Sans'"]
-                    }
-                }
-            }
-        };
-    </script>
+    <!-- Build Tailwind, Font, Ikon & JS melalui Vite (tanpa CDN) -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -158,12 +73,12 @@
                     <!-- Item 1 -->
                     <div class="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm transition-all duration-200 hover:bg-white/10">
                         <div class="w-10 h-10 rounded-lg bg-primary-container/30 border border-primary-fixed-dim/40 flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-primary-fixed" data-icon="satellite_alt">satellite_alt</span>
+                            <span class="material-symbols-outlined text-primary-fixed" data-icon="fact_check">fact_check</span>
                         </div>
                         <div class="space-y-0.5">
-                            <h2 class="text-sm font-semibold text-white">Penilaian sustainability otomatis</h2>
+                            <h2 class="text-sm font-semibold text-white">Evaluasi kepatuhan &amp; dokumen legalitas</h2>
                             <p class="text-xs text-outline-variant leading-relaxed">
-                                Scoring matriks kepatuhan NDPE real-time &amp; analitik satelit untuk deteksi tutupan lahan dan batas konsesi.
+                                Kelola profil usaha, peta batas kebun, sertifikat legalitas, serta evaluasi mandiri keberlanjutan pemasok.
                             </p>
                         </div>
                     </div>
@@ -176,7 +91,7 @@
                         <div class="space-y-0.5">
                             <h2 class="text-sm font-semibold text-white">QR Code ketertelusuran TBS</h2>
                             <p class="text-xs text-outline-variant leading-relaxed">
-                                Validasi surat pengantar buah (e-DO) dan timbangan terintegrasi hingga titik koordinat kebun pemasok.
+                                Catat hasil panen, terbitkan QR Code per batch, dan pantau perjalanan TBS dari kebun hingga tiba di mill.
                             </p>
                         </div>
                     </div>
@@ -187,9 +102,9 @@
                             <span class="material-symbols-outlined text-primary-fixed" data-icon="security">security</span>
                         </div>
                         <div class="space-y-0.5">
-                            <h2 class="text-headline-sm text-sm font-semibold text-white">Data aman di ledger blockchain</h2>
+                            <h2 class="text-headline-sm text-sm font-semibold text-white">Catatan digital berantai &amp; laporan audit</h2>
                             <p class="text-xs text-outline-variant leading-relaxed">
-                                Catatan audit tamper-proof dengan enkripsi standar enterprise untuk kepatuhan EUDR dan ISPO/RSPO.
+                                Rekam jejak panen dengan verifikasi hash-chain internal serta laporan pemasok dan keberlanjutan siap audit.
                             </p>
                         </div>
                     </div>
@@ -202,7 +117,7 @@
                     <span class="material-symbols-outlined text-lg" data-icon="verified">verified</span>
                 </div>
                 <p class="text-xs text-surface-variant font-medium">
-                    Telah dipercaya oleh <strong class="text-white font-semibold">140+ pabrik kelapa sawit</strong> dan <strong class="text-white font-semibold">25.000+ pekebun</strong> terdaftar di Indonesia.
+                    Platform terintegrasi untuk evaluasi pemasok, verifikasi dokumen legalitas, dan ketertelusuran TBS Sawit Maju Makmur.
                 </p>
             </div>
         </section>
@@ -361,7 +276,7 @@
                         </label>
                         <span class="inline-flex items-center gap-1 text-[11px] text-tertiary">
                             <span class="material-symbols-outlined text-sm text-[#1F7A4F]">shield</span>
-                            TLS 1.3 Terenkripsi
+                            Sesi Terlindungi
                         </span>
                     </div>
 
@@ -388,18 +303,18 @@
                     </div>
                 </form>
 
-                <!-- Security Badges / Certification Assurance -->
+                <!-- Feature Summary Badges -->
                 <div class="pt-4 border-t border-outline-variant/60 flex flex-wrap items-center justify-center gap-3 text-outline text-[11px]">
                     <span class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm" data-icon="lock">lock</span> 256-Bit SSL
+                        <span class="material-symbols-outlined text-sm" data-icon="lock">lock</span> Akses Berbasis Role
                     </span>
                     <span class="w-1 h-1 rounded-full bg-outline-variant hidden sm:inline-block"></span>
                     <span class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm" data-icon="verified_user">verified_user</span> ISO 27001
+                        <span class="material-symbols-outlined text-sm" data-icon="verified_user">verified_user</span> Verifikasi Legalitas
                     </span>
                     <span class="w-1 h-1 rounded-full bg-outline-variant hidden sm:inline-block"></span>
                     <span class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm" data-icon="nature">nature</span> ISPO / RSPO Compliant
+                        <span class="material-symbols-outlined text-sm" data-icon="nature">nature</span> Ketertelusuran TBS
                     </span>
                 </div>
             </div>

@@ -6,39 +6,15 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <title>Sesi Berakhir</title>
+    <title>Sesi Berakhir - SIPS Sawit</title>
     <style>
-        body {
-            align-items: center;
-            background: #f0faf4;
-            color: #123427;
-            display: flex;
-            font-family: Arial, sans-serif;
-            justify-content: center;
-            margin: 0;
-            min-height: 100vh;
-            padding: 1.5rem;
-        }
-        main {
-            background: #fff;
-            border: 1px solid #dce9e1;
-            border-radius: 1rem;
-            max-width: 32rem;
-            padding: 2rem;
-            text-align: center;
-        }
-        h1 { margin-top: 0; }
-        p { color: #52685d; line-height: 1.6; }
-        a {
-            background: #087c59;
-            border-radius: 999px;
-            color: #fff;
-            display: inline-block;
-            font-weight: 700;
-            margin-top: 0.75rem;
-            padding: 0.75rem 1.25rem;
-            text-decoration: none;
-        }
+        body { align-items: center; background: #F3F6F4; color: #12261C; display: flex; font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; justify-content: center; margin: 0; min-height: 100vh; padding: 1.5rem; }
+        main { background: #FFFFFF; border: 1px solid #DFE7E2; border-radius: 12px; max-width: 32rem; width: 100%; padding: 2rem; text-align: center; }
+        .code { display: inline-block; background: #FCEFD3; color: #A8670A; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 999px; margin-bottom: 0.75rem; }
+        h1 { margin: 0 0 0.75rem; font-size: 1.5rem; color: #12382A; }
+        p { color: #5D7066; line-height: 1.6; font-size: 0.925rem; margin: 0 0 0.75rem; }
+        a.btn { background: #1F7A4F; border-radius: 8px; color: #FFFFFF; display: inline-block; font-weight: 600; font-size: 0.9rem; margin-top: 0.75rem; padding: 0.7rem 1.25rem; text-decoration: none; }
+        a.btn:hover { background: #186340; }
     </style>
 </head>
 <body>
@@ -46,10 +22,11 @@
         <div style="margin-bottom: 1.25rem; display: flex; justify-content: center;">
             <img src="{{ asset('images/brand/logo.png') }}" alt="Sawit Maju Makmur" width="847" height="240" style="height: 48px; width: auto; object-fit: contain;">
         </div>
+        <span class="code">419 · Sesi Berakhir</span>
         <h1>Sesi Anda telah berakhir</h1>
         <p>Halaman terlalu lama terbuka atau sesi login sudah kedaluwarsa. Permintaan ini tidak diproses.</p>
         <p>Buka halaman login kembali untuk mendapatkan sesi dan token keamanan yang baru.</p>
-        <a href="{{ route('login') }}">Kembali ke halaman login</a>
+        <a href="{{ route('login') }}" class="btn">Kembali ke halaman login</a>
     </main>
 </body>
 </html>

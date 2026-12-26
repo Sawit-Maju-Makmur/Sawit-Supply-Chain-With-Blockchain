@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\Harvest;
 use App\Models\PengirimanTbs;
+use App\Services\BlockchainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -199,10 +200,12 @@ class ExporterController extends Controller
 
         $supplier = $harvest->supplier;
         $supplierOperable = $supplier?->isActive() ?? false;
+        $ledgerIntegrity = (new BlockchainService())->verifyHarvestIntegrity($harvest);
 
         return view('exporter.verify', compact(
             'harvest',
-            'supplierOperable'
+            'supplierOperable',
+            'ledgerIntegrity'
         ));
     }
 }

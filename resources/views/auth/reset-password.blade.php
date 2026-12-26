@@ -12,33 +12,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#00603a",
-                        "primary-container": "#1f7a4f",
-                        "surface": "#e8ffef",
-                        "surface-container-low": "#e1f9e9",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-variant": "#d0e8d8",
-                        "outline": "#6f7a71",
-                        "outline-variant": "#bec9bf",
-                        "on-surface": "#0b1f16",
-                        "on-surface-variant": "#3f4942",
-                        "tertiary": "#4d5551",
-                        "background": "#e8ffef",
-                        "on-primary": "#ffffff",
-                        "secondary-container": "#c3ecd7",
-                        "secondary": "#416656",
-                        "error": "#ba1a1a"
-                    }
-                }
-            }
-        };
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;

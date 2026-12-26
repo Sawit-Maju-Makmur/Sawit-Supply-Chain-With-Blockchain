@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AssessmentCriterion;
+use App\Models\AssessmentQuestion;
 use App\Models\AssessmentVersion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,26 @@ class AssessmentCriteriaSeeder extends Seeder
                         'weight' => $item['weight_percentage'],
                         'is_active' => true,
                     ]);
+                }
+            }
+
+            $criteriaByName = AssessmentCriterion::query()
+                ->where('category', AssessmentCriterion::CATEGORY_SUSTAINABILITY)
+                ->where('is_active', true)
+                ->pluck('id', 'name');
+
+            $mapping = [
+                'Bebas deforestasi' => ['tanpa_bakar', 'tanpa_deforestasi', 'legalitas_lahan', 'koordinat_kebun', 'sempadan_air'],
+                'Pengelolaan limbah' => ['pengelolaan_limbah', 'pestisida_aman', 'pupuk_berimbang', 'catatan_panen', 'nota_pengiriman'],
+                'Pelatihan praktik baik' => ['apd_pekerja', 'tanpa_pekerja_anak', 'anggota_kelompok', 'sertifikasi', 'asal_bibit'],
+            ];
+
+            foreach ($mapping as $criterionName => $questionKeys) {
+                if (isset($criteriaByName[$criterionName])) {
+                    AssessmentQuestion::query()
+                        ->whereIn('question_key', $questionKeys)
+                        ->whereNull('assessment_criterion_id')
+                        ->update(['assessment_criterion_id' => $criteriaByName[$criterionName]]);
                 }
             }
         });

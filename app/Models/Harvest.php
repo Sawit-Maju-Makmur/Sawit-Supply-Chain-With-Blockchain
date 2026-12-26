@@ -32,6 +32,7 @@ class Harvest extends Model
         'tanggal_panen',
         'keterangan',
         'tx_hash',
+        'previous_hash',
         'block_number',
         'blockchain_status',
         'blockchain_confirmed_at',

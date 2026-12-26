@@ -48,7 +48,7 @@
                 <div class="action-item">
                     <div>
                         <span class="action-name">Kelola lahan</span>
-                        <span class="action-sub">Tambah dan perbarui data kebun serta peta</span>
+                        <span class="action-sub">Tambah dan perbarui data kebun utama (lokasi, luas, legalitas, dan peta poligon).</span>
                     </div>
                     <a href="{{ route('lahan.index') }}" class="pill-link">Buka</a>
                 </div>
@@ -69,7 +69,7 @@
                 <div class="action-item">
                     <div>
                         <span class="action-name">Peta batas lahan</span>
-                        <span class="action-sub">Simpan poligon lahan pada akun Anda</span>
+                        <span class="action-sub">Catat arsip gambar poligon batas area terpisah di luar daftar kebun utama.</span>
                     </div>
                     <a href="{{ route('land-areas.create') }}" class="pill-link">Buka</a>
                 </div>

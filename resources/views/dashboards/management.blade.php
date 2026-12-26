@@ -35,7 +35,7 @@
 
             <select name="type" id="supplier-type-filter" aria-label="Tipe pemasok" dusk="filter-type"
                     onchange="document.getElementById('dashboard-filter-form').submit()"
-                    class="sips-select w-auto min-w-[200px]">
+                    class="sips-select w-auto min-w-[230px] pr-10">
                 <option value="all" @selected($currentType === 'all')>Tipe pemasok: Semua tipe</option>
                 <option value="mandiri" @selected($currentType === 'mandiri')>Tipe pemasok: Mandiri</option>
                 <option value="plasma" @selected($currentType === 'plasma')>Tipe pemasok: Plasma</option>
@@ -144,7 +144,8 @@
                 <x-ui.status-chip tone="success">{{ $kpi['mapped_percentage'] }}% Peta</x-ui.status-chip>
             </div>
             <div>
-                <p class="text-headline-lg text-deep tabular-nums m-0" dusk="kpi-total-luas">{{ $kpi['total_luas_ha'] }} ha</p>
+                @php $luasId = rtrim(rtrim(number_format((float) $kpi['total_luas_ha'], 2, ',', '.'), '0'), ','); @endphp
+                <p class="text-headline-lg text-deep tabular-nums m-0" dusk="kpi-total-luas">{{ $luasId }} ha</p>
                 <p class="text-body-sm text-ink-muted mt-1 mb-0">Total lahan</p>
                 <p class="text-label-md text-ink-muted font-normal mt-0.5 mb-0 tabular-nums">{{ $kpi['total_lahan'] }} lahan terdaftar</p>
             </div>
@@ -217,7 +218,7 @@
         <article class="bg-surface border border-border rounded-card p-5 sm:p-6 flex flex-col justify-between gap-4" dusk="chart-documents">
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-headline-sm text-deep m-0">Status dokumen legalitas</h2>
-                <x-ui.status-chip tone="success">{{ $verifiedPct }}% terverifikasi</x-ui.status-chip>
+                <x-ui.status-chip tone="success">{{ rtrim(rtrim(number_format((float) $verifiedPct, 1, ',', '.'), '0'), ',') }}% terverifikasi</x-ui.status-chip>
             </div>
             <div class="relative h-[200px] w-full">
                 <canvas id="documentStatusChart" aria-label="Status dokumen legalitas"></canvas>
@@ -230,16 +231,17 @@
 
         {{-- Chart 3: Volume TBS 6 Bulan Terakhir --}}
         <article class="bg-surface border border-border rounded-card p-5 sm:p-6 flex flex-col justify-between gap-4" dusk="chart-volume-tbs">
+            @php $harvestTonId = rtrim(rtrim(number_format((float) $kpi['total_harvest_ton'], 2, ',', '.'), '0'), ','); @endphp
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-headline-sm text-deep m-0">Volume TBS 6 bulan terakhir</h2>
-                <x-ui.status-chip tone="success">{{ $kpi['total_harvest_ton'] }} ton</x-ui.status-chip>
+                <x-ui.status-chip tone="success">{{ $harvestTonId }} ton</x-ui.status-chip>
             </div>
             <div class="relative h-[200px] w-full">
                 <canvas id="harvestVolumeChart" aria-label="Volume TBS 6 bulan terakhir"></canvas>
             </div>
             <div class="flex items-center justify-between text-body-sm text-ink-muted tabular-nums pt-3 border-t border-border">
                 <span>Sumber: pencatatan hasil panen</span>
-                <span class="font-semibold text-ink">{{ $kpi['total_harvest_ton'] }} ton total</span>
+                <span class="font-semibold text-ink">{{ $harvestTonId }} ton total</span>
             </div>
         </article>
 
@@ -343,7 +345,7 @@
                     @php
                         $assessment = $supplier->latestSelfAssessment;
                         $scoreText = $assessment
-                            ? rtrim(rtrim(number_format((float) $assessment->percentage, 2, '.', ''), '0'), '.') . '%'
+                            ? rtrim(rtrim(number_format((float) $assessment->percentage, 2, ',', '.'), '0'), ',') . '%'
                             : null;
                     @endphp
                     <div class="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3">

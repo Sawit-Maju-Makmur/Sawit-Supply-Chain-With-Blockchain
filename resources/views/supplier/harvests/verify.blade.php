@@ -20,7 +20,9 @@
         font-size: 0.95rem;
         margin-bottom: 1rem;
     }
-    .verify-badge.confirmed { background: #dcfce7; color: #166534; }
+    .verify-badge.confirmed { background: #e2f2e9; color: #1f7a4f; }
+    .verify-badge.tampered { background: #fbe4e4; color: #b83232; }
+    .verify-badge.unrecorded { background: #f3f6f4; color: #5d7066; border: 1px solid #dfe7e2; }
     .detail-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -67,21 +69,32 @@
 
 {{-- ── Hero verifikasi ───────────────────────────────────────────── --}}
 <div class="verify-hero">
-    <div style="font-size:3rem; margin-bottom:0.75rem;">🌴</div>
+    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-soft text-primary mb-3" aria-hidden="true">
+        <span class="material-symbols-outlined text-3xl">eco</span>
+    </div>
     <h1 style="margin:0 0 0.5rem; font-size:1.75rem; letter-spacing:-0.04em;">Verifikasi Hasil Panen</h1>
     <p style="margin:0 0 1rem; color:var(--sips-muted); font-size:0.95rem;">
-        Data berikut telah tercatat dan diverifikasi di blockchain Sawit Maju Makmur.
+        Catatan digital berantai (hash-chain) milik sistem SIPS Sawit.
     </p>
 
-    @if ($harvest->blockchain_status === 'confirmed')
-        <div class="verify-badge confirmed">
-            ✅ Terverifikasi di Blockchain
-        </div>
-    @else
-        <div class="verify-badge" style="background:#fef9c3; color:#92400e;">
-            ⏳ Status: {{ $harvest->blockchain_status_label }}
-        </div>
-    @endif
+    @php
+        $integrityStatus = $ledgerIntegrity['status'] ?? 'unrecorded';
+        $integrityLabel = $ledgerIntegrity['label'] ?? 'Belum tercatat dalam rantai';
+        $integrityClass = match ($integrityStatus) {
+            'matched' => 'confirmed',
+            'tampered' => 'tampered',
+            default => 'unrecorded',
+        };
+        $integrityIcon = match ($integrityStatus) {
+            'matched' => 'verified',
+            'tampered' => 'gpp_bad',
+            default => 'history',
+        };
+    @endphp
+    <div class="verify-badge {{ $integrityClass }}">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ $integrityIcon }}</span>
+        {{ $integrityLabel }}
+    </div>
 
     <p style="margin:0.5rem 0 0; font-size:0.82rem; color:var(--sips-muted);">
         Kode Panen:
@@ -149,7 +162,7 @@
 @endif
 
 {{-- ── Grid detail ──────────────────────────────────────────────── --}}
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start; margin-bottom:1.5rem;">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start mb-6">
 
     {{-- Detail Muatan --}}
     <section class="action-card">
@@ -165,7 +178,7 @@
             </div>
             <div class="detail-cell">
                 <span class="detail-cell-label">Tanggal Panen</span>
-                <span class="detail-cell-value">{{ $harvest->tanggal_panen->format('d M Y') }}</span>
+                <span class="detail-cell-value">{{ $harvest->tanggal_panen->locale('id')->translatedFormat('d M Y') }}</span>
             </div>
             <div class="detail-cell">
                 <span class="detail-cell-label">Lahan / Kebun</span>
@@ -204,26 +217,40 @@
     </section>
 </div>
 
-{{-- ── Blockchain record ─────────────────────────────────────────── --}}
+{{-- ── Catatan hash-chain ────────────────────────────────────────── --}}
 @if ($harvest->tx_hash)
 <section class="action-card" style="margin-bottom:1.5rem;">
-    <h2 class="card-title">⛓️ Rekam Blockchain</h2>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-        <div>
-            <p style="margin:0 0 0.4rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">
-                Transaction Hash
-            </p>
-            <div class="hash-box">{{ $harvest->tx_hash }}</div>
+    <h2 class="card-title">Catatan Digital Berantai (Hash-Chain)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="min-w-0 space-y-3">
+            <div>
+                <p style="margin:0 0 0.4rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">
+                    Hash Catatan (HMAC-SHA256)
+                </p>
+                <div class="hash-box break-all">{{ $harvest->tx_hash }}</div>
+            </div>
+            @if ($harvest->previous_hash)
+            <div>
+                <p style="margin:0 0 0.4rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">
+                    Hash Sebelumnya
+                </p>
+                <div class="hash-box break-all">{{ $harvest->previous_hash }}</div>
+            </div>
+            @endif
         </div>
         <div style="display:flex; flex-direction:column; gap:0.65rem;">
             <div>
-                <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Block Number</p>
+                <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Nomor Urut Blok</p>
                 <p style="margin:0; font-family:monospace; font-weight:700; font-size:1.1rem; color:var(--sips-primary);">
-                    #{{ number_format($harvest->block_number, 0, ',', '.') }}
+                    #{{ is_numeric($harvest->block_number) ? number_format((int) $harvest->block_number, 0, ',', '.') : ($harvest->block_number ?? '-') }}
                 </p>
             </div>
             <div>
-                <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Dikonfirmasi Pada</p>
+                <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Status Integritas</p>
+                <p style="margin:0; font-weight:700; font-size:0.9rem;">{{ $integrityLabel }}</p>
+            </div>
+            <div>
+                <p style="margin:0 0 0.2rem; font-size:0.82rem; font-weight:700; color:var(--sips-muted);">Dicatat Pada</p>
                 <p style="margin:0; font-weight:700; font-size:0.9rem;">
                     {{ $harvest->blockchain_confirmed_at?->copy()->timezone(config('app.timezone'))->format('d M Y – H:i') ?? '-' }}
                 </p>
@@ -237,7 +264,7 @@
 <div style="text-align:center; padding:1.5rem 1rem; color:var(--sips-muted); font-size:0.82rem; border-top:1px solid var(--sips-border);">
     <p style="margin:0; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; flex-wrap:wrap;">
         <x-brand.logo variant="mark" class="h-6" />
-        <span><strong>Sawit Maju Makmur Supply Chain</strong> — Data ini diverifikasi secara kriptografis di blockchain.</span>
+        <span><strong>Sawit Maju Makmur Supply Chain</strong> — Diverifikasi menggunakan catatan digital berantai (hash-chain) milik sistem SIPS Sawit.</span>
     </p>
     <p style="margin:0.3rem 0 0;">
         Diterbitkan pada {{ $harvest->created_at->copy()->timezone(config('app.timezone'))->format('d M Y H:i') }}

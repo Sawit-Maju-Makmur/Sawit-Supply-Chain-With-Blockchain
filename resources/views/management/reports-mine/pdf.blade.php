@@ -171,11 +171,11 @@
         </tbody>
     </table>
 
-    <!-- Catatan Keterbatasan Modul -->
+    <!-- Ringkasan Panen & Integritas Catatan Berantai -->
     <div class="disclaimer-box">
-        <strong>Catatan Modul Masa Depan (Transparansi Audit):</strong><br>
-        &bull; <em>Volume Panen &amp; Ketertelusuran Batch (PBI 12):</em> {{ $unavailable['harvest_volume'] }}<br>
-        &bull; <em>Integritas Ledger Blockchain (PBI 13):</em> {{ $unavailable['blockchain_ledger'] }}
+        <strong>Ringkasan Panen &amp; Integritas Catatan Berantai:</strong><br>
+        &bull; <em>Volume Panen &amp; Batch (PBI 12):</em> {{ $unavailable['harvest_volume'] }}<br>
+        &bull; <em>Integritas Catatan Digital Berantai (Hash-Chain):</em> {{ $unavailable['blockchain_ledger'] }}
     </div>
 
     <!-- Footer Dokumen -->

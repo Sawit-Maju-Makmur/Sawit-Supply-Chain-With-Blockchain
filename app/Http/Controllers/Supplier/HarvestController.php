@@ -129,11 +129,13 @@ class HarvestController extends Controller
             && $request->user()->ensureSupplier()->is($harvest->supplier);
         $canManageShipment = $isOfficer || $isSupplierOwner;
         $supplierOperable = $harvest->supplier?->isActive() ?? false;
+        $ledgerIntegrity = (new BlockchainService())->verifyHarvestIntegrity($harvest);
 
         return view('supplier.harvests.verify', compact(
             'harvest',
             'canManageShipment',
             'supplierOperable',
+            'ledgerIntegrity',
         ));
     }
 

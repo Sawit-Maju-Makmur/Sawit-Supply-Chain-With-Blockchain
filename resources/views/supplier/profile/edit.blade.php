@@ -39,41 +39,48 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
             <label class="block mb-1 text-sm font-semibold" for="type">Tipe Pemasok *</label>
-            <select name="type" id="type" class="w-full border rounded p-2.5 focus:ring-green-500 focus:border-green-500" required>
+            <select name="type" id="type" class="w-full border rounded p-2.5 focus:ring-green-500 focus:border-green-500 @error('type') border-red-500 @enderror" required>
                 @foreach ($types as $key => $label)
                     <option value="{{ $key }}" @selected(old('type', $supplier->type) === $key)>{{ $label }}</option>
                 @endforeach
             </select>
+            @error('type') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="name">Nama Usaha / Petani *</label>
-            <input type="text" name="name" id="name" value="{{ old('name', $supplier->name) }}" class="w-full border rounded p-2.5" placeholder="Contoh: Bpk. Supardi / PT Sawit Makmur" required>
+            <input type="text" name="name" id="name" value="{{ old('name', $supplier->name) }}" class="w-full border rounded p-2.5 @error('name') border-red-500 @enderror" placeholder="Contoh: Bpk. Supardi / PT Sawit Makmur" required>
+            @error('name') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="nik">NIK (Nomor Induk Kependudukan)</label>
-            <input type="text" name="nik" id="nik" value="{{ old('nik', $supplier->nik) }}" class="w-full border rounded p-2.5" placeholder="16 digit NIK">
+            <input type="text" name="nik" id="nik" value="{{ old('nik', $supplier->nik) }}" class="w-full border rounded p-2.5 @error('nik') border-red-500 @enderror" placeholder="16 digit NIK">
+            @error('nik') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="npwp">NPWP</label>
-            <input type="text" name="npwp" id="npwp" value="{{ old('npwp', $supplier->npwp) }}" class="w-full border rounded p-2.5" placeholder="Nomor Pokok Wajib Pajak">
+            <input type="text" name="npwp" id="npwp" value="{{ old('npwp', $supplier->npwp) }}" class="w-full border rounded p-2.5 @error('npwp') border-red-500 @enderror" placeholder="Nomor Pokok Wajib Pajak">
+            @error('npwp') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="nib">NIB (Nomor Induk Berusaha)</label>
-            <input type="text" name="nib" id="nib" value="{{ old('nib', $supplier->nib) }}" class="w-full border rounded p-2.5" placeholder="Nomor Induk Berusaha">
+            <input type="text" name="nib" id="nib" value="{{ old('nib', $supplier->nib) }}" class="w-full border rounded p-2.5 @error('nib') border-red-500 @enderror" placeholder="Nomor Induk Berusaha">
+            @error('nib') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="regency">Kabupaten / Kota</label>
-            <input type="text" name="regency" id="regency" value="{{ old('regency', $supplier->regency) }}" class="w-full border rounded p-2.5" placeholder="Contoh: Kampar / Siak">
+            <input type="text" name="regency" id="regency" value="{{ old('regency', $supplier->regency) }}" class="w-full border rounded p-2.5 @error('regency') border-red-500 @enderror" placeholder="Contoh: Kampar / Siak">
+            @error('regency') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block mb-1 text-sm font-semibold" for="phone">Nomor Telepon / WhatsApp</label>
-            <input type="text" name="phone" id="phone" value="{{ old('phone', $supplier->phone) }}" class="w-full border rounded p-2.5" placeholder="08xxxxxxxxxx">
+            <input type="text" name="phone" id="phone" value="{{ old('phone', $supplier->phone) }}" class="w-full border rounded p-2.5 @error('phone') border-red-500 @enderror" placeholder="08xxxxxxxxxx">
+            @error('phone') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
 
         <div>
@@ -87,7 +94,8 @@
 
         <div class="md:col-span-2">
             <label class="block mb-1 text-sm font-semibold" for="address">Alamat Lengkap Usaha / Domisili</label>
-            <textarea name="address" id="address" rows="3" class="w-full border rounded p-2.5" placeholder="Alamat jalan, desa, kecamatan...">{{ old('address', $supplier->address) }}</textarea>
+            <textarea name="address" id="address" rows="3" class="w-full border rounded p-2.5 @error('address') border-red-500 @enderror" placeholder="Alamat jalan, desa, kecamatan...">{{ old('address', $supplier->address) }}</textarea>
+            @error('address') <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
         </div>
     </div>
 

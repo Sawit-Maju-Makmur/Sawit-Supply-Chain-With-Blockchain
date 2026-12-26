@@ -126,3 +126,30 @@ APP_URL=http://127.0.0.1:8000
 ```
 
 Gunakan host, port, dan kredensial yang diberikan penyedia SMTP. Untuk Gmail, gunakan App Password, bukan password akun. Jangan membagikan atau meng-commit nilai rahasia dari `.env`. `APP_URL` harus sama dengan alamat yang digunakan membuka aplikasi karena tautan verifikasi ditandatangani. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` dan mulai ulang server Laravel.
+
+## Tugas Terjadwal & Verifikasi Catatan Berantai
+
+### 1. Pemeriksaan Kedaluwarsa Dokumen (PBI 15)
+
+Jadwal otomatis telah didaftarkan di `routes/console.php` (harian pukul 07:00). Di komputer lokal, scheduler Laravel tidak berjalan sendiri sampai perintah berikut dijalankan:
+
+```bash
+# Jalankan sekali secara manual (default peringatan 7 hari sebelum kedaluwarsa):
+php artisan documents:check-expiry --days=7
+
+# Atau jalankan scheduler Laravel secara terus-menerus saat pengembangan:
+php artisan schedule:work
+```
+
+### 2. Verifikasi & Backfill Catatan Digital Berantai / Hash-Chain (PBI 12)
+
+Setiap panen baru dicatat dengan nomor urut blok (`1, 2, 3, ...`), `previous_hash` yang menautkan ke blok sebelumnya, dan tanda tangan `HMAC-SHA256`:
+
+```bash
+# Periksa integritas seluruh catatan panen (mendeteksi perubahan data atau rantai putus):
+php artisan ledger:verify
+
+# Rangkai data panen lama yang belum memiliki previous_hash (idempoten, aman dijalankan ulang):
+php artisan ledger:backfill-harvests
+```
+

@@ -91,7 +91,7 @@
                                     Dokumen kedaluwarsa tidak dapat disetujui. Tolak dokumen dan minta pemasok mengirim dokumen valid.
                                 </p>
                             @else
-                                <form method="POST" action="{{ route('officer.documents.review', $document) }}" class="m-0">
+                                <form method="POST" action="{{ route('officer.documents.review', $document) }}" class="m-0" onsubmit="return confirm('Setujui dokumen legalitas ini? Keputusan yang tersimpan tidak dapat dibatalkan.');">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="approved">
@@ -110,7 +110,7 @@
                                 </form>
                             @endif
 
-                            <form method="POST" action="{{ route('officer.documents.review', $document) }}" class="space-y-2 m-0">
+                            <form method="POST" action="{{ route('officer.documents.review', $document) }}" class="space-y-2 m-0" onsubmit="return confirm('Tolak dokumen legalitas ini? Jika pemasok berstatus aktif, akun pemasok akan otomatis dinonaktifkan.');">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">

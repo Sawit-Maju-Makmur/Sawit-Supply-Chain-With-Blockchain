@@ -201,10 +201,43 @@
         .btn-danger:hover {
             background: #fecaca;
         }
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #12382A;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            background: #f1f5f9;
+        }
     </style>
 </head>
 <body>
     <div class="page-container">
+        <div class="top-nav">
+            <a href="{{ route('pemasok.dashboard') }}" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#12382A;font-weight:700;">
+                <img src="{{ asset('images/brand/logo-mark.png') }}" alt="" width="36" height="36" style="height:32px;width:auto;object-fit:contain;">
+                <span>SIPS Sawit</span>
+            </a>
+            <a href="{{ route('pemasok.dashboard') }}" class="back-link">&larr; Kembali ke Dashboard</a>
+        </div>
         <div class="card">
             <div class="header">
                 <h1>Pemetaan Batas Lahan</h1>

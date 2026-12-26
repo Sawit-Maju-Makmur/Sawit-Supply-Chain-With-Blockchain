@@ -3,11 +3,13 @@
 namespace App\Services\Management;
 
 use App\Models\Document;
+use App\Models\Harvest;
 use App\Models\Lahan;
 use App\Models\ReportLog;
 use App\Models\SelfAssessment;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\BlockchainService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,6 +98,24 @@ class ReportService
         $lowComplianceCount = $latestAssessments->filter(fn($a) => strtolower($a->level ?? '') === 'rendah')->count();
         $avgScorePercentage = $latestAssessments->count() > 0 ? round($latestAssessments->avg('percentage'), 2) : 0;
 
+        $harvestCount = Harvest::count();
+        $harvestTon = round((float) Harvest::sum('jumlah_kg') / 1000, 2);
+        $chainSummary = (new BlockchainService())->verifyChain();
+
+        $harvestSummaryText = $harvestCount > 0
+            ? sprintf('%d batch panen tercatat (%s ton)', $harvestCount, number_format($harvestTon, 2, ',', '.'))
+            : 'Belum ada data panen tercatat.';
+
+        $ledgerSummaryText = $chainSummary['total'] > 0
+            ? sprintf(
+                'Catatan digital berantai (hash-chain) SIPS Sawit: %d cocok, %d berubah, %d belum tercatat dalam rantai (dari %d panen).',
+                $chainSummary['matched'],
+                $chainSummary['tampered'],
+                $chainSummary['unrecorded'],
+                $chainSummary['total']
+            )
+            : 'Catatan digital berantai (hash-chain) aktif; belum ada transaksi panen tercatat.';
+
         return [
             'report_type' => $reportType,
             'report_number' => $this->generateReportNumber($reportType),
@@ -129,8 +149,8 @@ class ReportService
             'suppliers' => $suppliers,
             'expiring_docs' => $expiringSoonDocs,
             'unavailable' => [
-                'harvest_volume' => 'Belum tersedia (Menunggu integrasi modul transaksi panen/PBI 12)',
-                'blockchain_ledger' => 'Belum tersedia (Menunggu integrasi modul ledger blockchain/PBI 13)',
+                'harvest_volume' => $harvestSummaryText,
+                'blockchain_ledger' => $ledgerSummaryText,
             ],
         ];
     }
@@ -251,14 +271,14 @@ class ReportService
             $row++;
         }
 
-        // Catatan Bagian Belum Tersedia di Baris Bawah
+        // Ringkasan Panen & Integritas Catatan Berantai
         $row++;
-        $sheet->setCellValue('A' . $row, 'CATATAN KETERBATASAN MODUL SISTEM:');
+        $sheet->setCellValue('A' . $row, 'RINGKASAN PANEN & INTEGRITAS CATATAN BERANTAI:');
         $sheet->getStyle('A' . $row)->getFont()->setBold(true)->setSize(10);
         $row++;
-        $sheet->setCellValue('A' . $row, '1. Volume Panen TBS Bulanan: ' . $reportData['unavailable']['harvest_volume']);
+        $sheet->setCellValue('A' . $row, '1. Ringkasan Panen TBS: ' . $reportData['unavailable']['harvest_volume']);
         $row++;
-        $sheet->setCellValue('A' . $row, '2. Integritas Ledger Blockchain: ' . $reportData['unavailable']['blockchain_ledger']);
+        $sheet->setCellValue('A' . $row, '2. Integritas Catatan Digital Berantai: ' . $reportData['unavailable']['blockchain_ledger']);
 
         // Auto-width kolom
         foreach (range('A', $lastCol) as $columnID) {

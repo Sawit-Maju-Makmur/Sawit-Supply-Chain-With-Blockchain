@@ -84,7 +84,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <x-ui.button variant="secondary" size="sm" icon="visibility" :href="route('management.reports.preview', array_merge(['report' => $key], $filters))">Pratinjau</x-ui.button>
                     <x-ui.button variant="primary" size="sm" icon="picture_as_pdf" :href="route('management.reports.pdf', array_merge(['report' => $key], $filters))">PDF</x-ui.button>
-                    <x-ui.button variant="secondary" size="sm" icon="table_view" :href="route('management.reports.excel', array_merge(['report' => $key], $filters))">Excel</x-ui.button>
+                    <x-ui.button variant="secondary" size="sm" icon="table_view" :href="route('management.reports.excel', array_merge(['report' => $key], $filters))">Unduh CSV (bisa dibuka di Excel)</x-ui.button>
                     <x-ui.button variant="secondary" size="sm" icon="print" :href="route('management.reports.print', array_merge(['report' => $key], $filters))">Cetak</x-ui.button>
                 </div>
             </x-ui.card>
