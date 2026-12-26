@@ -25,6 +25,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 
     <!-- Vite Styles & Scripts -->
+    <x-app-loader part="head" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -42,6 +43,7 @@
 <body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary-container selection:text-white"
       x-data="{ mobileMenuOpen: false, scrolled: false }"
       @scroll.window="scrolled = (window.pageYOffset > 20)">
+    <x-app-loader />
 
     <!-- Navbar Publik -->
     @include('components.landing.navbar')

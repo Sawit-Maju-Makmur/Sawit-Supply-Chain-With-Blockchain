@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>@yield('title') - SIPS Sawit</title>
+    <x-app-loader part="head" />
     <style>
         :root{--bg:#f3f6f4;--card:#fff;--tx:#12261c;--mut:#5d7066;--br:#dfe7e2;--pr:#1f7a4f;--prs:#e2f2e9;--wa:#a8670a;--was:#fcefd3;--er:#b83232;--ers:#fbe4e4;--side:#12382a}
         @media (prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#16221b;--tx:#e5eee8;--mut:#92a69b;--br:#27372e;--pr:#44c88a;--prs:#16342a;--wa:#e8b04a;--was:#3a2f14;--er:#f08080;--ers:#3a1b1b;--side:#0a211a}}
@@ -50,6 +51,7 @@
     @stack('styles')
 </head>
 <body>
+<x-app-loader />
 @php
     $u = auth()->user();
     $roleVal = \App\Http\Middleware\EnsureUserHasRole::roleOf($u) ?? 'User';

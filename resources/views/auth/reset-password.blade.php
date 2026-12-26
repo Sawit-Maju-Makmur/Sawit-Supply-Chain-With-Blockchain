@@ -12,6 +12,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <x-app-loader part="head" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-auth.bg-styles />
     <style>
@@ -24,6 +25,7 @@
     </style>
 </head>
 <body class="sips-auth-bg text-on-surface antialiased min-h-screen flex items-center justify-center p-3 sm:p-6 font-sans overflow-x-hidden">
+    <x-app-loader />
     <div class="sips-auth-card w-full max-w-[1200px] min-h-[700px] bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden flex flex-col lg:flex-row">
         <section class="lg:w-1/2 relative bg-inverse-surface text-on-primary p-8 md:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
             <div class="absolute inset-0 opacity-10 pointer-events-none">

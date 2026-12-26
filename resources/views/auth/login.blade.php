@@ -10,6 +10,7 @@
     <title>Masuk - SIPS Sawit (Sistem Evaluasi Pemasok Kelapa Sawit Berkelanjutan)</title>
 
     <!-- Build Tailwind, Font, Ikon & JS melalui Vite (tanpa CDN) -->
+    <x-app-loader part="head" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-auth.bg-styles />
     <style>
@@ -22,6 +23,7 @@
     </style>
 </head>
 <body class="sips-auth-bg text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed font-sans overflow-x-hidden">
+<x-app-loader />
 
 <!-- Main Canvas: Split Layout (1440px max desktop frame) -->
 <main class="w-full flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8 lg:p-10">

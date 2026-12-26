@@ -15,10 +15,12 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
+        <x-app-loader part="head" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <x-auth.bg-styles />
     </head>
     <body class="sips-auth-bg font-sans text-ink antialiased overflow-x-hidden">
+        <x-app-loader />
         <div class="min-h-screen flex flex-col justify-center items-center px-4 py-6 sm:p-6">
             <div>
                 <a href="/" class="inline-flex items-center rounded-xl bg-white/90 px-4 py-2 border border-[#DFE7E2] shadow-sm">

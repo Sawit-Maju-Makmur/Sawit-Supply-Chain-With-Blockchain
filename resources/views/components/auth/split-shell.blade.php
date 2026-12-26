@@ -26,6 +26,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
     <!-- Build Tailwind & JS melalui Vite (tanpa CDN) -->
+    <x-app-loader part="head" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-auth.bg-styles />
 
@@ -39,6 +40,7 @@
     </style>
 </head>
 <body class="sips-auth-bg text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed font-sans overflow-x-hidden">
+<x-app-loader />
 
 <main class="w-full flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8 lg:p-10">
     <div class="sips-auth-card w-full max-w-[1400px] min-h-[750px] bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden flex flex-col lg:flex-row">

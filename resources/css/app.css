@@ -303,4 +303,11 @@
             rgba(246, 247, 242, 0) 22%
         );
     }
+
+    @media print {
+        #sips-splash,
+        #sips-nav-progress {
+            display: none !important;
+        }
+    }
 }

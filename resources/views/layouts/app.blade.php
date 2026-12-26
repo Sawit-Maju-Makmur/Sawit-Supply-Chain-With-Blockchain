@@ -8,10 +8,12 @@
     <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>@yield('title', 'SIPS Sawit') - SIPS Sawit</title>
+    <x-app-loader part="head" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="bg-canvas text-ink font-sans antialiased">
+<x-app-loader />
 @auth
     @php
         $authUser = auth()->user();
