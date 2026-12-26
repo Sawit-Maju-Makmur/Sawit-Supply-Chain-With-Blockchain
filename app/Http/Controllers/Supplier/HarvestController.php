@@ -118,8 +118,18 @@ class HarvestController extends Controller
 
         $qrSvg = $qrLabelService->renderSvg($harvest, 320);
         $labelData = $qrLabelService->labelData($harvest);
+        $labelSpec = $qrLabelService->spec();
+        $gdAvailable = $qrLabelService->isGdAvailable();
+        $logoWhiteUrl = asset((string) config('label_qr.brand.logo_white_path', 'images/brand/logo-white.png'));
 
-        return view('supplier.harvests.show', compact('harvest', 'qrSvg', 'labelData'));
+        return view('supplier.harvests.show', compact(
+            'harvest',
+            'qrSvg',
+            'labelData',
+            'labelSpec',
+            'gdAvailable',
+            'logoWhiteUrl'
+        ));
     }
 
     // ─── Unduh / Cetak Label QR (PDF A6 atau A4, inline atau attachment) ─────
@@ -169,6 +179,14 @@ class HarvestController extends Controller
         $supplier = $request->user()->ensureSupplier();
         abort_unless($harvest->supplier_id === $supplier->id, 404);
 
+        if (! $qrLabelService->isGdAvailable()) {
+            return response(
+                'Pembuatan gambar PNG di server belum tersedia pada lingkungan ini. Gunakan tombol Unduh PNG di halaman detail panen atau Unduh PDF.',
+                503,
+                ['Content-Type' => 'text/plain; charset=utf-8']
+            );
+        }
+
         $harvest->load('lahan');
         $labelData = $qrLabelService->labelData($harvest);
         $binary = $qrLabelService->renderLabelImage($harvest, 'png');
@@ -186,6 +204,14 @@ class HarvestController extends Controller
     {
         $supplier = $request->user()->ensureSupplier();
         abort_unless($harvest->supplier_id === $supplier->id, 404);
+
+        if (! $qrLabelService->isGdAvailable()) {
+            return response(
+                'Pembuatan gambar JPG di server belum tersedia pada lingkungan ini. Gunakan tombol Unduh JPG di halaman detail panen atau Unduh PDF.',
+                503,
+                ['Content-Type' => 'text/plain; charset=utf-8']
+            );
+        }
 
         $harvest->load('lahan');
         $labelData = $qrLabelService->labelData($harvest);

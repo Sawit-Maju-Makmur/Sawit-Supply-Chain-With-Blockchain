@@ -67,7 +67,7 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ## Cara Menjalankan
 
-Prasyarat: PHP 8.2+ (dengan ekstensi `pdo_mysql`, `gd`, `zip`, `mbstring`, `xml`, `fileinfo`), Composer, Node.js & npm, serta MySQL.
+Prasyarat: PHP 8.2+ (dengan ekstensi `pdo_mysql`, `zip`, `mbstring`, `xml`, `fileinfo`), Composer, Node.js & npm, serta MySQL. Ekstensi PHP GD bersifat opsional. Jika aktif, label QR PNG/JPG dibuat di server; jika tidak, otomatis dibuat di browser dengan hasil yang sama.
 
 1. Pasang dependensi backend dan frontend:
    ```bash

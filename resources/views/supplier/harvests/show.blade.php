@@ -211,6 +211,10 @@
             class="action-card"
             data-harvest-qr-card
             data-qr-pdf-base="{{ route('pemasok.harvests.qr-pdf', $harvest) }}"
+            data-qr-image-mode="{{ $gdAvailable ? 'server' : 'browser' }}"
+            data-qr-logo-url="{{ $logoWhiteUrl }}"
+            data-qr-label='@json($labelData)'
+            data-qr-spec='@json($labelSpec)'
         >
             <h2 class="card-title text-center">QR Code Verifikasi</h2>
 

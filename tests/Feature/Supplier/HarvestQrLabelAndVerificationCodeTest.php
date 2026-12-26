@@ -372,4 +372,72 @@ class HarvestQrLabelAndVerificationCodeTest extends TestCase
             (string) session('errors')->first('token')
         );
     }
+
+    public function test_when_gd_is_unavailable_detail_uses_browser_mode_server_images_return_503_and_pdf_stays_single_page(): void
+    {
+        [$user, , , $harvest] = $this->createSupplierHarvest(['kode_verifikasi' => '96303025']);
+
+        $otherSupplierUser = User::factory()->create([
+            'role' => 'pemasok',
+            'email_verified_at' => now(),
+        ]);
+        Supplier::factory()->create(['user_id' => $otherSupplierUser->id]);
+
+        $this->partialMock(HarvestQrLabelService::class, function ($mock): void {
+            $mock->shouldReceive('isGdAvailable')->andReturn(false);
+        });
+
+        // 1. Halaman detail panen otomatis memakai mode browser + memuat spesifikasi label (tanpa pesan teknis)
+        $showResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.show', $harvest));
+
+        $showResponse->assertOk()
+            ->assertSee('data-qr-image-mode="browser"', false)
+            ->assertSee('data-qr-spec=', false)
+            ->assertSee('data-qr-label=', false)
+            ->assertSee('9630-3025')
+            ->assertSee('Unduh PNG')
+            ->assertSee('Unduh JPG')
+            ->assertDontSee('ext-gd')
+            ->assertDontSee('php.ini');
+
+        // 2. Route PNG dan JPG server tidak menghasilkan 500 -> mengembalikan 503 dengan pesan jelas
+        $pngResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-png', $harvest));
+        $pngResponse->assertStatus(503);
+
+        $jpgResponse = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-jpg', $harvest));
+        $jpgResponse->assertStatus(503);
+
+        // Kepemilikan tetap dicek lebih dulu sebelum 503
+        $this->actingAs($otherSupplierUser)
+            ->get(route('pemasok.harvests.qr-png', $harvest))
+            ->assertNotFound();
+
+        // 3. PDF A6 & A4 tetap application/pdf, tepat 1 halaman, menggunakan SVG QR & JPEG logo (tanpa PNG/GD)
+        $a6Pdf = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'paper' => 'a6']));
+
+        $a6Pdf->assertOk();
+        $a6Pdf->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $a6Pdf->getContent());
+        $this->assertSame(1, $this->countPdfPages($a6Pdf->getContent()), 'PDF A6 tanpa GD harus tepat 1 halaman');
+
+        $a4Pdf = $this->actingAs($user)
+            ->get(route('pemasok.harvests.qr-pdf', ['harvest' => $harvest, 'paper' => 'a4']));
+
+        $a4Pdf->assertOk();
+        $a4Pdf->assertHeader('content-type', 'application/pdf');
+        $this->assertSame(1, $this->countPdfPages($a4Pdf->getContent()), 'PDF A4 tanpa GD harus tepat 1 halaman');
+
+        // Pastikan HTML PDF tanpa GD memakai SVG data URI untuk QR dan JPEG data URI untuk logo (bukan PNG)
+        /** @var HarvestQrLabelService $service */
+        $service = app(HarvestQrLabelService::class);
+        $qrDataUri = $service->renderPdfQrDataUri($harvest);
+        $logoDataUri = $service->logoWhiteDataUri();
+
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $qrDataUri);
+        $this->assertStringStartsWith('data:image/jpeg;base64,', $logoDataUri);
+    }
 }

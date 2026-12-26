@@ -27,9 +27,20 @@ class HarvestQrLabelService
         return (array) config('label_qr');
     }
 
-    public function supportsGdRaster(): bool
+    /**
+     * Satu titik deteksi ketersediaan ekstensi PHP GD beserta fungsi dan font TTF yang dibutuhkan.
+     * Method ini disengaja public agar dapat dipalsukan (mock) di pengujian.
+     */
+    public function isGdAvailable(): bool
     {
-        if (! extension_loaded('gd') || ! function_exists('imagettftext') || ! function_exists('imagepng')) {
+        if (
+            ! extension_loaded('gd')
+            || ! function_exists('imagecreatetruecolor')
+            || ! function_exists('imagepng')
+            || ! function_exists('imagejpeg')
+            || ! function_exists('imagecreatefrompng')
+            || ! function_exists('imagettftext')
+        ) {
             return false;
         }
 
@@ -38,6 +49,11 @@ class HarvestQrLabelService
         return is_file($fonts['sans_regular'])
             && is_file($fonts['sans_bold'])
             && is_file($fonts['mono_bold']);
+    }
+
+    public function supportsGdRaster(): bool
+    {
+        return $this->isGdAvailable();
     }
 
     /**
@@ -72,15 +88,74 @@ class HarvestQrLabelService
     }
 
     /**
-     * Render data URI QR terbaik untuk DomPDF: PNG resolusi tinggi + bingkai sudut #1F7A4F jika GD aktif, SVG jika tidak.
+     * Render data URI QR terbaik untuk DomPDF: PNG resolusi tinggi jika GD tersedia,
+     * atau SVG lengkap dengan bingkai 4 sudut #1F7A4F jika GD tidak aktif.
      */
     public function renderPdfQrDataUri(Harvest $harvest, int $size = 660): string
     {
-        if (extension_loaded('gd') && function_exists('imagepng')) {
+        if ($this->isGdAvailable()) {
             return 'data:image/png;base64,'.base64_encode($this->renderQrWithBracketsPngBinary($harvest, $size));
         }
 
-        return $this->renderSvgDataUri($harvest, $size);
+        return 'data:image/svg+xml;base64,'.base64_encode($this->renderQrWithBracketsSvg($harvest, $size));
+    }
+
+    /**
+     * Render SVG QR Code murni tanpa GD lengkap dengan quiet zone & bingkai 4 sudut #1F7A4F.
+     */
+    public function renderQrWithBracketsSvg(Harvest $harvest, int $targetSize = 660): string
+    {
+        $matrix = $this->encodeQrMatrix($harvest->qr_url);
+        $matrixWidth = $matrix->getWidth();
+        $quietModules = 2;
+        $totalModules = $matrixWidth + ($quietModules * 2);
+
+        $framePadPx = max(18, (int) round($targetSize * 0.04));
+        $innerTarget = $targetSize - ($framePadPx * 2);
+        $modulePx = max(2, (int) floor($innerTarget / $totalModules));
+        $qrActualPx = $modulePx * $totalModules;
+        $canvasSize = $qrActualPx + ($framePadPx * 2);
+
+        $inkHex = (string) config('label_qr.colors.ink', '#12261C');
+        $primaryHex = (string) config('label_qr.colors.primary', '#1F7A4F');
+
+        $pathData = [];
+        for ($y = 0; $y < $matrixWidth; $y++) {
+            for ($x = 0; $x < $matrixWidth; $x++) {
+                if ($matrix->get($x, $y) === 1) {
+                    $px = $framePadPx + ($x + $quietModules) * $modulePx;
+                    $py = $framePadPx + ($y + $quietModules) * $modulePx;
+                    $pathData[] = "M{$px},{$py}h{$modulePx}v{$modulePx}h-{$modulePx}z";
+                }
+            }
+        }
+
+        $bLen = max(36, (int) round($canvasSize * 0.10));
+        $bThick = max(6, (int) round($canvasSize * 0.014));
+        $max = $canvasSize;
+
+        $brackets = [
+            // Kiri atas
+            sprintf('<rect x="0" y="0" width="%d" height="%d" fill="%s"/>', $bLen, $bThick, $primaryHex),
+            sprintf('<rect x="0" y="0" width="%d" height="%d" fill="%s"/>', $bThick, $bLen, $primaryHex),
+            // Kanan atas
+            sprintf('<rect x="%d" y="0" width="%d" height="%d" fill="%s"/>', $max - $bLen, $bLen, $bThick, $primaryHex),
+            sprintf('<rect x="%d" y="0" width="%d" height="%d" fill="%s"/>', $max - $bThick, $bThick, $bLen, $primaryHex),
+            // Kiri bawah
+            sprintf('<rect x="0" y="%d" width="%d" height="%d" fill="%s"/>', $max - $bThick, $bLen, $bThick, $primaryHex),
+            sprintf('<rect x="0" y="%d" width="%d" height="%d" fill="%s"/>', $max - $bLen, $bThick, $bLen, $primaryHex),
+            // Kanan bawah
+            sprintf('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>', $max - $bLen, $max - $bThick, $bLen, $bThick, $primaryHex),
+            sprintf('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>', $max - $bThick, $max - $bLen, $bThick, $bLen, $primaryHex),
+        ];
+
+        return sprintf(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="%1$d" height="%1$d" viewBox="0 0 %1$d %1$d"><rect width="%1$d" height="%1$d" fill="#FFFFFF"/><path d="%2$s" fill="%3$s"/>%4$s</svg>',
+            $canvasSize,
+            implode('', $pathData),
+            $inkHex,
+            implode('', $brackets)
+        );
     }
 
     /**
@@ -133,17 +208,30 @@ class HarvestQrLabelService
 
     /**
      * Data URI logo putih PT Sawit Maju Makmur untuk DomPDF.
+     * DomPDF membutuhkan GD untuk memuat PNG, sehingga saat GD tidak aktif dipakai versi JPEG
+     * yang sudah diratakan di atas latar #12382A (tanpa ketergantungan GD).
      */
     public function logoWhiteDataUri(): string
     {
-        $path = public_path((string) config('label_qr.brand.logo_white_path', 'images/brand/logo-white.png'));
-        if (! is_file($path)) {
-            return '';
+        if ($this->isGdAvailable()) {
+            $pngPath = public_path((string) config('label_qr.brand.logo_white_path', 'images/brand/logo-white.png'));
+            if (is_file($pngPath)) {
+                $bytes = file_get_contents($pngPath);
+                if ($bytes !== false) {
+                    return 'data:image/png;base64,'.base64_encode($bytes);
+                }
+            }
         }
 
-        $bytes = file_get_contents($path);
+        $jpgPath = public_path((string) config('label_qr.brand.logo_white_jpg_path', 'images/brand/logo-white-on-deep.jpg'));
+        if (is_file($jpgPath)) {
+            $bytes = file_get_contents($jpgPath);
+            if ($bytes !== false) {
+                return 'data:image/jpeg;base64,'.base64_encode($bytes);
+            }
+        }
 
-        return $bytes === false ? '' : 'data:image/png;base64,'.base64_encode($bytes);
+        return '';
     }
 
     /**

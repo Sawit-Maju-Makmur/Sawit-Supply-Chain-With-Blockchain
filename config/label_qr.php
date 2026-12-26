@@ -56,6 +56,7 @@ return [
         'code_label' => 'KODE VERIFIKASI',
         'footer_hint' => 'Pindai QR atau masukkan kode verifikasi di menu Pindai QR SIPS Sawit.',
         'logo_white_path' => 'images/brand/logo-white.png',
+        'logo_white_jpg_path' => 'images/brand/logo-white-on-deep.jpg',
     ],
 
     'fonts' => [
