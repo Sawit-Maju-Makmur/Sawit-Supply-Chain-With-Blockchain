@@ -95,7 +95,7 @@ class SelfAssessmentLahanTest extends TestCase
             ->assertOk()
             ->assertSee('Kebun Milik Sendiri')
             ->assertSee('Desa Tapung, Kampar')
-            ->assertSee('8.25')
+            ->assertSee('8,25')
             ->assertDontSee('Kebun Rahasia Pemasok Lain')
             ->assertDontSee('name="nama_kebun"', false)
             ->assertDontSee('name="luas_lahan"', false)

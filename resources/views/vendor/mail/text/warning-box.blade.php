@@ -1,0 +1,1 @@
+PERINGATAN: {{ trim($slot) }}

@@ -58,10 +58,10 @@
 <form method="POST" action="{{ route('pemasok.harvests.store') }}" id="form-panen">
     @csrf
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         {{-- Lahan / Kebun --}}
-        <div style="grid-column:1 / -1;">
+        <div class="md:col-span-2">
             <label for="lahan_id" style="display:block; font-weight:700; margin-bottom:0.4rem; font-size:0.9rem;">
                 Lahan / Kebun <span style="color:#dc2626;">*</span>
             </label>
@@ -127,7 +127,7 @@
         </div>
 
         {{-- Keterangan --}}
-        <div style="grid-column:1 / -1;">
+        <div class="md:col-span-2">
             <label for="keterangan" style="display:block; font-weight:700; margin-bottom:0.4rem; font-size:0.9rem;">
                 Keterangan (opsional)
             </label>
@@ -145,7 +145,7 @@
         <p style="margin:0 0 0.5rem; font-weight:700; font-size:0.88rem; color:var(--sips-primary);">
             ℹ️ Informasi Pemasok (otomatis)
         </p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.85rem; color:var(--sips-muted);">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-ink-muted">
             <div><strong>Nama:</strong> {{ $supplier->name }}</div>
             <div><strong>Tipe:</strong> {{ $supplier->type_label }}</div>
             <div><strong>NIK:</strong> {{ $supplier->nik ?? '-' }}</div>

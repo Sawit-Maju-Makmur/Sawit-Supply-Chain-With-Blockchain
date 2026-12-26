@@ -5,8 +5,12 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2.5">
+                        <x-brand.logo variant="mark" class="h-9" />
+                        <span class="hidden sm:block leading-tight">
+                            <span class="block text-sm font-bold text-deep">SIPS Sawit</span>
+                            <span class="block text-[11px] text-ink-muted font-normal">oleh Sawit Maju Makmur</span>
+                        </span>
                     </a>
                 </div>
 
@@ -15,6 +19,15 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    @if (Auth::user() && (Auth::user()->hasRole('management') || \App\Http\Middleware\EnsureUserHasRole::roleOf(Auth::user()) === 'management'))
+                        <x-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
+                            {{ __('Kelola Pemasok') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('management.reports.selector')" :active="request()->routeIs('management.reports.*') || request()->routeIs('management.reports-mine.*')">
+                            {{ __('Laporan Audit') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -70,6 +83,15 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @if (Auth::user() && (Auth::user()->hasRole('management') || \App\Http\Middleware\EnsureUserHasRole::roleOf(Auth::user()) === 'management'))
+                <x-responsive-nav-link :href="route('management.suppliers.index')" :active="request()->routeIs('management.suppliers.*')">
+                    {{ __('Kelola Pemasok') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('management.reports.selector')" :active="request()->routeIs('management.reports.*') || request()->routeIs('management.reports-mine.*')">
+                    {{ __('Laporan Audit') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

@@ -8,7 +8,12 @@
 /vendor
 .env
 .env.backup
+.env.dusk.local
 .env.production
+/database/dusk.sqlite
+/tests/Browser/screenshots
+/tests/Browser/console
+/tests/Browser/source
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\Harvest;
 use App\Models\PengirimanTbs;
+use App\Services\BlockchainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -178,31 +180,162 @@ class ExporterController extends Controller
             ->with('success', 'Batch TBS telah terverifikasi dan siap untuk ekspor.');
     }
 
+    private const UNKNOWN_CODE_MESSAGE = 'Kode tidak dikenali. Pastikan kode atau QR berasal dari sistem SIPS Sawit ini, lalu periksa kembali.';
+
     public function scanForm(Request $request): View|RedirectResponse
     {
-        $validated = $request->validate([
-            'token' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'],
-        ]);
-
-        if (filled($validated['token'] ?? null)) {
-            return redirect()->route('eksportir.scan.qr', ['token' => $validated['token']]);
+        if (! $request->has('token')) {
+            return view('exporter.scan');
         }
 
-        return view('exporter.scan');
+        $raw = trim((string) $request->query('token', ''));
+
+        if ($raw === '') {
+            return redirect()
+                ->route('eksportir.scan.form')
+                ->withErrors(['token' => self::UNKNOWN_CODE_MESSAGE]);
+        }
+
+        // 1. Kode verifikasi 8 digit (dengan atau tanpa tanda hubung / spasi)
+        $normalizedCode = Harvest::normalizeKodeVerifikasi($raw);
+        if ($normalizedCode !== null) {
+            $rateKey = 'exporter-qr-code-lookup:'.$request->user()->id;
+            if (RateLimiter::tooManyAttempts($rateKey, 10)) {
+                $seconds = max(1, RateLimiter::availableIn($rateKey));
+
+                return redirect()
+                    ->route('eksportir.scan.form')
+                    ->withInput(['token' => $raw])
+                    ->withErrors(['token' => "Terlalu banyak percobaan pencarian kode. Tunggu {$seconds} detik lalu coba lagi."]);
+            }
+
+            RateLimiter::hit($rateKey, 60);
+
+            $harvest = Harvest::query()->where('kode_verifikasi', $normalizedCode)->first();
+            if ($harvest) {
+                return redirect()->route('eksportir.scan.qr', ['token' => $harvest->qr_token]);
+            }
+
+            return redirect()
+                ->route('eksportir.scan.form')
+                ->withInput(['token' => $raw])
+                ->withErrors(['token' => self::UNKNOWN_CODE_MESSAGE]);
+        }
+
+        // 2. URL verifikasi lengkap (hanya dari domain aplikasi ini & path yang diizinkan)
+        if (preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//', $raw) === 1 || str_starts_with($raw, '/')) {
+            $extractedToken = $this->extractTokenFromAllowedUrl($raw, $request);
+
+            if ($extractedToken !== null) {
+                $harvest = Harvest::query()->where('qr_token', $extractedToken)->first();
+                if ($harvest) {
+                    return redirect()->route('eksportir.scan.qr', ['token' => $harvest->qr_token]);
+                }
+            }
+
+            return redirect()
+                ->route('eksportir.scan.form')
+                ->withInput(['token' => $raw])
+                ->withErrors(['token' => self::UNKNOWN_CODE_MESSAGE]);
+        }
+
+        // 3. Token panjang lama (kompatibilitas QR yang sudah tercetak)
+        if (preg_match('/^[A-Za-z0-9_-]{1,100}$/', $raw) === 1) {
+            $harvest = Harvest::query()->where('qr_token', $raw)->first();
+            if ($harvest) {
+                return redirect()->route('eksportir.scan.qr', ['token' => $harvest->qr_token]);
+            }
+        }
+
+        return redirect()
+            ->route('eksportir.scan.form')
+            ->withInput(['token' => $raw])
+            ->withErrors(['token' => self::UNKNOWN_CODE_MESSAGE]);
     }
 
-    public function scanQr(string $token): View
+    public function scanQr(string $token): View|RedirectResponse
     {
         $harvest = Harvest::where('qr_token', $token)
             ->with(['lahan', 'supplier', 'pengirimanTbs.scanEvents.scanner'])
-            ->firstOrFail();
+            ->first();
+
+        if (! $harvest) {
+            return redirect()
+                ->route('eksportir.scan.form')
+                ->withErrors(['token' => self::UNKNOWN_CODE_MESSAGE]);
+        }
 
         $supplier = $harvest->supplier;
         $supplierOperable = $supplier?->isActive() ?? false;
+        $ledgerIntegrity = (new BlockchainService())->verifyHarvestIntegrity($harvest);
 
         return view('exporter.verify', compact(
             'harvest',
-            'supplierOperable'
+            'supplierOperable',
+            'ledgerIntegrity'
         ));
+    }
+
+    private function extractTokenFromAllowedUrl(string $rawUrl, Request $request): ?string
+    {
+        $allowedOrigins = [];
+        foreach ([$request->getSchemeAndHttpHost(), (string) config('app.url')] as $originCandidate) {
+            $origin = $this->normalizeOrigin($originCandidate);
+            if ($origin !== null) {
+                $allowedOrigins[$origin] = true;
+            }
+        }
+
+        if (str_starts_with($rawUrl, '/')) {
+            $path = (string) parse_url($rawUrl, PHP_URL_PATH);
+        } else {
+            $parsed = parse_url($rawUrl);
+            if (! is_array($parsed)) {
+                return null;
+            }
+
+            $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+            if (! in_array($scheme, ['http', 'https'], true)) {
+                return null;
+            }
+
+            $origin = $this->normalizeOrigin($rawUrl);
+            if ($origin === null || ! isset($allowedOrigins[$origin])) {
+                return null;
+            }
+
+            $path = (string) ($parsed['path'] ?? '');
+        }
+
+        $cleanPath = rtrim($path, '/');
+        foreach (['/verifikasi-panen/', '/eksportir/verifikasi-panen/'] as $prefix) {
+            if (str_starts_with($cleanPath, $prefix)) {
+                $rest = substr($cleanPath, strlen($prefix));
+                if ($rest !== '' && ! str_contains($rest, '/')) {
+                    $decoded = rawurldecode($rest);
+                    if (preg_match('/^[A-Za-z0-9_-]{1,100}$/', $decoded) === 1) {
+                        return $decoded;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function normalizeOrigin(string $url): ?string
+    {
+        $parsed = parse_url(trim($url));
+        if (! is_array($parsed) || empty($parsed['scheme']) || empty($parsed['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower((string) $parsed['scheme']);
+        $host = strtolower((string) $parsed['host']);
+        $port = isset($parsed['port']) ? (int) $parsed['port'] : null;
+
+        $isDefaultPort = ($scheme === 'http' && $port === 80) || ($scheme === 'https' && $port === 443);
+
+        return $scheme.'://'.$host.($port && ! $isDefaultPort ? ':'.$port : '');
     }
 }

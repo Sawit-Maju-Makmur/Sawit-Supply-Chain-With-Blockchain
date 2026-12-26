@@ -1,18 +1,27 @@
-@extends('layouts.management')
+@extends('layouts.app')
 
 @section('title', 'Detail Traceability TBS')
+@section('topbar_subtitle', 'Rincian perjalanan batch TBS dari kebun asal hingga verifikasi di mill.')
 
 @push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <style>
-        .trace-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-        .trace-step{border:1px solid var(--br);border-radius:10px;padding:12px;background:var(--card)}
-        .trace-step.done{border-color:var(--pr);background:var(--prs)}
-        .trace-step .step-number{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:var(--br);margin-right:6px;font-weight:700}
-        .trace-step.done .step-number{background:var(--pr);color:#fff}
-        .trace-step strong{display:block;margin-top:8px}
-        #traceability-map{height:360px;min-height:300px;width:100%;border:1px solid var(--br);border-radius:10px;overflow:hidden}
-        @media(max-width:760px){.trace-steps{grid-template-columns:1fr 1fr}}
-        @media(max-width:480px){.trace-steps{grid-template-columns:1fr}}
+        #traceability-map {
+            height: 360px;
+            min-height: 300px;
+            width: 100%;
+            z-index: 0;
+        }
+        .trace-step {
+            border: 1px solid #DFE7E2;
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #F3F6F4;
+        }
+        .trace-step.done {
+            border-color: #1F7A4F;
+            background-color: #E2F2E9;
+        }
     </style>
 @endpush
 
@@ -48,180 +57,226 @@
         ];
     @endphp
 
-    <div class="hd">
-        <div>
-            <h1>Pelacakan {{ $pengirimanTbs->kode_batch }}</h1>
-            <p class="mut">Perjalanan TBS dari lahan panen sampai penerimaan dan verifikasi di mill.</p>
-        </div>
-        <a href="{{ route('officer.traceability.index') }}" class="btn l">Kembali ke daftar</a>
-    </div>
+    <x-ui.page-header
+        eyebrow="Portal Sustainability Officer"
+        :title="'Pelacakan ' . $pengirimanTbs->kode_batch"
+        description="Perjalanan TBS dari lahan panen sampai penerimaan dan verifikasi di mill."
+    >
+        <x-slot:actions>
+            <x-ui.button variant="secondary" size="sm" :href="route('officer.traceability.index')" icon="arrow_back">
+                Kembali ke daftar
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
     @if ($errors->any())
-        <div class="alert er" role="alert">
-            <ul style="margin:0; padding-left:1.25rem;">
+        <x-ui.alert tone="danger" title="Validasi gagal" class="mb-5">
+            <ul class="list-disc pl-5 m-0 space-y-0.5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert er" role="alert">{{ session('error') }}</div>
-    @endif
-    @if (! $supplierOperable)
-        <div class="alert er" role="alert">
-            Aksi operasional diblokir: pemasok harus aktif dan seluruh dokumen legalitasnya berstatus disetujui, memiliki berkas, serta belum kedaluwarsa.
-        </div>
+        </x-ui.alert>
     @endif
 
-    <section class="card">
-        <div class="hd">
-            <div>
-                <h3 style="margin-bottom:4px;">Perjalanan TBS</h3>
-                <span class="mut">Status saat ini: {{ \App\Models\PengirimanTbs::STATUSES[$pengirimanTbs->status_pengiriman] ?? ucfirst($pengirimanTbs->status_pengiriman) }}</span>
-            </div>
-            <strong>{{ number_format((float) $pengirimanTbs->berat_tbs_kg, 2, ',', '.') }} kg</strong>
-        </div>
-        <div class="trace-steps">
+    @if (! $supplierOperable)
+        <x-ui.alert tone="danger" title="Aksi operasional diblokir" class="mb-5">
+            Aksi operasional diblokir: pemasok harus aktif dan seluruh dokumen legalitasnya berstatus disetujui, memiliki berkas, serta belum kedaluwarsa.
+        </x-ui.alert>
+    @endif
+
+    {{-- Stepper Perjalanan TBS --}}
+    <x-ui.card
+        title="Perjalanan TBS"
+        :subtitle="'Status saat ini: ' . (\App\Models\PengirimanTbs::STATUSES[$pengirimanTbs->status_pengiriman] ?? ucfirst($pengirimanTbs->status_pengiriman))"
+        class="mb-6"
+    >
+        <x-slot:actions>
+            <x-ui.status-chip tone="success">{{ number_format((float) $pengirimanTbs->berat_tbs_kg, 2, ',', '.') }} kg</x-ui.status-chip>
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             @foreach ($steps as $number => $label)
-                <div class="trace-step {{ $number <= $currentStep ? 'done' : '' }}">
-                    <span class="step-number">{{ $number }}</span>
-                    <strong>{{ $label }}</strong>
-                    <span class="step-detail mut">
+                @php $done = $number <= $currentStep; @endphp
+                <div class="trace-step{{ $done ? ' done' : '' }}">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-label-md tabular-nums {{ $done ? 'bg-primary text-white' : 'bg-border text-ink-muted' }}">
+                            {{ $number }}
+                        </span>
+                        <strong class="text-label-lg text-deep">{{ $label }}</strong>
+                    </div>
+                    <div class="text-body-sm text-ink-muted space-y-0.5">
                         @if ($number === 1)
-                            Lahan Asal: {{ $lahan?->nama_kebun ?? 'Lahan tidak tersedia' }}
-                            <br>
-                            Pemasok: {{ $supplier?->name ?? 'Pemasok tidak tersedia' }}
-                            <br>
-                            Panen: {{ $pengirimanTbs->tanggal_panen?->format('d/m/Y') ?? 'Tanggal belum dicatat' }}
+                            <div>Lahan Asal: {{ $lahan?->nama_kebun ?? 'Lahan tidak tersedia' }}</div>
+                            <div>Pemasok: {{ $supplier?->name ?? 'Pemasok tidak tersedia' }}</div>
+                            <div class="tabular-nums">Panen: {{ $pengirimanTbs->tanggal_panen?->format('d/m/Y') ?? 'Tanggal belum dicatat' }}</div>
                         @elseif ($number === 2)
                             @if ($pengirimanTbs->waktu_berangkat)
-                                Berangkat: {{ $pengirimanTbs->waktu_berangkat->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}
+                                <div class="tabular-nums">Berangkat: {{ $pengirimanTbs->waktu_berangkat->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</div>
                             @else
-                                Belum berangkat
+                                <div>Belum berangkat</div>
                             @endif
                             @if ($latestScan?->scanned_at)
-                                <br>
-                                Scan QR: {{ $latestScan->scanned_at->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}
+                                <div class="tabular-nums">Scan QR: {{ $latestScan->scanned_at->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</div>
                             @endif
                         @elseif ($number === 3)
                             @if (in_array($pengirimanTbs->status_pengiriman, ['tiba_di_mill', 'terverifikasi'], true))
-                                {{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Waktu tiba belum dicatat' }}
+                                <div class="tabular-nums">{{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Waktu tiba belum dicatat' }}</div>
                             @else
-                                Belum tiba
+                                <div>Belum tiba</div>
                             @endif
                         @else
                             @if ($pengirimanTbs->status_pengiriman === 'terverifikasi')
-                                Diverifikasi:
-                                {{ $pengirimanTbs->updated_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Status terverifikasi' }}
+                                <div class="tabular-nums">Diverifikasi: {{ $pengirimanTbs->updated_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Status terverifikasi' }}</div>
                                 @if ($pengirimanTbs->verifier)
-                                    <br>
-                                    Oleh: {{ $pengirimanTbs->verifier->name }}
+                                    <div>Oleh: {{ $pengirimanTbs->verifier->name }}</div>
                                 @endif
                             @else
-                                Belum diverifikasi
+                                <div>Belum diverifikasi</div>
                             @endif
                         @endif
-                    </span>
+                    </div>
                 </div>
             @endforeach
         </div>
-    </section>
+    </x-ui.card>
 
-    <section class="card">
-        <div class="hd">
-            <div>
-                <h3 style="margin-bottom:4px;">Evaluasi progres traceability</h3>
-                <span class="mut">Skor berbobot mengikuti tahap batch saat ini; ini menunjukkan progres, bukan verifikasi bukti tiap kriteria.</span>
-            </div>
-            @if ($traceabilityEvaluation['score'] !== null)
-                <strong>{{ number_format($traceabilityEvaluation['score'], 2, ',', '.') }}%</strong>
+    {{-- Evaluasi Progres Traceability --}}
+    <div class="mb-6">
+        <x-ui.table>
+            <x-slot:toolbar>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-headline-sm text-deep m-0">Evaluasi progres traceability</h2>
+                        <p class="text-body-sm text-ink-muted mt-0.5 mb-0">Skor berbobot mengikuti tahap batch saat ini; ini menunjukkan progres, bukan verifikasi bukti tiap kriteria.</p>
+                    </div>
+                    @if ($traceabilityEvaluation['score'] !== null)
+                        <span class="text-headline-md text-deep tabular-nums">{{ number_format($traceabilityEvaluation['score'], 2, ',', '.') }}%</span>
+                    @else
+                        <x-ui.status-chip tone="warning">{{ $traceabilityEvaluation['status'] }}</x-ui.status-chip>
+                    @endif
+                </div>
+            </x-slot:toolbar>
+
+            @if ($traceabilityCriteria->isNotEmpty())
+                <x-slot:head>
+                    <tr>
+                        <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Kriteria</th>
+                        <th class="px-4 py-3 text-right text-label-md uppercase text-ink-muted">Bobot</th>
+                        <th class="px-5 py-3 text-right text-label-md uppercase text-ink-muted">Kontribusi progres</th>
+                    </tr>
+                </x-slot:head>
+                @foreach ($traceabilityEvaluation['criteria'] as $item)
+                    <tr class="hover:bg-row-hover transition-colors">
+                        <td class="px-5 py-3.5 min-h-[48px]">
+                            <div class="text-label-lg text-ink">{{ $item['criterion']->name }}</div>
+                            @if ($item['criterion']->description)
+                                <div class="text-body-sm text-ink-muted mt-0.5">{{ $item['criterion']->description }}</div>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3.5 text-right text-body-md text-ink-muted tabular-nums">{{ number_format((float) $item['criterion']->weight, 2, ',', '.') }}%</td>
+                        <td class="px-5 py-3.5 text-right text-label-lg text-deep tabular-nums">{{ number_format($item['score'], 2, ',', '.') }}%</td>
+                    </tr>
+                @endforeach
             @else
-                <span class="chip wa">{{ $traceabilityEvaluation['status'] }}</span>
+                <tr>
+                    <td class="px-5 py-6 text-body-md text-ink-muted">
+                        Belum ada kriteria traceability aktif. Tambahkan kriteria pada pengaturan asesmen officer.
+                    </td>
+                </tr>
             @endif
-        </div>
-        @if ($traceabilityCriteria->isNotEmpty())
-            <div class="tw">
-                <table>
-                    <thead>
-                        <tr><th>Kriteria</th><th>Bobot</th><th>Kontribusi progres</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($traceabilityEvaluation['criteria'] as $item)
-                            <tr>
-                                <td>
-                                    <strong>{{ $item['criterion']->name }}</strong>
-                                    @if ($item['criterion']->description)
-                                        <div class="mut">{{ $item['criterion']->description }}</div>
-                                    @endif
-                                </td>
-                                <td>{{ number_format((float) $item['criterion']->weight, 2, ',', '.') }}%</td>
-                                <td>{{ number_format($item['score'], 2, ',', '.') }}%</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <p class="mut" style="margin:0;">Belum ada kriteria traceability aktif. Tambahkan kriteria pada pengaturan asesmen officer.</p>
-        @endif
-    </section>
-
-    <div class="grid2">
-        <section class="card">
-            <h3>1. Asal lahan</h3>
-            <dl>
-                <dt>Nama kebun</dt><dd>{{ $lahan?->nama_kebun ?? '-' }}</dd>
-                <dt>Lokasi</dt><dd>{{ $lahan?->lokasi ?? '-' }}</dd>
-                <dt>Luas</dt><dd>{{ $lahan?->luas_ha ? number_format((float) $lahan->luas_ha, 2, ',', '.').' ha' : '-' }}</dd>
-                <dt>Status/dokumen lahan</dt><dd>{{ $lahan?->status_lahan ?? '-' }}{{ $lahan?->no_dokumen ? ' · '.$lahan->no_dokumen : '' }}</dd>
-                <dt>Panen</dt><dd>{{ $pengirimanTbs->tanggal_panen?->format('d/m/Y') }}</dd>
-                <dt>Catatan lahan</dt><dd>{{ $lahan?->keterangan ?: '-' }}</dd>
-            </dl>
-        </section>
-
-        <section class="card">
-            <h3>2. Profil pemasok</h3>
-            <dl>
-                <dt>Nama</dt><dd>{{ $supplier?->name ?? 'Pemasok tidak tersedia' }}</dd>
-                <dt>Jenis</dt><dd>{{ $supplier?->type_label ?? '-' }}</dd>
-                <dt>Alamat</dt><dd>{{ $supplier?->address ?: '-' }}</dd>
-                <dt>Kabupaten</dt><dd>{{ $supplier?->regency ?: '-' }}</dd>
-                <dt>Telepon / email</dt><dd>{{ $supplier?->phone ?: '-' }}{{ $supplier?->email ? ' · '.$supplier->email : '' }}</dd>
-                <dt>Status pemasok</dt><dd>{{ $supplier?->status_label ?? '-' }}</dd>
-            </dl>
-            <hr style="border:0;border-top:1px solid var(--br);margin:14px 0;">
-            <h3>Status self-assessment</h3>
-            @if ($assessment)
-                <p style="margin:0;">
-                    {{ $assessment->level }}
-                    · {{ number_format((float) $assessment->percentage, 2, ',', '.') }}%
-                    · diperbarui {{ $assessment->updated_at?->format('d/m/Y') }}
-                </p>
-            @else
-                <p class="mut" style="margin:0;">Belum ada self-assessment untuk pemasok ini.</p>
-            @endif
-        </section>
+        </x-ui.table>
     </div>
 
-    <div class="grid2">
-        <section class="card">
-            <h3>Dokumen legalitas lahan</h3>
+    {{-- Asal Lahan & Profil Pemasok --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        <x-ui.card title="1. Asal lahan">
+            <dl class="grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-x-4 gap-y-2.5 text-body-md m-0">
+                <dt class="text-ink-muted font-medium">Nama kebun</dt>
+                <dd class="text-ink m-0">{{ $lahan?->nama_kebun ?? '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Lokasi</dt>
+                <dd class="text-ink m-0">{{ $lahan?->lokasi ?? '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Luas</dt>
+                <dd class="text-ink tabular-nums m-0">{{ $lahan?->luas_ha ? number_format((float) $lahan->luas_ha, 2, ',', '.').' ha' : '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Status/dokumen lahan</dt>
+                <dd class="text-ink m-0">{{ $lahan?->status_lahan ?? '-' }}{{ $lahan?->no_dokumen ? ' · '.$lahan->no_dokumen : '' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Panen</dt>
+                <dd class="text-ink tabular-nums m-0">{{ $pengirimanTbs->tanggal_panen?->format('d/m/Y') }}</dd>
+
+                <dt class="text-ink-muted font-medium">Catatan lahan</dt>
+                <dd class="text-ink m-0">{{ $lahan?->keterangan ?: '-' }}</dd>
+            </dl>
+        </x-ui.card>
+
+        <x-ui.card title="2. Profil pemasok">
+            <dl class="grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-x-4 gap-y-2.5 text-body-md m-0">
+                <dt class="text-ink-muted font-medium">Nama</dt>
+                <dd class="text-ink m-0">{{ $supplier?->name ?? 'Pemasok tidak tersedia' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Jenis</dt>
+                <dd class="text-ink m-0">{{ $supplier?->type_label ?? '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Alamat</dt>
+                <dd class="text-ink m-0">{{ $supplier?->address ?: '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Kabupaten</dt>
+                <dd class="text-ink m-0">{{ $supplier?->regency ?: '-' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Telepon / email</dt>
+                <dd class="text-ink m-0">{{ $supplier?->phone ?: '-' }}{{ $supplier?->email ? ' · '.$supplier->email : '' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Status pemasok</dt>
+                <dd class="text-ink m-0">{{ $supplier?->status_label ?? '-' }}</dd>
+            </dl>
+
+            <div class="mt-4 pt-4 border-t border-border">
+                <h3 class="text-label-lg text-deep m-0 mb-1.5">Status self-assessment</h3>
+                @if ($assessment)
+                    <p class="text-body-md text-ink tabular-nums m-0">
+                        {{ $assessment->level }}
+                        · {{ number_format((float) $assessment->percentage, 2, ',', '.') }}%
+                        · diperbarui {{ $assessment->updated_at?->format('d/m/Y') }}
+                    </p>
+                @else
+                    <p class="text-body-sm text-ink-muted m-0">Belum ada self-assessment untuk pemasok ini.</p>
+                @endif
+            </div>
+        </x-ui.card>
+    </div>
+
+    {{-- Dokumen Legalitas & Logistik Mill --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        <x-ui.card title="Dokumen legalitas lahan" :padded="false">
             @if ($lahan && $lahan->documents->isNotEmpty())
-                <div class="tw">
-                    <table style="min-width:500px;">
-                        <thead><tr><th>Jenis</th><th>Status</th><th>Berlaku sampai</th><th>Berkas</th></tr></thead>
-                        <tbody>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse min-w-[480px]">
+                        <thead class="bg-table-head border-b border-border">
+                            <tr>
+                                <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Jenis</th>
+                                <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Status</th>
+                                <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Berlaku sampai</th>
+                                <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Berkas</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border bg-surface text-body-md">
                             @foreach ($lahan->documents as $document)
-                                <tr>
-                                    <td>{{ $document->type }}</td>
-                                    <td>{{ \App\Models\Document::STATUSES[$document->status] ?? ucfirst($document->status) }}</td>
-                                    <td>{{ $document->expires_at?->format('d/m/Y') ?? 'Tidak dicantumkan' }}</td>
-                                    <td>
+                                <tr class="hover:bg-row-hover">
+                                    <td class="px-5 py-3 text-label-lg text-ink">{{ $document->type }}</td>
+                                    <td class="px-4 py-3">
+                                        <x-ui.status-chip :status="$document->status">
+                                            {{ \App\Models\Document::STATUSES[$document->status] ?? ucfirst($document->status) }}
+                                        </x-ui.status-chip>
+                                    </td>
+                                    <td class="px-4 py-3 text-ink-muted tabular-nums">{{ $document->expires_at?->format('d/m/Y') ?? 'Tidak dicantumkan' }}</td>
+                                    <td class="px-5 py-3">
                                         @if ($document->file_path)
-                                            <a href="{{ route('officer.documents.download', $document) }}">Lihat dokumen</a>
+                                            <a href="{{ route('officer.documents.download', $document) }}" class="text-label-md text-primary hover:underline">Lihat dokumen</a>
                                         @else
-                                            <span class="mut">Belum tersedia</span>
+                                            <span class="text-body-sm text-ink-muted">Belum tersedia</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -230,89 +285,106 @@
                     </table>
                 </div>
             @else
-                <p class="mut">Belum ada dokumen legalitas yang terhubung ke lahan ini.</p>
+                <div class="p-5 sm:p-6">
+                    <p class="text-body-md text-ink-muted m-0">Belum ada dokumen legalitas yang terhubung ke lahan ini.</p>
+                </div>
             @endif
-        </section>
+        </x-ui.card>
 
-        <section class="card">
-            <h3>3–4. Logistik dan penerimaan mill</h3>
-            <dl>
-                <dt>Kode batch</dt><dd>{{ $pengirimanTbs->kode_batch }}</dd>
-                <dt>Mill tujuan</dt><dd>{{ $pengirimanTbs->nama_mill }}</dd>
-                <dt>Waktu berangkat</dt><dd>{{ $pengirimanTbs->waktu_berangkat?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
-                <dt>Waktu tiba</dt><dd>{{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
-                <dt>Diverifikasi oleh</dt><dd>{{ $pengirimanTbs->verifier?->name ?? 'Belum diverifikasi' }}</dd>
-                <dt>Catatan officer</dt><dd>{{ $pengirimanTbs->catatan_officer ?: '-' }}</dd>
+        <x-ui.card title="3–4. Logistik dan penerimaan mill">
+            <dl class="grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-x-4 gap-y-2.5 text-body-md m-0">
+                <dt class="text-ink-muted font-medium">Kode batch</dt>
+                <dd class="text-ink tabular-nums m-0">{{ $pengirimanTbs->kode_batch }}</dd>
+
+                <dt class="text-ink-muted font-medium">Mill tujuan</dt>
+                <dd class="text-ink m-0">{{ $pengirimanTbs->nama_mill }}</dd>
+
+                <dt class="text-ink-muted font-medium">Waktu berangkat</dt>
+                <dd class="text-ink tabular-nums m-0">{{ $pengirimanTbs->waktu_berangkat?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Waktu tiba</dt>
+                <dd class="text-ink tabular-nums m-0">{{ $pengirimanTbs->waktu_tiba_mill?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Belum dicatat' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Diverifikasi oleh</dt>
+                <dd class="text-ink m-0">{{ $pengirimanTbs->verifier?->name ?? 'Belum diverifikasi' }}</dd>
+
+                <dt class="text-ink-muted font-medium">Catatan officer</dt>
+                <dd class="text-ink m-0">{{ $pengirimanTbs->catatan_officer ?: '-' }}</dd>
             </dl>
-        </section>
+        </x-ui.card>
     </div>
 
-    <section class="card">
-        <h3>Peta asal lahan</h3>
+    {{-- Peta Asal Lahan --}}
+    <x-ui.card title="Peta asal lahan" class="mb-6">
         @if ($hasMapData)
-            <div id="traceability-map" style="height:360px;min-height:300px;width:100%;" role="img" aria-label="Peta koordinat dan area lahan asal"></div>
+            <div id="traceability-map" style="height:360px;min-height:300px;width:100%;" class="rounded-control border border-border overflow-hidden" role="img" aria-label="Peta koordinat dan area lahan asal"></div>
         @else
-            <p class="mut" style="margin:0;">Koordinat dan poligon belum tersedia untuk lahan ini.</p>
+            <p class="text-body-md text-ink-muted m-0">Koordinat dan poligon belum tersedia untuk lahan ini.</p>
         @endif
-    </section>
+    </x-ui.card>
 
-    <section class="card">
-        <h3>Riwayat scan QR keberangkatan</h3>
-        @if ($scanEvents->isNotEmpty())
-            <div class="tw">
-                <table>
-                    <thead><tr><th>Waktu scan</th><th>Dipindai oleh</th><th>Lokasi</th></tr></thead>
-                    <tbody>
-                        @foreach ($scanEvents as $scan)
-                            <tr>
-                                <td>{{ $scan->scanned_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i:s') }}</td>
-                                <td>{{ $scan->scanner?->name ?? 'Akun dihapus' }}</td>
-                                <td>
-                                    @if ($scan->latitude !== null && $scan->longitude !== null)
-                                        <a href="https://maps.google.com/?q={{ $scan->latitude }},{{ $scan->longitude }}" target="_blank" rel="noopener noreferrer">
-                                            {{ $scan->latitude }}, {{ $scan->longitude }}
-                                        </a>
-                                        @if ($scan->accuracy_m !== null)
-                                            <span class="mut">· akurasi ±{{ number_format((float) $scan->accuracy_m, 0, ',', '.') }} m</span>
-                                        @endif
-                                    @else
-                                        <span class="mut">Lokasi GPS tidak tersedia</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <p class="mut" style="margin:0;">Belum ada scan QR untuk memulai perjalanan batch ini.</p>
-        @endif
-    </section>
+    {{-- Riwayat Scan QR --}}
+    <div class="mb-6">
+        <x-ui.table>
+            <x-slot:toolbar>
+                <h2 class="text-headline-sm text-deep m-0">Riwayat scan QR keberangkatan</h2>
+            </x-slot:toolbar>
+            @if ($scanEvents->isNotEmpty())
+                <x-slot:head>
+                    <tr>
+                        <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Waktu scan</th>
+                        <th class="px-4 py-3 text-left text-label-md uppercase text-ink-muted">Dipindai oleh</th>
+                        <th class="px-5 py-3 text-left text-label-md uppercase text-ink-muted">Lokasi</th>
+                    </tr>
+                </x-slot:head>
+                @foreach ($scanEvents as $scan)
+                    <tr class="hover:bg-row-hover">
+                        <td class="px-5 py-3.5 text-body-md text-ink tabular-nums">{{ $scan->scanned_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i:s') }}</td>
+                        <td class="px-4 py-3.5 text-body-md text-ink">{{ $scan->scanner?->name ?? 'Akun dihapus' }}</td>
+                        <td class="px-5 py-3.5 text-body-md">
+                            @if ($scan->latitude !== null && $scan->longitude !== null)
+                                <a href="https://maps.google.com/?q={{ $scan->latitude }},{{ $scan->longitude }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline tabular-nums">
+                                    {{ $scan->latitude }}, {{ $scan->longitude }}
+                                </a>
+                                @if ($scan->accuracy_m !== null)
+                                    <span class="text-body-sm text-ink-muted">· akurasi ±{{ number_format((float) $scan->accuracy_m, 0, ',', '.') }} m</span>
+                                @endif
+                            @else
+                                <span class="text-body-sm text-ink-muted">Lokasi GPS tidak tersedia</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            @else
+                <tr>
+                    <td class="px-5 py-6 text-body-md text-ink-muted">Belum ada scan QR untuk memulai perjalanan batch ini.</td>
+                </tr>
+            @endif
+        </x-ui.table>
+    </div>
 
+    {{-- Form Update Status --}}
     @if ($supplierOperable)
-    <section class="card">
-        <h3>Perbarui status pengiriman</h3>
-        <form method="POST" action="{{ route('officer.traceability.status', $pengirimanTbs) }}">
-            @csrf
-            @method('PATCH')
-            <div class="bar">
-                <select name="status_pengiriman" required aria-label="Status pengiriman">
-                    @foreach (\App\Models\PengirimanTbs::STATUSES as $status => $label)
-                        <option value="{{ $status }}" @selected(old('status_pengiriman', $pengirimanTbs->status_pengiriman) === $status)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <label for="catatan_officer" style="display:block;margin-bottom:6px;">Catatan officer</label>
-            <textarea id="catatan_officer" name="catatan_officer" maxlength="2000" placeholder="Catatan penerimaan atau hasil verifikasi">{{ old('catatan_officer', $pengirimanTbs->catatan_officer) }}</textarea>
-            <button type="submit" class="btn" style="margin-top:10px;">Simpan status</button>
-        </form>
-    </section>
+        <x-ui.card title="Perbarui status pengiriman">
+            <form method="POST" action="{{ route('officer.traceability.status', $pengirimanTbs) }}" class="space-y-4">
+                @csrf
+                @method('PATCH')
+                <div class="max-w-sm">
+                    <x-ui.select name="status_pengiriman" required aria-label="Status pengiriman">
+                        @foreach (\App\Models\PengirimanTbs::STATUSES as $status => $label)
+                            <option value="{{ $status }}" @selected(old('status_pengiriman', $pengirimanTbs->status_pengiriman) === $status)>{{ $label }}</option>
+                        @endforeach
+                    </x-ui.select>
+                </div>
+                <div>
+                    <x-ui.label for="catatan_officer">Catatan officer</x-ui.label>
+                    <x-ui.textarea id="catatan_officer" name="catatan_officer" rows="3" maxlength="2000" placeholder="Catatan penerimaan atau hasil verifikasi">{{ old('catatan_officer', $pengirimanTbs->catatan_officer) }}</x-ui.textarea>
+                </div>
+                <x-ui.button type="submit" variant="primary" icon="save">Simpan status</x-ui.button>
+            </form>
+        </x-ui.card>
     @endif
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-@endpush
 
 @push('scripts')
     @if ($hasMapData)
@@ -351,7 +423,7 @@
                 }).addTo(map);
 
                 if (coordinates.length >= 3) {
-                    const area = L.polygon(coordinates).addTo(map);
+                    const area = L.polygon(coordinates, { color: '#1F7A4F', fillColor: '#5DB07A', fillOpacity: 0.3 }).addTo(map);
                 }
 
                 if (hasPin) {

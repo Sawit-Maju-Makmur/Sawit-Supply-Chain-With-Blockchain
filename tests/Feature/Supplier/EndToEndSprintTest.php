@@ -6,8 +6,10 @@ use App\Models\Document;
 use App\Models\Lahan;
 use App\Models\SelfAssessment;
 use App\Models\User;
+use App\Notifications\AccountVerificationOtpNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -24,7 +26,9 @@ class EndToEndSprintTest extends TestCase
         Role::findOrCreate('pemasok', 'web');
         Role::findOrCreate('management', 'web');
 
-        // 1. Pemasok Register (PBI 1)
+        // 1. Pemasok Register + Verifikasi OTP Email (PBI 1)
+        Notification::fake();
+
         $registerResponse = $this->post('/register', [
             'name' => 'Pak Joko Widodo',
             'email' => 'joko@sawit.test',
@@ -34,17 +38,32 @@ class EndToEndSprintTest extends TestCase
         ]);
 
         $registerResponse->assertRedirect(route('verification.notice'));
+        $this->assertDatabaseMissing('users', ['email' => 'joko@sawit.test']);
+
+        $this->post(route('verification.otp.send'), ['channel' => 'email'])
+            ->assertRedirect(route('verification.otp.show'));
+
+        $otpCode = null;
+        Notification::assertSentOnDemand(
+            AccountVerificationOtpNotification::class,
+            function (AccountVerificationOtpNotification $notification) use (&$otpCode): bool {
+                $otpCode = $notification->code;
+
+                return true;
+            }
+        );
+
+        $this->post(route('verification.otp.verify'), ['code' => $otpCode])
+            ->assertRedirect(route('dashboard', absolute: false));
 
         $user = User::where('email', 'joko@sawit.test')->firstOrFail();
         $this->assertTrue($user->hasRole('pemasok'));
+        $this->assertNotNull($user->email_verified_at);
 
         // Pastikan profil pemasok otomatis dibuat (PBI 4 auto-creation)
         $supplier = $user->supplier;
         $this->assertNotNull($supplier);
         $this->assertSame('Pak Joko Widodo', $supplier->name);
-
-        // User perlu terverifikasi sebelum mengakses fitur pemasok (middleware verified)
-        $user->markEmailAsVerified();
 
         // 2. Pemasok Update Profil Usaha (PBI 4)
         $this->actingAs($user)

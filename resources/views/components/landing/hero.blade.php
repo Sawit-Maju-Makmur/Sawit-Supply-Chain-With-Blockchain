@@ -3,12 +3,12 @@
     <!-- Background Image Layer -->
     <div class="absolute inset-0 z-0">
         <img alt="Pemandangan Udara Perkebunan Kelapa Sawit Berkelanjutan Indonesia"
-             class="w-full h-full object-cover object-center scale-105 transform motion-safe:transition-transform duration-1000"
+             class="sips-hero-img w-full h-full object-cover object-center scale-105 transform motion-safe:transition-transform duration-1000"
              src="{{ asset('images/landing/hero-sawit.jpg') }}"
              width="1920"
              height="1080" />
-        <div class="absolute inset-0 bg-gradient-to-r from-surface/95 via-surface/85 to-surface/40 backdrop-blur-[2px]"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+        <div class="sips-hero-overlay absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="sips-hero-bottom-fade absolute inset-0 pointer-events-none" aria-hidden="true"></div>
     </div>
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8">
@@ -16,9 +16,9 @@
             <!-- Left Hero Content -->
             <div class="lg:col-span-7 flex flex-col gap-6 max-w-2xl">
                 <!-- Tagline Badge -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-highest/80 backdrop-blur-sm border border-outline-variant/60 w-fit">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-[#DFE7E2] shadow-sm w-fit">
                     <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
-                    <span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">
+                    <span class="text-xs font-bold text-[#12382A] uppercase tracking-widest">
                         Rantai Pasok Sawit Berkelanjutan
                     </span>
                 </div>
@@ -27,7 +27,7 @@
                     Evaluasi Kepatuhan &amp; Ketertelusuran Pemasok Kelapa Sawit
                 </h1>
 
-                <p class="text-base sm:text-lg text-on-surface-variant leading-relaxed font-medium">
+                <p class="text-base sm:text-lg text-[#243B30] leading-relaxed font-medium">
                     Nilai kepatuhan pemasok, telusuri asal TBS dari lahan sampai pabrik, dan amankan catatannya dengan verifikasi kepatuhan NDPE yang transparan serta tepercaya.
                 </p>
 
@@ -48,10 +48,10 @@
                 </div>
 
                 <!-- Trust Points -->
-                <div class="pt-6 border-t border-outline-variant/40 flex flex-wrap items-center gap-6 text-xs text-on-surface-variant font-medium">
+                <div class="pt-6 border-t border-[#12382A]/15 flex flex-wrap items-center gap-6 text-xs text-[#243B30] font-semibold">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
-                        <span>Selaras Regulasi ISPO &amp; RSPO</span>
+                        <span>Mendukung persyaratan ISPO &amp; RSPO</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[18px]">lock</span>
@@ -66,7 +66,7 @@
 
             <!-- Right Hero Card / Floating Visual -->
             <div class="lg:col-span-5 flex justify-center">
-                <div class="w-full max-w-md bg-white/95 backdrop-blur-md p-6 rounded-3xl border border-[#DFE7E2] shadow-xl">
+                <div class="w-full max-w-md bg-white/95 backdrop-blur-md p-6 rounded-3xl border border-[#DFE7E2] shadow-[0_20px_50px_rgba(18,56,42,0.16)]">
                     <div class="flex items-center justify-between pb-4 border-b border-[#DFE7E2]">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#E2F2E9] text-[#1F7A4F] flex items-center justify-center font-bold">

@@ -8,8 +8,11 @@ use App\Models\Harvest;
 use App\Models\Lahan;
 use App\Models\PengirimanTbs;
 use App\Services\BlockchainService;
+use App\Services\HarvestQrLabelService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -106,14 +109,119 @@ class HarvestController extends Controller
 
     // ─── Show: detail + tampilkan QR Code ────────────────────────────────────
 
-    public function show(Request $request, Harvest $harvest): View
+    public function show(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): View
     {
         $supplier = $request->user()->ensureSupplier();
         abort_unless($harvest->supplier_id === $supplier->id, 404);
 
         $harvest->load('lahan', 'supplier');
 
-        return view('supplier.harvests.show', compact('harvest'));
+        $qrSvg = $qrLabelService->renderSvg($harvest, 320);
+        $labelData = $qrLabelService->labelData($harvest);
+        $labelSpec = $qrLabelService->spec();
+        $gdAvailable = $qrLabelService->isGdAvailable();
+        $logoWhiteUrl = asset((string) config('label_qr.brand.logo_white_path', 'images/brand/logo-white.png'));
+
+        return view('supplier.harvests.show', compact(
+            'harvest',
+            'qrSvg',
+            'labelData',
+            'labelSpec',
+            'gdAvailable',
+            'logoWhiteUrl'
+        ));
+    }
+
+    // ─── Unduh / Cetak Label QR (PDF A6 atau A4, inline atau attachment) ─────
+
+    public function qrPdf(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): Response
+    {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($harvest->supplier_id === $supplier->id, 404);
+
+        $harvest->load('lahan');
+
+        $paper = strtolower((string) $request->query('paper', 'a6')) === 'a4' ? 'a4' : 'a6';
+        $inline = $request->boolean('inline');
+
+        $labelData = $qrLabelService->labelData($harvest);
+        $qrDataUri = $qrLabelService->renderPdfQrDataUri($harvest, 680);
+        $logoWhiteDataUri = $qrLabelService->logoWhiteDataUri();
+
+        $pdf = Pdf::loadView('supplier.harvests.qr-label-pdf', [
+            'label' => $labelData,
+            'spec' => $qrLabelService->spec(),
+            'paper' => $paper,
+            'qrDataUri' => $qrDataUri,
+            'logoWhiteDataUri' => $logoWhiteDataUri,
+        ])
+            ->setPaper($paper, 'portrait')
+            ->setOption('isHtml5ParserEnabled', true)
+            ->setOption('isRemoteEnabled', false);
+
+        $filename = $labelData['filename_base'].'.pdf';
+
+        if ($inline) {
+            return response($pdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        return $pdf->download($filename);
+    }
+
+    // ─── Unduh Label QR format PNG (300 DPI, 1240x1748 px) ───────────────────
+
+    public function qrPng(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): Response
+    {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($harvest->supplier_id === $supplier->id, 404);
+
+        if (! $qrLabelService->isGdAvailable()) {
+            return response(
+                'Pembuatan gambar PNG di server belum tersedia pada lingkungan ini. Gunakan tombol Unduh PNG di halaman detail panen atau Unduh PDF.',
+                503,
+                ['Content-Type' => 'text/plain; charset=utf-8']
+            );
+        }
+
+        $harvest->load('lahan');
+        $labelData = $qrLabelService->labelData($harvest);
+        $binary = $qrLabelService->renderLabelImage($harvest, 'png');
+
+        return response($binary, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'attachment; filename="'.$labelData['filename_base'].'.png"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    // ─── Unduh Label QR format JPG (300 DPI, 1240x1748 px) ───────────────────
+
+    public function qrJpg(Request $request, Harvest $harvest, HarvestQrLabelService $qrLabelService): Response
+    {
+        $supplier = $request->user()->ensureSupplier();
+        abort_unless($harvest->supplier_id === $supplier->id, 404);
+
+        if (! $qrLabelService->isGdAvailable()) {
+            return response(
+                'Pembuatan gambar JPG di server belum tersedia pada lingkungan ini. Gunakan tombol Unduh JPG di halaman detail panen atau Unduh PDF.',
+                503,
+                ['Content-Type' => 'text/plain; charset=utf-8']
+            );
+        }
+
+        $harvest->load('lahan');
+        $labelData = $qrLabelService->labelData($harvest);
+        $binary = $qrLabelService->renderLabelImage($harvest, 'jpg');
+
+        return response($binary, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Content-Disposition' => 'attachment; filename="'.$labelData['filename_base'].'.jpg"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     // ─── Verify (public): scan QR → lihat detail tanpa login ─────────────────
@@ -129,11 +237,13 @@ class HarvestController extends Controller
             && $request->user()->ensureSupplier()->is($harvest->supplier);
         $canManageShipment = $isOfficer || $isSupplierOwner;
         $supplierOperable = $harvest->supplier?->isActive() ?? false;
+        $ledgerIntegrity = (new BlockchainService())->verifyHarvestIntegrity($harvest);
 
         return view('supplier.harvests.verify', compact(
             'harvest',
             'canManageShipment',
             'supplierOperable',
+            'ledgerIntegrity',
         ));
     }
 

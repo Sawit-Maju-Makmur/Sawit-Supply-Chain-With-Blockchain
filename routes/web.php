@@ -64,9 +64,11 @@ Route::middleware('auth')->group(function () {
             Route::get('verifikasi-panen/{token}', [ExporterController::class, 'scanQr'])->name('scan.qr');
         });
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::prefix('profile')->name('profile.')->controller(ProfileController::class)->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::patch('/', 'update')->name('update');
+        Route::delete('/', 'destroy')->name('destroy');
+    });
 
     // ── Notifikasi ────────────────────────────────────────────────────────────
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
@@ -94,6 +96,9 @@ Route::middleware(['auth', 'verified', 'role:pemasok'])->group(function () {
     Route::get('/pemasok/panen/baru', [HarvestController::class, 'create'])->name('pemasok.harvests.create');
     Route::post('/pemasok/panen', [HarvestController::class, 'store'])->name('pemasok.harvests.store');
     Route::get('/pemasok/panen/{harvest}', [HarvestController::class, 'show'])->name('pemasok.harvests.show');
+    Route::get('/pemasok/panen/{harvest}/qr.pdf', [HarvestController::class, 'qrPdf'])->name('pemasok.harvests.qr-pdf');
+    Route::get('/pemasok/panen/{harvest}/qr.png', [HarvestController::class, 'qrPng'])->name('pemasok.harvests.qr-png');
+    Route::get('/pemasok/panen/{harvest}/qr.jpg', [HarvestController::class, 'qrJpg'])->name('pemasok.harvests.qr-jpg');
 });
 
 // ── Verifikasi QR Code (publik, tanpa login) ─────────────────────────────────

@@ -136,9 +136,9 @@ class ManagementDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Koperasi Sawit Makmur')
             ->assertSee('Petani Mandiri Berkah')
-            ->assertSee('25.5')
+            ->assertSee('25,5')
             ->assertSee('100%')
-            ->assertSee('93.33%')
+            ->assertSee('93,33%')
             ->assertSee('STDB');
     }
 
@@ -233,7 +233,7 @@ class ManagementDashboardTest extends TestCase
                 && $kpi['verified_batches'] === 1
                 && $kpi['total_batches'] === 1)
             ->assertSee('ISPO')
-            ->assertSee('2.5 ton')
+            ->assertSee('2,5 ton')
             ->assertSee('1 dari 1 batch terlacak penuh sampai mill');
     }
 

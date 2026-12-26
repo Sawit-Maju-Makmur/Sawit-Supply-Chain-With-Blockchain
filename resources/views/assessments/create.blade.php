@@ -70,10 +70,10 @@
                             <option value="">-- Pilih kebun --</option>
                             @foreach ($lahans as $lahan)
                                 <option value="{{ $lahan->id }}"
-                                        data-luas="{{ $lahan->luas_ha }}"
+                                        data-luas="{{ number_format((float) $lahan->luas_ha, 2, ',', '.') }}"
                                         data-lokasi="{{ $lahan->lokasi }}"
                                         @selected((int) $selectedLahanId === (int) $lahan->id)>
-                                    {{ $lahan->nama_kebun }} ({{ $lahan->luas_ha }} Ha)
+                                    {{ $lahan->nama_kebun }} ({{ number_format((float) $lahan->luas_ha, 2, ',', '.') }} Ha)
                                 </option>
                             @endforeach
                         </select>
@@ -92,7 +92,7 @@
                     <div>
                         <span class="lbl">Luas Lahan (Ha)</span>
                         <div id="selected-lahan-luas" class="p-2.5 border rounded bg-gray-50 text-sm font-semibold text-gray-800">
-                            {{ $selectedLahan->luas_ha }}
+                            {{ number_format((float) $selectedLahan->luas_ha, 2, ',', '.') }}
                         </div>
                         <div class="text-xs text-gray-500 mt-1">Diambil otomatis dari data lahan terpilih.</div>
                     </div>

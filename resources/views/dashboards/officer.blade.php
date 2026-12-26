@@ -27,7 +27,7 @@
             <div>
                 <div class="flex items-center justify-between text-emerald-700 mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider">Total Pemasok</span>
-                    <span class="p-1.5 bg-emerald-50 rounded-lg text-lg">🏢</span>
+                    <span class="w-9 h-9 rounded-inner bg-primary-soft text-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">domain</span></span>
                 </div>
                 <div class="text-3xl font-extrabold text-emerald-950" dusk="kpi-total-suppliers">
                     {{ $metrics['total_suppliers'] }}
@@ -44,7 +44,7 @@
             <div>
                 <div class="flex items-center justify-between text-amber-700 mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider">Menunggu Review</span>
-                    <span class="p-1.5 bg-amber-50 rounded-lg text-lg">⏳</span>
+                    <span class="w-9 h-9 rounded-inner bg-status-warning-bg text-status-warning inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">hourglass_top</span></span>
                 </div>
                 <div class="text-3xl font-extrabold text-amber-900" dusk="kpi-pending-documents">
                     {{ $metrics['documents']['pending'] }}
@@ -61,7 +61,7 @@
             <div>
                 <div class="flex items-center justify-between text-emerald-700 mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider">Dokumen Disetujui</span>
-                    <span class="p-1.5 bg-emerald-50 rounded-lg text-lg">✅</span>
+                    <span class="w-9 h-9 rounded-inner bg-primary-soft text-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span></span>
                 </div>
                 <div class="text-3xl font-extrabold text-emerald-900" dusk="kpi-approved-documents">
                     {{ $metrics['documents']['approved'] }}
@@ -77,7 +77,7 @@
             <div>
                 <div class="flex items-center justify-between text-red-700 mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider">Dokumen Ditolak</span>
-                    <span class="p-1.5 bg-red-50 rounded-lg text-lg">❌</span>
+                    <span class="w-9 h-9 rounded-inner bg-status-danger-bg text-status-danger inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">cancel</span></span>
                 </div>
                 <div class="text-3xl font-extrabold text-red-900" dusk="kpi-rejected-documents">
                     {{ $metrics['documents']['rejected'] }}
@@ -93,7 +93,7 @@
             <div>
                 <div class="flex items-center justify-between text-emerald-700 mb-2">
                     <span class="text-xs font-semibold uppercase tracking-wider">Rata-rata Skor</span>
-                    <span class="p-1.5 bg-emerald-50 rounded-lg text-lg">📊</span>
+                    <span class="w-9 h-9 rounded-inner bg-primary-soft text-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span></span>
                 </div>
                 <div class="text-3xl font-extrabold text-emerald-950" dusk="kpi-average-score">
                     {{ $metrics['sustainability']['average_score'] }}%
@@ -111,7 +111,7 @@
         {{-- Distribusi Status Dokumen Legalitas --}}
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm">
             <h2 class="text-base font-bold text-emerald-950 mb-3 flex items-center gap-2">
-                <span>📑</span> Proporsi Status Dokumen
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">description</span> Proporsi Status Dokumen
             </h2>
             <div class="space-y-3">
                 {{-- Approved --}}
@@ -177,7 +177,7 @@
         {{-- Distribusi Kategori Skor Sustainability --}}
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm">
             <h2 class="text-base font-bold text-emerald-950 mb-3 flex items-center gap-2">
-                <span>🌱</span> Distribusi Kelayakan Pemasok
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">eco</span> Distribusi Kelayakan Pemasok
             </h2>
             <div class="space-y-3">
                 @php
@@ -245,12 +245,12 @@
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between">
             <div>
                 <h2 class="text-base font-bold text-emerald-950 mb-3 flex items-center gap-2">
-                    <span>⚡</span> Akses Cepat & Tugas
+                    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">bolt</span> Akses Cepat & Tugas
                 </h2>
                 <div class="space-y-2.5">
                     <a href="{{ route('officer.documents.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">📄</span>
+                            <span class="w-8 h-8 rounded-control bg-surface border border-border text-primary inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span></span>
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Verifikasi Dokumen</p>
                                 <p class="text-[11px] text-emerald-700">{{ $metrics['documents']['pending'] }} menunggu tindakan</p>
@@ -261,7 +261,7 @@
 
                     <a href="{{ route('officer.criteria.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">⚖️</span>
+                            <span class="w-8 h-8 rounded-control bg-surface border border-border text-primary inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span></span>
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Bobot & Kriteria Asesmen</p>
                                 <p class="text-[11px] text-emerald-700">Atur parameter keberlanjutan</p>
@@ -272,7 +272,7 @@
 
                     <a href="{{ route('management.suppliers.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">📋</span>
+                            <span class="w-8 h-8 rounded-control bg-surface border border-border text-primary inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span></span>
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Direktori Pemasok</p>
                                 <p class="text-[11px] text-emerald-700">Lihat seluruh profil & legalitas</p>
@@ -283,7 +283,7 @@
 
                     <a href="{{ route('officer.self-assessments.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">📝</span>
+                            <span class="w-8 h-8 rounded-control bg-surface border border-border text-primary inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">grading</span></span>
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Self-Assessment Pemasok</p>
                                 <p class="text-[11px] text-emerald-700">Lihat seluruh jawaban formulir sustainability &amp; traceability</p>
@@ -294,7 +294,7 @@
 
                     <a href="{{ route('officer.traceability.index') }}" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50/60 hover:bg-emerald-100/70 border border-emerald-200/60 transition group">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-1.5 bg-white rounded-md text-emerald-800 shadow-xs">🚚</span>
+                            <span class="w-8 h-8 rounded-control bg-surface border border-border text-primary inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span></span>
                             <div>
                                 <p class="text-xs font-bold text-emerald-950 group-hover:text-emerald-800">Traceability TBS</p>
                                 <p class="text-[11px] text-emerald-700">Lacak asal, pengiriman, dan verifikasi batch TBS</p>
@@ -321,7 +321,7 @@
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm" dusk="card-supplier-operational-status">
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-base font-bold text-emerald-950 flex items-center gap-2">
-                    <span>🏭</span> Status Operasional Pemasok
+                    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">factory</span> Status Operasional Pemasok
                 </h2>
                 <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                     Total: {{ $extraSuppliers['total'] }}
@@ -354,7 +354,7 @@
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm" dusk="card-current-documents-summary">
             <div class="flex items-center justify-between mb-1">
                 <h2 class="text-base font-bold text-emerald-950 flex items-center gap-2">
-                    <span>🗂️</span> Status Dokumen Terkini (Versi Terbaru)
+                    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_copy</span> Status Dokumen Terkini (Versi Terbaru)
                 </h2>
                 <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200" dusk="current-docs-total">
                     Total Terkini: {{ $extraDocs['total'] }}
@@ -419,7 +419,7 @@
                                placeholder="Cari nama pemasok, kabupaten, email..."
                                dusk="input-search"
                                class="w-full text-xs rounded-lg border-gray-300 pl-8 pr-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
-                        <span class="absolute left-2.5 top-2.5 text-gray-400 text-xs">🔍</span>
+                        <span class="material-symbols-outlined absolute left-2.5 top-2 text-ink-muted text-[18px]" aria-hidden="true">search</span>
                     </div>
                 </div>
 
@@ -498,7 +498,7 @@
                                     <span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">
                                         {{ $supplier->type_label }}
                                     </span>
-                                    <span>📍 {{ $supplier->regency ?: 'Lokasi belum diisi' }}</span>
+                                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-ink-muted" aria-hidden="true">location_on</span> {{ $supplier->regency ?: 'Lokasi belum diisi' }}</span>
                                 </div>
                             </td>
 
@@ -572,7 +572,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="py-12 text-center text-gray-500" dusk="table-empty-state">
-                                <div class="text-3xl mb-2">🔍</div>
+                                <div class="w-12 h-12 mx-auto rounded-card bg-canvas border border-border flex items-center justify-center text-ink-muted mb-2"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">search_off</span></div>
                                 <p class="font-bold text-gray-700 text-sm">Tidak ada pemasok yang cocok dengan kriteria filter.</p>
                                 <p class="text-xs text-gray-400 mt-1">Silakan ubah kata kunci pencarian atau reset filter di atas.</p>
                                 <a href="{{ route('officer.dashboard') }}" class="inline-block mt-3 px-3 py-1.5 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold hover:bg-emerald-200 transition">
@@ -597,7 +597,7 @@
     @if ($recentDocuments->isNotEmpty() && empty($filters['search']) && empty($filters['document_status']) && empty($filters['score_category']))
         <div class="bg-white rounded-xl p-5 border border-emerald-100 shadow-sm mb-6" dusk="recent-documents-widget">
             <h2 class="text-sm font-bold text-emerald-950 mb-3 flex items-center gap-2">
-                <span>🕒</span> Dokumen Terbaru Diperbarui
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">schedule</span> Dokumen Terbaru Diperbarui
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
                 @foreach ($recentDocuments as $doc)

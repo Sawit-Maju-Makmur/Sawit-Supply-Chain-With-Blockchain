@@ -2,14 +2,8 @@
         :class="scrolled ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-[#DFE7E2]' : 'bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]'">
     <div class="h-20 w-full max-w-[1600px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-6">
         <!-- Logo -->
-        <a class="flex items-center gap-2.5 flex-shrink-0" href="{{ url('/') }}" dusk="brand-logo">
-            <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
-                <span class="material-symbols-outlined text-[24px]">eco</span>
-            </div>
-            <div class="flex flex-col">
-                <span class="text-lg text-primary leading-tight font-bold tracking-tight">SIPS Sawit</span>
-                <span class="text-[11px] text-on-surface-variant font-semibold tracking-wider uppercase">Evaluasi Pemasok</span>
-            </div>
+        <a class="flex items-center flex-shrink-0" href="{{ url('/') }}" dusk="brand-logo">
+            <x-brand.logo variant="full" class="h-12" />
         </a>
 
         <!-- Desktop Navigation -->

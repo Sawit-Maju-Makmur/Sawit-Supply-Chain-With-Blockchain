@@ -14,6 +14,7 @@ class SelfAssessment extends Model
         'supplier_id',
         'user_id',
         'lahan_id',
+        'assessment_version_id',
         'tahun_tanam',
         'total_score',
         'max_score',
@@ -37,6 +38,11 @@ class SelfAssessment extends Model
         return $this->belongsTo(Lahan::class);
     }
 
+    public function assessmentVersion(): BelongsTo
+    {
+        return $this->belongsTo(AssessmentVersion::class);
+    }
+
     public function answerRows(): HasMany
     {
         return $this->hasMany(SelfAssessmentAnswer::class);
@@ -49,7 +55,9 @@ class SelfAssessment extends Model
 
     /**
      * Hitung skor, persentase, dan level kepatuhan dari jawaban.
-     * Pertanyaan yang dihitung = pertanyaan aktif di tabel assessment_questions.
+     * Bila pertanyaan sudah dipetakan ke kriteria sustainability aktif,
+     * persentase memakai bobot kriteria: sum((poin_diperoleh / poin_maks_kriteria) * bobot).
+     * Bila belum dipetakan atau tidak ada bobot aktif, memakai perhitungan setara (kompatibel lama).
      *
      * @param  array<string,string>  $answers  contoh: ['tanpa_bakar' => 'ya']
      * @return array{total_score:int,max_score:int,percentage:float,level:string}
@@ -57,15 +65,45 @@ class SelfAssessment extends Model
     public static function calculate(array $answers): array
     {
         $options = config('assessment.options');
-        $keys = AssessmentQuestion::active()->pluck('question_key');
-        $total = 0;
+        $maxOptionScore = max(array_column($options, 'score'));
+        $questions = AssessmentQuestion::active()->get(['question_key', 'assessment_criterion_id']);
 
-        foreach ($keys as $key) {
-            $total += $options[$answers[$key] ?? 'tidak']['score'] ?? 0;
+        $total = 0;
+        foreach ($questions as $question) {
+            $total += $options[$answers[$question->question_key] ?? 'tidak']['score'] ?? 0;
         }
 
-        $max = $keys->count() * max(array_column($options, 'score'));
-        $percentage = $max > 0 ? round($total / $max * 100, 2) : 0;
+        $max = $questions->count() * $maxOptionScore;
+        $percentage = $max > 0 ? round($total / $max * 100, 2) : 0.0;
+
+        $activeCriteria = AssessmentCriterion::query()
+            ->where('category', AssessmentCriterion::CATEGORY_SUSTAINABILITY)
+            ->where('is_active', true)
+            ->get(['id', 'weight'])
+            ->keyBy('id');
+
+        if ($activeCriteria->isNotEmpty() && $maxOptionScore > 0) {
+            $grouped = $questions
+                ->filter(fn ($q) => $q->assessment_criterion_id !== null && $activeCriteria->has($q->assessment_criterion_id))
+                ->groupBy('assessment_criterion_id');
+
+            if ($grouped->isNotEmpty()) {
+                $weightedTotal = 0.0;
+                foreach ($grouped as $criterionId => $criterionQuestions) {
+                    $criterionMax = $criterionQuestions->count() * $maxOptionScore;
+                    if ($criterionMax <= 0) {
+                        continue;
+                    }
+                    $criterionEarned = 0;
+                    foreach ($criterionQuestions as $q) {
+                        $criterionEarned += $options[$answers[$q->question_key] ?? 'tidak']['score'] ?? 0;
+                    }
+                    $weight = (float) $activeCriteria[$criterionId]->weight;
+                    $weightedTotal += ($criterionEarned / $criterionMax) * $weight;
+                }
+                $percentage = round(min(100.0, max(0.0, $weightedTotal)), 2);
+            }
+        }
 
         return [
             'total_score' => $total,
@@ -85,6 +123,12 @@ class SelfAssessment extends Model
     public static function submit(array $attributes, array $answers): self
     {
         return DB::transaction(function () use ($attributes, $answers) {
+            if (! array_key_exists('assessment_version_id', $attributes)) {
+                $attributes['assessment_version_id'] = AssessmentVersion::query()
+                    ->where('is_active', true)
+                    ->value('id');
+            }
+
             $assessment = self::create($attributes + self::calculate($answers));
 
             $options = config('assessment.options');

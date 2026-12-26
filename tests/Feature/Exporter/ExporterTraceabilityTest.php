@@ -167,4 +167,35 @@ class ExporterTraceabilityTest extends TestCase
         $this->assertSame('dalam_perjalanan', $shipment->fresh()->status_pengiriman);
         $this->assertSame(0, PengirimanTbsScanEvent::count());
     }
+
+    public function test_scan_page_renders_camera_photo_fallback_and_manual_token_form(): void
+    {
+        $exporter = $this->exporter();
+
+        $this->actingAs($exporter)
+            ->get(route('eksportir.scan.form'))
+            ->assertOk()
+            ->assertSee('data-qr-scanner', false)
+            ->assertSee('Buka Kamera')
+            ->assertSee('Tutup Kamera')
+            ->assertSee('Pindai dari Foto')
+            ->assertSee('accept="image/*"', false)
+            ->assertSee('capture="environment"', false)
+            ->assertSee('playsinline', false)
+            ->assertSee('muted', false)
+            ->assertSee('autoplay', false)
+            ->assertSee('Buka Batch')
+            ->assertDontSee('BarcodeDetector', false);
+    }
+
+    public function test_invalid_manual_token_returns_validation_error(): void
+    {
+        $exporter = $this->exporter();
+
+        $this->actingAs($exporter)
+            ->from(route('eksportir.scan.form'))
+            ->get(route('eksportir.scan.form', ['token' => 'https://evil.example/verifikasi-panen/abc']))
+            ->assertRedirect(route('eksportir.scan.form'))
+            ->assertSessionHasErrors('token');
+    }
 }

@@ -1,3 +1,313 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import 'material-symbols/outlined.css';
+@import './legacy-compat.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+        margin: 0;
+        background-color: #F3F6F4;
+        color: #12261C;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    [x-cloak],
+    [hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 639.98px) {
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        select,
+        textarea {
+            font-size: 16px !important;
+        }
+    }
+}
+
+@layer components {
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        font-size: 20px;
+        line-height: 1;
+        vertical-align: middle;
+        user-select: none;
+    }
+
+    .material-symbols-outlined.icon-filled {
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Form Controls (DESIGN.md: 40px height, 8px radius, #1F7A4F focus + 3px ring) */
+    .sips-input,
+    .sips-select {
+        @apply w-full h-10 px-3 rounded-control border border-border bg-surface text-body-md text-ink placeholder:text-ink-muted/70 transition-colors;
+    }
+
+    .sips-textarea {
+        @apply w-full px-3 py-2.5 rounded-control border border-border bg-surface text-body-md text-ink placeholder:text-ink-muted/70 transition-colors;
+    }
+
+    .sips-input:focus,
+    .sips-select:focus,
+    .sips-textarea:focus {
+        outline: none;
+        border-color: #1F7A4F;
+        box-shadow: 0 0 0 3px rgba(31, 122, 79, 0.12);
+    }
+
+    .sips-input[aria-invalid="true"],
+    .sips-select[aria-invalid="true"],
+    .sips-textarea[aria-invalid="true"] {
+        border-color: #B83232;
+    }
+
+    /* Checkbox & Radio (DESIGN.md: 18px x 18px, 1.5px border #DFE7E2, #1F7A4F checked) */
+    .sips-checkbox {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1.5px solid #DFE7E2;
+        color: #1F7A4F;
+        background-color: #FFFFFF;
+        cursor: pointer;
+    }
+
+    .sips-radio {
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        border: 1.5px solid #DFE7E2;
+        color: #1F7A4F;
+        background-color: #FFFFFF;
+        cursor: pointer;
+    }
+
+    .sips-checkbox:focus,
+    .sips-radio:focus {
+        outline: none;
+        border-color: #1F7A4F;
+        box-shadow: 0 0 0 3px rgba(31, 122, 79, 0.12);
+    }
+
+    /* Card (DESIGN.md Level 1: #FFFFFF, 1px #DFE7E2, 12px radius, no shadow) */
+    .sips-card {
+        @apply bg-surface border border-border rounded-card p-5 sm:p-6;
+    }
+
+    /* Buttons (DESIGN.md: 8px radius, label-lg) */
+    .sips-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-control font-semibold text-label-lg transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50 disabled:cursor-not-allowed;
+        padding: 10px 18px;
+    }
+
+    .sips-btn[hidden] {
+        display: none !important;
+    }
+
+    .sips-btn-sm {
+        @apply text-label-md;
+        padding: 6px 12px;
+    }
+
+    .sips-btn-primary {
+        @apply bg-primary text-white border border-transparent hover:bg-primary-hover;
+    }
+
+    .sips-btn-secondary {
+        @apply bg-surface text-deep border border-border hover:bg-canvas hover:border-primary;
+    }
+
+    .sips-btn-ghost {
+        @apply bg-transparent text-ink-muted border border-transparent hover:bg-primary-soft hover:text-primary;
+    }
+
+    .sips-btn-danger {
+        @apply bg-status-danger text-white border border-transparent hover:opacity-90;
+    }
+
+    /* OTP 6-box input component */
+    .otp-boxes {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    @media (min-width: 640px) {
+        .otp-boxes {
+            gap: 12px;
+        }
+    }
+
+    .otp-digit {
+        width: 48px;
+        height: 56px;
+        padding: 0;
+        border-radius: 8px;
+        border: 1.5px solid #DFE7E2;
+        background-color: #FFFFFF;
+        color: #12261C;
+        font-size: 24px !important;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        caret-color: #1F7A4F;
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    @media (max-width: 420px) {
+        .otp-boxes {
+            gap: 6px;
+        }
+
+        .otp-digit {
+            width: 42px;
+            height: 50px;
+            font-size: 20px !important;
+        }
+    }
+
+    .otp-digit:focus {
+        outline: none;
+        border-color: #1F7A4F;
+        box-shadow: 0 0 0 3px rgba(31, 122, 79, 0.16);
+    }
+
+    .otp-digit.is-filled {
+        border-color: #1F7A4F;
+        background-color: #F8FBF9;
+    }
+
+    .otp-boxes.is-error .otp-digit,
+    .otp-digit[aria-invalid="true"] {
+        border-color: #B83232;
+    }
+
+    .otp-boxes.is-error .otp-digit:focus,
+    .otp-digit[aria-invalid="true"]:focus {
+        border-color: #B83232;
+        box-shadow: 0 0 0 3px rgba(184, 50, 50, 0.14);
+    }
+
+    @keyframes sips-otp-shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-5px); }
+        40%, 80% { transform: translateX(5px); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .otp-boxes.otp-shake {
+            animation: sips-otp-shake 320ms ease-in-out;
+        }
+    }
+
+    .otp-resend-link {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: #1F7A4F;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: color 150ms ease;
+    }
+
+    .otp-resend-link:hover:not(:disabled) {
+        color: #186340;
+        text-decoration: underline;
+    }
+
+    .otp-resend-link:disabled {
+        color: #94A3B8;
+        cursor: not-allowed;
+        text-decoration: none;
+    }
+
+    /* ── Auth Pages Palm Plantation Backdrop (URL gambar disuntikkan via <x-auth.bg-styles />) ── */
+    .sips-auth-bg {
+        background-color: #F3F6F4;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(31, 122, 79, 0.09) 0%, transparent 46%),
+            radial-gradient(circle at 88% 86%, rgba(18, 56, 42, 0.11) 0%, transparent 50%);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .sips-auth-card {
+        border-color: #DFE7E2;
+        box-shadow: 0 24px 60px rgba(18, 56, 42, 0.18), 0 4px 16px rgba(18, 56, 42, 0.08);
+    }
+
+    /* ── Landing Hero Aerial Sawit Framing ── */
+    .sips-hero-img {
+        filter: saturate(0.86);
+    }
+
+    .sips-hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(243, 246, 244, 0.88) 0%,
+            rgba(243, 246, 244, 0.84) 55%,
+            rgba(243, 246, 244, 0.76) 100%
+        );
+    }
+
+    @media (min-width: 1024px) {
+        .sips-hero-overlay {
+            background: linear-gradient(
+                90deg,
+                rgba(243, 246, 244, 0.90) 0%,
+                rgba(243, 246, 244, 0.86) 36%,
+                rgba(243, 246, 244, 0.52) 58%,
+                rgba(243, 246, 244, 0.24) 80%,
+                rgba(243, 246, 244, 0.20) 100%
+            );
+        }
+    }
+
+    .sips-hero-bottom-fade {
+        background: linear-gradient(
+            to top,
+            #F6F7F2 0%,
+            rgba(246, 247, 242, 0.78) 6%,
+            rgba(246, 247, 242, 0) 22%
+        );
+    }
+
+    @media print {
+        #sips-splash,
+        #sips-nav-progress {
+            display: none !important;
+        }
+    }
+}

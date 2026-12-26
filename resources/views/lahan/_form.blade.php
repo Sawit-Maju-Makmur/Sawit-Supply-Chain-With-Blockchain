@@ -7,59 +7,65 @@
 @endphp
 
 @if ($errors->any())
-    <div class="mb-4 p-3 rounded bg-red-100 text-red-800">
-        <ul class="list-disc pl-5">
+    <x-ui.alert tone="danger" title="Periksa kembali isian formulir" class="mb-5">
+        <ul class="list-disc pl-5 m-0 space-y-0.5">
             @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
         </ul>
-    </div>
+    </x-ui.alert>
 @endif
 
-<div class="grid md:grid-cols-2 gap-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
     <div class="md:col-span-2">
-        <label class="block mb-1 font-medium">Nama Kebun *</label>
-        <input type="text" name="nama_kebun" value="{{ $v('nama_kebun') }}" placeholder="Contoh: Kebun Blok A" class="w-full border rounded p-2" required>
+        <x-ui.label :required="true">Nama Kebun</x-ui.label>
+        <x-ui.input type="text" name="nama_kebun" value="{{ $v('nama_kebun') }}" placeholder="Contoh: Kebun Blok A" :invalid="$errors->has('nama_kebun')" required />
     </div>
+
     <div class="md:col-span-2">
-        <label class="block mb-1 font-medium">Lokasi (desa, kecamatan, kabupaten) *</label>
-        <input type="text" name="lokasi" value="{{ $v('lokasi') }}" placeholder="Contoh: Desa Makmur, Kec. Siak, Kab. Siak" class="w-full border rounded p-2" required>
+        <x-ui.label :required="true">Lokasi (desa, kecamatan, kabupaten)</x-ui.label>
+        <x-ui.input type="text" name="lokasi" value="{{ $v('lokasi') }}" placeholder="Contoh: Desa Makmur, Kec. Siak, Kab. Siak" :invalid="$errors->has('lokasi')" required />
     </div>
+
     <div>
-        <label class="block mb-1">Latitude</label>
-        <input type="text" name="latitude" id="input-latitude" value="{{ $v('latitude') }}" placeholder="-0.7893" class="w-full border rounded p-2">
+        <x-ui.label>Latitude</x-ui.label>
+        <x-ui.input type="text" name="latitude" id="input-latitude" value="{{ $v('latitude') }}" placeholder="-0.7893" :invalid="$errors->has('latitude')" class="tabular-nums" />
     </div>
+
     <div>
-        <label class="block mb-1">Longitude</label>
-        <input type="text" name="longitude" id="input-longitude" value="{{ $v('longitude') }}" placeholder="113.9213" class="w-full border rounded p-2">
+        <x-ui.label>Longitude</x-ui.label>
+        <x-ui.input type="text" name="longitude" id="input-longitude" value="{{ $v('longitude') }}" placeholder="113.9213" :invalid="$errors->has('longitude')" class="tabular-nums" />
     </div>
 
     {{-- ── MAP SECTION ─────────────────────────────────────────── --}}
-    <div class="md:col-span-2">
-        <label class="block mb-1" for="polygon-map">Lokasi & Batas Poligon Lahan</label>
-        <p class="mb-2 text-sm text-gray-600">
-            Gunakan <strong>Mode Titik Lokasi</strong> untuk menandai titik pusat lahan, atau <strong>Mode Batas Poligon</strong>
+    <div class="md:col-span-2 p-4 sm:p-5 rounded-inner bg-canvas border border-border">
+        <label class="block text-label-lg text-deep mb-1" for="polygon-map">Lokasi & Batas Poligon Lahan</label>
+        <p class="mb-3 text-body-sm text-ink-muted">
+            Gunakan <strong class="text-ink">Mode Titik Lokasi</strong> untuk menandai titik pusat lahan, atau <strong class="text-ink">Mode Batas Poligon</strong>
             untuk memetakan batas lahan (minimal 3 titik). Kedua fitur bersifat opsional.
         </p>
 
         {{-- Mode Toggle --}}
-        <div class="mb-2 flex flex-wrap gap-2">
+        <div class="mb-3 flex flex-wrap gap-2">
             <button type="button" id="mode-pin"
-                class="inline-flex items-center gap-1 rounded px-3 py-1.5 text-sm font-medium border transition-colors">
-                📍 Mode Titik Lokasi (Pin)
+                class="inline-flex items-center gap-1.5 rounded-control px-3.5 py-2 text-label-md border transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+                <span>Mode Titik Lokasi (Pin)</span>
             </button>
             <button type="button" id="mode-polygon"
-                class="inline-flex items-center gap-1 rounded px-3 py-1.5 text-sm font-medium border transition-colors">
-                🔲 Mode Batas Poligon Area
+                class="inline-flex items-center gap-1.5 rounded-control px-3.5 py-2 text-label-md border transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pentagon</span>
+                <span>Mode Batas Poligon Area</span>
             </button>
         </div>
 
         {{-- Map Container --}}
-        <div id="polygon-map" class="rounded border"></div>
+        <div id="polygon-map" class="rounded-control border border-border overflow-hidden bg-surface"></div>
 
         {{-- Geolocation Toolbar --}}
-        <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <div class="mt-3 flex flex-wrap items-center gap-3 text-body-sm">
             <button type="button" id="use-location"
-                class="rounded bg-green-700 text-white px-3 py-1.5 hover:bg-green-800 transition-colors">
-                📡 Gunakan lokasi saya
+                class="sips-btn sips-btn-primary sips-btn-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+                <span>Gunakan lokasi saya</span>
             </button>
             <span id="location-status" class="text-gray-600" aria-live="polite">Lokasi belum diakses.</span>
         </div>
@@ -73,46 +79,51 @@
         >
 
         {{-- Polygon Status & Controls --}}
-        <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
-            <span id="polygon-status" class="text-gray-600" aria-live="polite">Belum ada titik batas.</span>
+        <div class="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2.5 text-body-sm">
+            <span id="polygon-status" class="text-ink-muted" aria-live="polite">Belum ada titik batas.</span>
             <button type="button" id="polygon-undo"
-                class="rounded border px-3 py-1 hover:bg-gray-50 transition-colors">
-                ↩ Hapus Titik Terakhir
+                class="sips-btn sips-btn-secondary sips-btn-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+                <span>Hapus Titik Terakhir</span>
             </button>
             <button type="button" id="polygon-reset"
-                class="rounded border px-3 py-1 hover:bg-gray-50 transition-colors">
-                🗑 Reset Peta
+                class="sips-btn sips-btn-secondary sips-btn-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_outline</span>
+                <span>Reset Peta</span>
             </button>
         </div>
     </div>
     {{-- ── END MAP SECTION ──────────────────────────────────────── --}}
 
     <div>
-        <label class="block mb-1">Luas Lahan (hektar) *</label>
-        <input type="number" step="0.01" name="luas_ha" id="input-luas-ha" value="{{ $v('luas_ha') }}" class="w-full border rounded p-2">
+        <x-ui.label :required="true">Luas Lahan (hektar)</x-ui.label>
+        <x-ui.input type="number" step="0.01" name="luas_ha" id="input-luas-ha" value="{{ $v('luas_ha') }}" :invalid="$errors->has('luas_ha')" class="tabular-nums" />
     </div>
+
     <div>
-        <label class="block mb-1">Status Lahan *</label>
-        <select name="status_lahan" class="w-full border rounded p-2">
+        <x-ui.label :required="true">Status Lahan</x-ui.label>
+        <x-ui.select name="status_lahan" :invalid="$errors->has('status_lahan')">
             <option value="">-- Pilih --</option>
             @foreach (\App\Models\Lahan::STATUS as $key => $label)
                 <option value="{{ $key }}" @selected($v('status_lahan') === $key)>{{ $label }}</option>
             @endforeach
-        </select>
+        </x-ui.select>
     </div>
+
     <div class="md:col-span-2">
-        <label class="block mb-1">No. Dokumen Kepemilikan</label>
-        <input type="text" name="no_dokumen" value="{{ $v('no_dokumen') }}" class="w-full border rounded p-2">
+        <x-ui.label>No. Dokumen Kepemilikan</x-ui.label>
+        <x-ui.input type="text" name="no_dokumen" value="{{ $v('no_dokumen') }}" :invalid="$errors->has('no_dokumen')" />
     </div>
+
     <div class="md:col-span-2">
-        <label class="block mb-1">Keterangan</label>
-        <textarea name="keterangan" rows="3" class="w-full border rounded p-2">{{ $v('keterangan') }}</textarea>
+        <x-ui.label>Keterangan</x-ui.label>
+        <x-ui.textarea name="keterangan" rows="3" :invalid="$errors->has('keterangan')">{{ $v('keterangan') }}</x-ui.textarea>
     </div>
 </div>
 
-<div class="mt-6 flex gap-3">
-    <button class="bg-green-700 text-white px-4 py-2 rounded">Simpan</button>
-    <a href="{{ route('lahan.index') }}" class="px-4 py-2 rounded border">Batal</a>
+<div class="mt-6 pt-5 border-t border-border flex flex-wrap items-center gap-3">
+    <x-ui.button type="submit" variant="primary" icon="save">Simpan</x-ui.button>
+    <x-ui.button variant="secondary" :href="route('lahan.index')">Batal</x-ui.button>
 </div>
 
 @push('styles')
@@ -128,19 +139,20 @@
             z-index: 0;
         }
 
-        /* Mode toggle button styles */
+        /* Mode toggle button styles (SIPS Sawit Final Tokens) */
         .map-mode-active {
-            background-color: #15803d; /* green-700 */
-            color: #ffffff;
-            border-color: #15803d;
+            background-color: #1F7A4F;
+            color: #FFFFFF;
+            border-color: #1F7A4F;
         }
         .map-mode-inactive {
-            background-color: #f9fafb; /* gray-50 */
-            color: #374151; /* gray-700 */
-            border-color: #d1d5db; /* gray-300 */
+            background-color: #FFFFFF;
+            color: #12382A;
+            border-color: #DFE7E2;
         }
         .map-mode-inactive:hover {
-            background-color: #f3f4f6;
+            background-color: #F3F6F4;
+            border-color: #1F7A4F;
         }
         .polygon-vertex-marker {
             background: transparent !important;
@@ -200,18 +212,10 @@
             // ── PIN MARKER ────────────────────────────────────────────
             let pinMarker = null;
 
-            /**
-             * Tempatkan / pindahkan pin marker ke koordinat [lat, lng],
-             * sekaligus perbarui nilai input latitude & longitude.
-             */
             function placePinMarker(lat, lng) {
                 _movePinMarker(lat, lng, true);
             }
 
-            /**
-             * Pindahkan pin marker TANPA menulis ulang input
-             * (digunakan saat input → peta agar tidak terjadi loop).
-             */
             function movePinMarkerSilent(lat, lng) {
                 _movePinMarker(lat, lng, false);
             }
@@ -254,8 +258,8 @@
             }
 
             // ── POLYGON ───────────────────────────────────────────────
-            const points  = []; // array of [lat, lng]
-            const markers = []; // array of L.marker (titik batas poligon)
+            const points  = [];
+            const markers = [];
             let polygon   = null;
             let isRestoring = false;
 
@@ -263,9 +267,9 @@
                 if (polygon) { map.removeLayer(polygon); polygon = null; }
                 if (points.length >= 2) {
                     polygon = L.polygon(points, {
-                        color: '#15803d',
-                        fillColor: '#86efac',
-                        fillOpacity: 0.4,
+                        color: '#1F7A4F',
+                        fillColor: '#5DB07A',
+                        fillOpacity: 0.35,
                         weight: 3
                     }).addTo(map);
                 }
@@ -278,18 +282,13 @@
                 return [sumLat / points.length, sumLng / points.length];
             }
 
-            /**
-             * Menghitung luas poligon secara geodesik dalam satuan meter persegi (m²)
-             * menggunakan rumus standar spherical polygon area (jari-jari bumi R = 6378137 m),
-             * setara L.GeometryUtil.geodesicArea tanpa memerlukan library eksternal.
-             */
             function calcGeodesicArea(coords) {
                 const count = coords.length;
                 if (count < 3) return 0;
 
                 let area = 0.0;
                 const d2r = Math.PI / 180;
-                const RADIUS = 6378137; // Jari-jari bumi (meter)
+                const RADIUS = 6378137;
 
                 for (let i = 0; i < count; i++) {
                     const p1 = coords[i];
@@ -307,12 +306,6 @@
                 return Math.abs(area);
             }
 
-            /**
-             * Sinkronkan hidden input polygon_coordinates, perbarui status,
-             * dan ketika titik poligon minimal 3 (>= 3):
-             * - Perbarui lat/lng dan letakkan marker titik tengah (centroid)
-             * - Hitung luas poligon secara geodesik dan isi otomatis kolom input Luas Lahan (hektar)
-             */
             function syncPolygon() {
                 polyInput.value = points.length ? JSON.stringify(points) : '';
 
@@ -324,7 +317,6 @@
                     polyStatus.textContent = `${points.length} titik; poligon terbentuk.`;
                 }
 
-                // Titik tengah & luas lahan otomatis hanya terbentuk saat minimal 3 titik (>= 3)
                 if (points.length >= 3) {
                     const centroid = calcCentroid();
                     if (centroid) {
@@ -332,7 +324,6 @@
                         movePinMarkerSilent(centroid[0], centroid[1]);
                     }
 
-                    // Perhitungan Luas Geodesik (m² -> Ha) dibulatkan 2 angka desimal
                     const areaSqMeters = calcGeodesicArea(points);
                     const areaHa = areaSqMeters / 10000;
                     if (luasInput && (!isRestoring || !luasInput.value)) {
@@ -350,7 +341,7 @@
 
                 const vertexIcon = L.divIcon({
                     className: 'polygon-vertex-marker',
-                    html: '<div style="width: 14px; height: 14px; background-color: #22c55e; border: 2px solid #15803d; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: grab;"></div>',
+                    html: '<div style="width: 14px; height: 14px; background-color: #5DB07A; border: 2px solid #1F7A4F; border-radius: 50%; box-shadow: 0 1px 3px rgba(18,38,28,0.3); cursor: grab;"></div>',
                     iconSize: [14, 14],
                     iconAnchor: [7, 7]
                 });
@@ -362,7 +353,6 @@
 
                 marker.bindTooltip(`Titik ${points.length}: ${point[0]}, ${point[1]}`);
 
-                // Mencegah klik pada marker memicu map click event
                 marker.on('click', e => {
                     if (e.originalEvent) {
                         e.originalEvent.stopPropagation();
@@ -370,7 +360,6 @@
                     L.DomEvent.stopPropagation(e);
                 });
 
-                // Sinkronisasi real-time saat marker titik batas digeser
                 marker.on('drag', () => {
                     const pos = marker.getLatLng();
                     const idx = markers.indexOf(marker);
@@ -419,7 +408,6 @@
             function setMode(newMode) {
                 mode = newMode;
 
-                // Perbarui style tombol
                 if (mode === 'pin') {
                     btnPin.className  = btnPin.className.replace(/map-mode-\w+/g, '') + ' map-mode-active';
                     btnPoly.className = btnPoly.className.replace(/map-mode-\w+/g, '') + ' map-mode-inactive';
@@ -428,7 +416,6 @@
                     btnPin.className  = btnPin.className.replace(/map-mode-\w+/g, '') + ' map-mode-inactive';
                 }
 
-                // Jika pin marker ada, perbarui draggable-nya sesuai mode
                 if (pinMarker) {
                     const latLng = pinMarker.getLatLng();
                     movePinMarkerSilent(latLng.lat, latLng.lng);
@@ -446,7 +433,6 @@
                     points.pop();
                     drawPolygon();
                     syncPolygon();
-                    // Jika setelah dihapus titik kurang dari 3 (< 3), kosongkan nilai luas, centroid, dan lat/lng
                     if (points.length < 3) {
                         clearPinMarker();
                         clearLatLngInputs();
@@ -489,7 +475,6 @@
                         const lat = coords.latitude;
                         const lng = coords.longitude;
 
-                        // Gunakan pin marker untuk lokasi user
                         placePinMarker(lat, lng);
                         map.setView([lat, lng], 15);
                         setLocStatus(`Lokasi Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
@@ -518,8 +503,6 @@
                 ) {
                     const zoom = map.getZoom() < 10 ? 13 : map.getZoom();
                     map.setView([lat, lng], zoom);
-
-                    // Pindahkan pin marker ke koordinat baru (tanpa update input → no loop)
                     movePinMarkerSilent(lat, lng);
                 }
             }
@@ -528,7 +511,6 @@
             lngInput?.addEventListener('input', onLatLngInputChange);
 
             // ── EDIT PAGE PRE-FILL ────────────────────────────────────
-            // 1. Pulihkan pin marker jika lat/lng sudah ada (halaman Edit)
             const savedLat = parseFloat(latInput?.value);
             const savedLng = parseFloat(lngInput?.value);
             if (
@@ -538,7 +520,6 @@
                 movePinMarkerSilent(savedLat, savedLng);
             }
 
-            // 2. Pulihkan poligon jika polygon_coordinates sudah ada di DB
             isRestoring = true;
             try {
                 const previousPoints = JSON.parse(polyInput.value || '[]');
@@ -563,7 +544,6 @@
 
             // ── FORM SUBMIT GUARD ─────────────────────────────────────
             form.addEventListener('submit', e => {
-                // Pastikan polygon_coordinates sinkron sebelum submit
                 syncPolygon();
 
                 if (points.length > 0 && points.length < 3) {
@@ -576,8 +556,8 @@
             });
 
             // ── INISIALISASI AKHIR ────────────────────────────────────
-            setMode('pin');      // set tampilan tombol mode default
-            syncPolygon();       // set teks status awal
+            setMode('pin');
+            syncPolygon();
         })();
     </script>
 @endpush

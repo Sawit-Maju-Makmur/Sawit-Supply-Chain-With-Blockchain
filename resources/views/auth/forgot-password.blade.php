@@ -4,38 +4,17 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>Lupa Kata Sandi - SIPS Sawit</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#00603a",
-                        "primary-container": "#1f7a4f",
-                        "surface": "#e8ffef",
-                        "surface-container-low": "#e1f9e9",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-variant": "#d0e8d8",
-                        "outline": "#6f7a71",
-                        "outline-variant": "#bec9bf",
-                        "on-surface": "#0b1f16",
-                        "on-surface-variant": "#3f4942",
-                        "tertiary": "#4d5551",
-                        "background": "#e8ffef",
-                        "on-primary": "#ffffff",
-                        "secondary-container": "#c3ecd7",
-                        "secondary": "#416656",
-                        "error": "#ba1a1a"
-                    }
-                }
-            }
-        };
-    </script>
+    <x-app-loader part="head" />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-auth.bg-styles />
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -45,8 +24,9 @@
         }
     </style>
 </head>
-<body class="bg-surface-container-low text-on-surface antialiased min-h-screen flex items-center justify-center p-4 font-sans">
-    <div class="w-full max-w-[1200px] min-h-[700px] bg-surface-container-lowest rounded-2xl shadow-lg border border-outline-variant overflow-hidden flex flex-col lg:flex-row">
+<body class="sips-auth-bg text-on-surface antialiased min-h-screen flex items-center justify-center p-3 sm:p-6 font-sans overflow-x-hidden">
+    <x-app-loader />
+    <div class="sips-auth-card w-full max-w-[1200px] min-h-[700px] bg-surface-container-lowest rounded-2xl border border-[#DFE7E2] overflow-hidden flex flex-col lg:flex-row">
         <section class="lg:w-1/2 relative bg-inverse-surface text-on-primary p-8 md:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
             <div class="absolute inset-0 opacity-10 pointer-events-none">
                 <svg class="w-full h-full object-cover" height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -63,16 +43,12 @@
             <div class="absolute inset-0 bg-gradient-to-br from-inverse-surface via-[#12382A] to-[#0A241A] opacity-95 pointer-events-none"></div>
 
             <div class="relative z-10 space-y-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-white text-2xl" data-icon="eco">eco</span>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl font-bold text-white tracking-tight">SIPS Sawit</span>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-semibold">NDPE v2.4</span>
-                        </div>
-                        <p class="text-xs text-outline-variant">Sistem Evaluasi Pemasok Kelapa Sawit</p>
+                <div class="space-y-2">
+                    <a href="{{ url('/') }}" class="inline-flex items-center">
+                        <x-brand.logo variant="white" class="h-12" />
+                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-outline-variant">SIPS Sawit — Sistem Evaluasi Pemasok Kelapa Sawit</span>
                     </div>
                 </div>
 

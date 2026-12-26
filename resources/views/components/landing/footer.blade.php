@@ -4,12 +4,9 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-white/10">
             <!-- Brand Column -->
             <div class="lg:col-span-2 flex flex-col gap-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-white shadow-xs">
-                        <span class="material-symbols-outlined text-[22px]">eco</span>
-                    </div>
-                    <span class="text-xl font-bold tracking-tight text-white">SIPS Sawit</span>
-                </div>
+                <a href="{{ url('/') }}" class="inline-flex items-center">
+                    <x-brand.logo variant="white" class="h-12" />
+                </a>
                 <p class="text-xs sm:text-sm text-[#A7CFBB] max-w-sm leading-relaxed">
                     Sistem Informasi Evaluasi Pemasok Kelapa Sawit Berkelanjutan. Memperkuat transparansi dan ketertelusuran TBS melalui validasi terintegrasi.
                 </p>
