@@ -4,6 +4,7 @@ import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 import { SIPS_CHART_THEME, applySipsChartDefaults } from './chart-theme';
 import './qr-scanner';
+import './otp-input';
 
 applySipsChartDefaults(Chart);
 

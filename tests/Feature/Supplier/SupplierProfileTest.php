@@ -23,6 +23,14 @@ class SupplierProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('verification.notice', absolute: false));
+        $this->assertDatabaseMissing('users', ['email' => 'petanibaru@sawit.test']);
+
+        $this->post(route('verification.otp.send'), ['channel' => 'phone'])
+            ->assertRedirect(route('verification.otp.show'));
+
+        $demoCode = session('registration_request.demo_otp.code');
+        $this->post(route('verification.otp.verify'), ['code' => $demoCode])
+            ->assertRedirect(route('dashboard', absolute: false));
 
         $user = User::where('email', 'petanibaru@sawit.test')->firstOrFail();
         $this->assertDatabaseHas('suppliers', [

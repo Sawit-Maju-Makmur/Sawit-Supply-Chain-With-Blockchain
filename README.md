@@ -127,6 +127,51 @@ APP_URL=http://127.0.0.1:8000
 
 Gunakan host, port, dan kredensial yang diberikan penyedia SMTP. Untuk Gmail, gunakan App Password, bukan password akun. Jangan membagikan atau meng-commit nilai rahasia dari `.env`. `APP_URL` harus sama dengan alamat yang digunakan membuka aplikasi karena tautan verifikasi ditandatangani. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` dan mulai ulang server Laravel.
 
+## Verifikasi Akun (OTP)
+
+Alur pendaftaran baru menyimpan data pendaftar sementara di tabel `registration_requests` (dengan kata sandi sudah di-hash dan token acak di session). Akun baru di tabel `users` (beserta role `pemasok` dan baris `suppliers`) **baru dibuat setelah kode OTP 6 digit berhasil diverifikasi**. Jika verifikasi tidak diselesaikan atau dibatalkan, tidak ada akun yang tercipta.
+
+Setelah mengisi form `/register`, pendaftar diarahkan ke `/verify-email` untuk memilih metode penerimaan kode OTP 6 digit:
+
+1. **Email**: kode OTP 6 digit benar-benar dikirim ke email pendaftar (berlaku 10 menit, maksimal 5 percobaan salah, jeda kirim ulang 60 detik, maksimal 5 pengiriman per jam). Jika berhasil, akun dibuat dengan `users.email_verified_at` terisi dan otomatis login.
+2. **Nomor HP (Mode Demo)**: kode tidak dikirim lewat SMS/WhatsApp ke luar. Kode 6 digit yang aktif hanya ditampilkan pada dropdown **"Lihat kode OTP demo"** di bagian bawah halaman input OTP milik session pendaftar tersebut. Mode demo otomatis **nonaktif** jika `APP_ENV=production` apa pun nilai `OTP_PHONE_DEMO`. Jika berhasil, akun dibuat dengan `users.phone_verified_at` terisi dan otomatis login.
+
+Halaman input OTP (`/verify-email/otp`) memakai 6 kotak digit terpisah (mendukung ketik cepat, paste, backspace, panah, auto-submit, hitung mundur dari server, dan cadangan `<noscript>`). Akun lama yang belum terverifikasi juga dapat memakai alur OTP yang sama; akun dinyatakan terverifikasi jika `email_verified_at` atau `phone_verified_at` terisi.
+
+Pembersihan permintaan pendaftaran kedaluwarsa (tanpa menyentuh `users`) dijadwalkan harian dan dapat dijalankan manual:
+
+```bash
+php artisan registrations:prune
+```
+
+### Pengaturan Variabel `OTP_*` di `.env`
+
+```dotenv
+OTP_LENGTH=6
+OTP_EXPIRES_MINUTES=10
+OTP_RESEND_SECONDS=60
+OTP_MAX_ATTEMPTS=5
+OTP_MAX_SENDS_PER_HOUR=5
+OTP_PHONE_DEMO=true
+OTP_REGISTRATION_EXPIRES_MINUTES=30
+```
+
+### Pengaturan Gmail SMTP untuk Pengiriman Kode OTP Nyata
+
+Untuk mengirim kode OTP ke kotak masuk email nyata menggunakan Gmail (aktifkan 2-Step Verification di akun Google lalu buat **App Password**):
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=email-anda@gmail.com
+MAIL_PASSWORD=app-password-16-karakter
+MAIL_FROM_ADDRESS=email-anda@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Jangan pernah menuliskan App Password asli ke repository atau file yang di-commit. Setelah mengubah `.env`, jalankan `php artisan config:clear` dan mulai ulang server Laravel.
+
 ## Tugas Terjadwal & Verifikasi Catatan Berantai
 
 ### 1. Pemeriksaan Kedaluwarsa Dokumen (PBI 15)

@@ -1,0 +1,395 @@
+/* SIPS Sawit Email Theme — selaras dengan design system aplikasi */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code):not(.otp-code) {
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #F3F6F4;
+    color: #12261C;
+    height: 100%;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    color: #12261C;
+    line-height: 1.6;
+    text-align: left;
+}
+
+a {
+    color: #1F7A4F;
+}
+
+a img {
+    border: none;
+}
+
+/* Typography */
+
+h1 {
+    color: #12261C;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 0;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+h2 {
+    color: #12261C;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+h3 {
+    color: #12261C;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+p {
+    color: #12261C;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-top: 0;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+p.sub {
+    color: #5D7066;
+    font-size: 12px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Outer Wrapper */
+
+.wrapper {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #F3F6F4;
+    margin: 0;
+    padding: 28px 12px;
+    width: 100%;
+}
+
+.content {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    width: 100%;
+    max-width: 600px;
+}
+
+/* Card Shell */
+
+.email-card {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 600px;
+    background-color: #FFFFFF;
+    border: 1px solid #DFE7E2;
+    border-radius: 12px;
+    margin: 0 auto;
+    overflow: hidden;
+    padding: 0;
+    width: 100%;
+    max-width: 600px;
+}
+
+/* Brand Header */
+
+.header-cell {
+    background-color: #12382A;
+    background: linear-gradient(135deg, #12382A 0%, #1F7A4F 100%);
+    padding: 22px 28px;
+    text-align: left;
+}
+
+.header-brand-title {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.header-brand-subtitle {
+    color: #D2E8DC;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin: 2px 0 0 0;
+}
+
+/* Body */
+
+.body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #FFFFFF;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.inner-body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #FFFFFF;
+    margin: 0 auto;
+    padding: 0;
+    width: 100%;
+}
+
+.inner-body a {
+    color: #1F7A4F;
+    word-break: break-all;
+}
+
+.content-cell {
+    max-width: 100vw;
+    padding: 28px;
+}
+
+/* OTP Box */
+
+.otp-wrapper {
+    margin: 20px 0 18px 0;
+    width: 100%;
+}
+
+.otp-box {
+    background-color: #E8F3EC;
+    border: 1.5px solid #1F7A4F;
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+}
+
+.otp-code {
+    color: #12382A;
+    font-family: Consolas, 'Courier New', Courier, monospace;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    line-height: 1.2;
+    margin: 0;
+    padding-left: 8px;
+    text-align: center;
+}
+
+.otp-expiry {
+    color: #5D7066;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 10px 0 0 0;
+    text-align: center;
+}
+
+/* Warning Box */
+
+.warning-wrapper {
+    margin: 0 0 18px 0;
+    width: 100%;
+}
+
+.warning-box {
+    background-color: #FCEFD3;
+    border: 1px solid #F0D29A;
+    border-radius: 8px;
+    color: #A8670A;
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 12px 16px;
+    text-align: left;
+}
+
+.warning-box p {
+    color: #A8670A;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+/* Subcopy */
+
+.subcopy {
+    border-top: 1px solid #DFE7E2;
+    margin-top: 24px;
+    padding-top: 18px;
+}
+
+.subcopy p {
+    color: #5D7066;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+/* Footer */
+
+.footer {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.footer-cell {
+    padding: 18px 16px 8px 16px;
+    text-align: center;
+}
+
+.footer p {
+    color: #5D7066;
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0 0 4px 0;
+    text-align: center;
+}
+
+.footer a {
+    color: #1F7A4F;
+    text-decoration: underline;
+}
+
+/* Tables */
+
+.table table {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 24px auto;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #DFE7E2;
+    color: #5D7066;
+    font-size: 12px;
+    margin: 0;
+    padding-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.table td {
+    color: #12261C;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 10px 0;
+}
+
+/* Buttons */
+
+.action {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 24px auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+    float: unset;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 8px;
+    color: #FFFFFF !important;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.button-blue,
+.button-primary {
+    background-color: #1F7A4F;
+    border-bottom: 10px solid #1F7A4F;
+    border-left: 22px solid #1F7A4F;
+    border-right: 22px solid #1F7A4F;
+    border-top: 10px solid #1F7A4F;
+}
+
+.button-green,
+.button-success {
+    background-color: #1F7A4F;
+    border-bottom: 10px solid #1F7A4F;
+    border-left: 22px solid #1F7A4F;
+    border-right: 22px solid #1F7A4F;
+    border-top: 10px solid #1F7A4F;
+}
+
+.button-red,
+.button-error {
+    background-color: #B83232;
+    border-bottom: 10px solid #B83232;
+    border-left: 22px solid #B83232;
+    border-right: 22px solid #B83232;
+    border-top: 10px solid #B83232;
+}
+
+/* Panels */
+
+.panel {
+    border-left: #1F7A4F solid 4px;
+    margin: 20px 0;
+}
+
+.panel-content {
+    background-color: #F3F6F4;
+    color: #12261C;
+    padding: 16px;
+}
+
+.panel-content p {
+    color: #12261C;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item p:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Utilities */
+
+.break-all {
+    word-break: break-all;
+}

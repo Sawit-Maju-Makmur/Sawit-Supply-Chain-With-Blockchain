@@ -150,4 +150,105 @@
     .sips-btn-danger {
         @apply bg-status-danger text-white border border-transparent hover:opacity-90;
     }
+
+    /* OTP 6-box input component */
+    .otp-boxes {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    @media (min-width: 640px) {
+        .otp-boxes {
+            gap: 12px;
+        }
+    }
+
+    .otp-digit {
+        width: 48px;
+        height: 56px;
+        padding: 0;
+        border-radius: 8px;
+        border: 1.5px solid #DFE7E2;
+        background-color: #FFFFFF;
+        color: #12261C;
+        font-size: 24px !important;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        caret-color: #1F7A4F;
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    @media (max-width: 420px) {
+        .otp-boxes {
+            gap: 6px;
+        }
+
+        .otp-digit {
+            width: 42px;
+            height: 50px;
+            font-size: 20px !important;
+        }
+    }
+
+    .otp-digit:focus {
+        outline: none;
+        border-color: #1F7A4F;
+        box-shadow: 0 0 0 3px rgba(31, 122, 79, 0.16);
+    }
+
+    .otp-digit.is-filled {
+        border-color: #1F7A4F;
+        background-color: #F8FBF9;
+    }
+
+    .otp-boxes.is-error .otp-digit,
+    .otp-digit[aria-invalid="true"] {
+        border-color: #B83232;
+    }
+
+    .otp-boxes.is-error .otp-digit:focus,
+    .otp-digit[aria-invalid="true"]:focus {
+        border-color: #B83232;
+        box-shadow: 0 0 0 3px rgba(184, 50, 50, 0.14);
+    }
+
+    @keyframes sips-otp-shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-5px); }
+        40%, 80% { transform: translateX(5px); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .otp-boxes.otp-shake {
+            animation: sips-otp-shake 320ms ease-in-out;
+        }
+    }
+
+    .otp-resend-link {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: #1F7A4F;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: color 150ms ease;
+    }
+
+    .otp-resend-link:hover:not(:disabled) {
+        color: #186340;
+        text-decoration: underline;
+    }
+
+    .otp-resend-link:disabled {
+        color: #94A3B8;
+        cursor: not-allowed;
+        text-decoration: none;
+    }
 }

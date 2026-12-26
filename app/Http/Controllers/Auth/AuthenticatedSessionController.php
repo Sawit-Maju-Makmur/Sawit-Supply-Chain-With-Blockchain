@@ -28,9 +28,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $status = $request->user()->email_verified_at
+        $status = $request->user()->hasVerifiedAccount()
             ? 'Selamat datang kembali di SIPS Sawit.'
-            : 'Selamat datang! Email Anda belum diverifikasi, tetapi Anda tetap dapat masuk ke sistem. Silakan cek inbox email Anda untuk verifikasi.';
+            : 'Selamat datang! Akun Anda belum diverifikasi, tetapi Anda tetap dapat masuk ke sistem. Silakan selesaikan verifikasi akun Anda.';
 
         return redirect()->intended(route('dashboard', absolute: false))->with('status', $status);
     }

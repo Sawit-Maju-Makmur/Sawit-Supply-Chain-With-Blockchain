@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AccountVerificationOtpController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -35,10 +36,33 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('verify-email', EmailVerificationPromptController::class)
-        ->name('verification.notice');
+Route::get('verify-email', EmailVerificationPromptController::class)
+    ->name('verification.notice');
 
+Route::post('verify-email/otp/send', [AccountVerificationOtpController::class, 'send'])
+    ->middleware('throttle:12,1')
+    ->name('verification.otp.send');
+
+Route::get('verify-email/otp', [AccountVerificationOtpController::class, 'show'])
+    ->name('verification.otp.show');
+
+Route::post('verify-email/otp', [AccountVerificationOtpController::class, 'verify'])
+    ->middleware('throttle:15,1')
+    ->name('verification.otp.verify');
+
+Route::post('verify-email/otp/resend', [AccountVerificationOtpController::class, 'resend'])
+    ->middleware('throttle:12,1')
+    ->name('verification.otp.resend');
+
+Route::middleware('guest')->group(function () {
+    Route::get('verify-email/registration/edit', [AccountVerificationOtpController::class, 'editRegistration'])
+        ->name('verification.registration.edit');
+
+    Route::post('verify-email/registration/cancel', [AccountVerificationOtpController::class, 'cancelRegistration'])
+        ->name('verification.registration.cancel');
+});
+
+Route::middleware('auth')->group(function () {
     Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');

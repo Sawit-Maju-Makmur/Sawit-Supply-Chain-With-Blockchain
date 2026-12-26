@@ -15,6 +15,14 @@
         </p>
     </div>
 
+    <!-- Banner Status (misal: pendaftaran dibatalkan) -->
+    @if (session('status'))
+        <div aria-live="polite" class="p-4 rounded-xl bg-status-success-bg border border-status-success/25 text-status-success flex items-center gap-3 text-xs font-medium" role="status" dusk="register-status-banner">
+            <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">info</span>
+            <span>{{ session('status') }}</span>
+        </div>
+    @endif
+
     <!-- Banner Error Umum -->
     @if ($errors->any())
         <div aria-live="assertive" class="p-4 rounded-xl bg-[#FBE4E4] border border-[#F5C6C6] text-[#B83232] flex items-start gap-3 shadow-sm" role="alert" dusk="register-error-banner">
@@ -42,7 +50,7 @@
                    id="name"
                    name="name"
                    type="text"
-                   value="{{ old('name') }}"
+                   value="{{ old('name', $pendingRegistration?->name) }}"
                    required
                    autofocus
                    autocomplete="name"
@@ -62,7 +70,7 @@
                    id="email"
                    name="email"
                    type="email"
-                   value="{{ old('email') }}"
+                   value="{{ old('email', $pendingRegistration?->email) }}"
                    required
                    autocomplete="username"
                    placeholder="nama@perusahaan.co.id"
@@ -80,7 +88,7 @@
                        id="phone"
                        name="phone"
                        type="text"
-                       value="{{ old('phone') }}"
+                       value="{{ old('phone', $pendingRegistration?->verificationPhone()) }}"
                        autocomplete="tel"
                        placeholder="0812xxxxxx"
                        dusk="register-phone"/>
@@ -94,7 +102,7 @@
                        id="address"
                        name="address"
                        type="text"
-                       value="{{ old('address') }}"
+                       value="{{ old('address', $pendingRegistration?->address()) }}"
                        autocomplete="street-address"
                        placeholder="Alamat usaha atau kebun"
                        dusk="register-address"/>
